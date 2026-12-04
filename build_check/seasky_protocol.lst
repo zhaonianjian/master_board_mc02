@@ -1,0 +1,883 @@
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"seasky_protocol.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/master_machine/seasky_protocol.c"
+  19              		.section	.text.CRC8_Check_Sum,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	CRC8_Check_Sum:
+  26              	.LVL0:
+  27              	.LFB354:
+   1:modules/master_machine/seasky_protocol.c **** /**
+   2:modules/master_machine/seasky_protocol.c ****  * @file seasky_protocol.c
+   3:modules/master_machine/seasky_protocol.c ****  * @author Liu Wei
+   4:modules/master_machine/seasky_protocol.c ****  * @author modified by Neozng
+   5:modules/master_machine/seasky_protocol.c ****  * @brief 湖南大学RoBoMatster串口通信协议
+   6:modules/master_machine/seasky_protocol.c ****  * @version 0.1
+   7:modules/master_machine/seasky_protocol.c ****  * @date 2022-11-03
+   8:modules/master_machine/seasky_protocol.c ****  *
+   9:modules/master_machine/seasky_protocol.c ****  * @copyright Copyright (c) 2022
+  10:modules/master_machine/seasky_protocol.c ****  *
+  11:modules/master_machine/seasky_protocol.c ****  */
+  12:modules/master_machine/seasky_protocol.c **** 
+  13:modules/master_machine/seasky_protocol.c **** #include "seasky_protocol.h"
+  14:modules/master_machine/seasky_protocol.c **** #include "crc8.h"
+  15:modules/master_machine/seasky_protocol.c **** #include "crc16.h"
+  16:modules/master_machine/seasky_protocol.c **** #include "memory.h"
+  17:modules/master_machine/seasky_protocol.c **** 
+  18:modules/master_machine/seasky_protocol.c **** /*获取CRC8校验码*/
+  19:modules/master_machine/seasky_protocol.c **** uint8_t Get_CRC8_Check(uint8_t *pchMessage,uint16_t dwLength)
+  20:modules/master_machine/seasky_protocol.c **** {
+  21:modules/master_machine/seasky_protocol.c ****     return crc_8(pchMessage,dwLength);
+  22:modules/master_machine/seasky_protocol.c **** }
+  23:modules/master_machine/seasky_protocol.c **** /*检验CRC8数据段*/
+  24:modules/master_machine/seasky_protocol.c **** static uint8_t CRC8_Check_Sum(uint8_t *pchMessage, uint16_t dwLength)
+  25:modules/master_machine/seasky_protocol.c **** {
+  28              		.loc 1 25 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  26:modules/master_machine/seasky_protocol.c ****     uint8_t ucExpected = 0;
+  32              		.loc 1 26 5 view .LVU1
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 2
+
+
+  27:modules/master_machine/seasky_protocol.c ****     if ((pchMessage == 0) || (dwLength <= 2))
+  33              		.loc 1 27 5 view .LVU2
+  34              		.loc 1 27 8 is_stmt 0 view .LVU3
+  35 0000 0028     		cmp	r0, #0
+  36 0002 18BF     		it	ne
+  37 0004 0229     		cmpne	r1, #2
+  38 0006 01D8     		bhi	.L8
+  28:modules/master_machine/seasky_protocol.c ****         return 0;
+  39              		.loc 1 28 16 view .LVU4
+  40 0008 0020     		movs	r0, #0
+  41              	.LVL1:
+  29:modules/master_machine/seasky_protocol.c ****     ucExpected = crc_8(pchMessage, dwLength - 1);
+  30:modules/master_machine/seasky_protocol.c ****     return (ucExpected == pchMessage[dwLength - 1]);
+  31:modules/master_machine/seasky_protocol.c **** }
+  42              		.loc 1 31 1 view .LVU5
+  43 000a 7047     		bx	lr
+  44              	.LVL2:
+  45              	.L8:
+  25:modules/master_machine/seasky_protocol.c ****     uint8_t ucExpected = 0;
+  46              		.loc 1 25 1 view .LVU6
+  47 000c 38B5     		push	{r3, r4, r5, lr}
+  48              	.LCFI0:
+  49              		.cfi_def_cfa_offset 16
+  50              		.cfi_offset 3, -16
+  51              		.cfi_offset 4, -12
+  52              		.cfi_offset 5, -8
+  53              		.cfi_offset 14, -4
+  54 000e 0C46     		mov	r4, r1
+  55 0010 0546     		mov	r5, r0
+  29:modules/master_machine/seasky_protocol.c ****     ucExpected = crc_8(pchMessage, dwLength - 1);
+  56              		.loc 1 29 5 is_stmt 1 view .LVU7
+  29:modules/master_machine/seasky_protocol.c ****     ucExpected = crc_8(pchMessage, dwLength - 1);
+  57              		.loc 1 29 18 is_stmt 0 view .LVU8
+  58 0012 0139     		subs	r1, r1, #1
+  59              	.LVL3:
+  29:modules/master_machine/seasky_protocol.c ****     ucExpected = crc_8(pchMessage, dwLength - 1);
+  60              		.loc 1 29 18 view .LVU9
+  61 0014 89B2     		uxth	r1, r1
+  62 0016 FFF7FEFF 		bl	crc_8
+  63              	.LVL4:
+  30:modules/master_machine/seasky_protocol.c **** }
+  64              		.loc 1 30 5 is_stmt 1 view .LVU10
+  30:modules/master_machine/seasky_protocol.c **** }
+  65              		.loc 1 30 37 is_stmt 0 view .LVU11
+  66 001a 2544     		add	r5, r5, r4
+  67              	.LVL5:
+  30:modules/master_machine/seasky_protocol.c **** }
+  68              		.loc 1 30 37 view .LVU12
+  69 001c 15F8013C 		ldrb	r3, [r5, #-1]	@ zero_extendqisi2
+  30:modules/master_machine/seasky_protocol.c **** }
+  70              		.loc 1 30 24 view .LVU13
+  71 0020 8342     		cmp	r3, r0
+  72 0022 14BF     		ite	ne
+  73 0024 0020     		movne	r0, #0
+  74              	.LVL6:
+  30:modules/master_machine/seasky_protocol.c **** }
+  75              		.loc 1 30 24 view .LVU14
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 3
+
+
+  76 0026 0120     		moveq	r0, #1
+  77              		.loc 1 31 1 view .LVU15
+  78 0028 38BD     		pop	{r3, r4, r5, pc}
+  79              		.cfi_endproc
+  80              	.LFE354:
+  82              		.section	.text.protocol_heade_Check,"ax",%progbits
+  83              		.align	1
+  84              		.syntax unified
+  85              		.thumb
+  86              		.thumb_func
+  88              	protocol_heade_Check:
+  89              	.LVL7:
+  90              	.LFB357:
+  32:modules/master_machine/seasky_protocol.c **** 
+  33:modules/master_machine/seasky_protocol.c **** /*获取CRC16校验码*/
+  34:modules/master_machine/seasky_protocol.c **** uint16_t Get_CRC16_Check(uint8_t *pchMessage,uint32_t dwLength)
+  35:modules/master_machine/seasky_protocol.c **** {
+  36:modules/master_machine/seasky_protocol.c ****     return crc_16(pchMessage,dwLength);
+  37:modules/master_machine/seasky_protocol.c **** }
+  38:modules/master_machine/seasky_protocol.c **** 
+  39:modules/master_machine/seasky_protocol.c **** /*检验CRC16数据段*/
+  40:modules/master_machine/seasky_protocol.c **** static uint16_t CRC16_Check_Sum(uint8_t *pchMessage, uint32_t dwLength)
+  41:modules/master_machine/seasky_protocol.c **** {
+  42:modules/master_machine/seasky_protocol.c ****     uint16_t wExpected = 0;
+  43:modules/master_machine/seasky_protocol.c ****     if ((pchMessage == 0) || (dwLength <= 2))
+  44:modules/master_machine/seasky_protocol.c ****     {
+  45:modules/master_machine/seasky_protocol.c ****         return 0;
+  46:modules/master_machine/seasky_protocol.c ****     }
+  47:modules/master_machine/seasky_protocol.c ****     wExpected = crc_16(pchMessage, dwLength - 2);
+  48:modules/master_machine/seasky_protocol.c ****     return (((wExpected & 0xff) == pchMessage[dwLength - 2]) && (((wExpected >> 8) & 0xff) == pchMe
+  49:modules/master_machine/seasky_protocol.c **** }
+  50:modules/master_machine/seasky_protocol.c **** 
+  51:modules/master_machine/seasky_protocol.c **** /*检验数据帧头*/
+  52:modules/master_machine/seasky_protocol.c **** static uint8_t protocol_heade_Check(protocol_rm_struct *pro, uint8_t *rx_buf)
+  53:modules/master_machine/seasky_protocol.c **** {
+  91              		.loc 1 53 1 is_stmt 1 view -0
+  92              		.cfi_startproc
+  93              		@ args = 0, pretend = 0, frame = 0
+  94              		@ frame_needed = 0, uses_anonymous_args = 0
+  95              		.loc 1 53 1 is_stmt 0 view .LVU17
+  96 0000 38B5     		push	{r3, r4, r5, lr}
+  97              	.LCFI1:
+  98              		.cfi_def_cfa_offset 16
+  99              		.cfi_offset 3, -16
+ 100              		.cfi_offset 4, -12
+ 101              		.cfi_offset 5, -8
+ 102              		.cfi_offset 14, -4
+  54:modules/master_machine/seasky_protocol.c ****     if (rx_buf[0] == PROTOCOL_CMD_ID)
+ 103              		.loc 1 54 5 is_stmt 1 view .LVU18
+ 104              		.loc 1 54 15 is_stmt 0 view .LVU19
+ 105 0002 0B78     		ldrb	r3, [r1]	@ zero_extendqisi2
+ 106              		.loc 1 54 8 view .LVU20
+ 107 0004 A52B     		cmp	r3, #165
+ 108 0006 01D0     		beq	.L13
+  55:modules/master_machine/seasky_protocol.c ****     {
+  56:modules/master_machine/seasky_protocol.c ****         pro->header.sof = rx_buf[0];
+  57:modules/master_machine/seasky_protocol.c ****         if (CRC8_Check_Sum(&rx_buf[0], 4))
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 4
+
+
+  58:modules/master_machine/seasky_protocol.c ****         {
+  59:modules/master_machine/seasky_protocol.c ****             pro->header.data_length = (rx_buf[2] << 8) | rx_buf[1];
+  60:modules/master_machine/seasky_protocol.c ****             pro->header.crc_check = rx_buf[3];
+  61:modules/master_machine/seasky_protocol.c ****             pro->cmd_id = (rx_buf[5] << 8) | rx_buf[4];
+  62:modules/master_machine/seasky_protocol.c ****             return 1;
+  63:modules/master_machine/seasky_protocol.c ****         }
+  64:modules/master_machine/seasky_protocol.c ****     }
+  65:modules/master_machine/seasky_protocol.c ****     return 0;
+ 109              		.loc 1 65 12 view .LVU21
+ 110 0008 0020     		movs	r0, #0
+ 111              	.LVL8:
+ 112              	.L10:
+  66:modules/master_machine/seasky_protocol.c **** }
+ 113              		.loc 1 66 1 view .LVU22
+ 114 000a 38BD     		pop	{r3, r4, r5, pc}
+ 115              	.LVL9:
+ 116              	.L13:
+ 117              		.loc 1 66 1 view .LVU23
+ 118 000c 0546     		mov	r5, r0
+ 119 000e 0C46     		mov	r4, r1
+  56:modules/master_machine/seasky_protocol.c ****         if (CRC8_Check_Sum(&rx_buf[0], 4))
+ 120              		.loc 1 56 9 is_stmt 1 view .LVU24
+  56:modules/master_machine/seasky_protocol.c ****         if (CRC8_Check_Sum(&rx_buf[0], 4))
+ 121              		.loc 1 56 25 is_stmt 0 view .LVU25
+ 122 0010 0370     		strb	r3, [r0]
+  57:modules/master_machine/seasky_protocol.c ****         {
+ 123              		.loc 1 57 9 is_stmt 1 view .LVU26
+  57:modules/master_machine/seasky_protocol.c ****         {
+ 124              		.loc 1 57 13 is_stmt 0 view .LVU27
+ 125 0012 0421     		movs	r1, #4
+ 126              	.LVL10:
+  57:modules/master_machine/seasky_protocol.c ****         {
+ 127              		.loc 1 57 13 view .LVU28
+ 128 0014 2046     		mov	r0, r4
+ 129              	.LVL11:
+  57:modules/master_machine/seasky_protocol.c ****         {
+ 130              		.loc 1 57 13 view .LVU29
+ 131 0016 FFF7FEFF 		bl	CRC8_Check_Sum
+ 132              	.LVL12:
+  57:modules/master_machine/seasky_protocol.c ****         {
+ 133              		.loc 1 57 12 discriminator 1 view .LVU30
+ 134 001a 0028     		cmp	r0, #0
+ 135 001c F5D0     		beq	.L10
+  59:modules/master_machine/seasky_protocol.c ****             pro->header.crc_check = rx_buf[3];
+ 136              		.loc 1 59 13 is_stmt 1 view .LVU31
+  59:modules/master_machine/seasky_protocol.c ****             pro->header.crc_check = rx_buf[3];
+ 137              		.loc 1 59 46 is_stmt 0 view .LVU32
+ 138 001e A278     		ldrb	r2, [r4, #2]	@ zero_extendqisi2
+  59:modules/master_machine/seasky_protocol.c ****             pro->header.crc_check = rx_buf[3];
+ 139              		.loc 1 59 64 view .LVU33
+ 140 0020 6378     		ldrb	r3, [r4, #1]	@ zero_extendqisi2
+  59:modules/master_machine/seasky_protocol.c ****             pro->header.crc_check = rx_buf[3];
+ 141              		.loc 1 59 56 view .LVU34
+ 142 0022 43EA0223 		orr	r3, r3, r2, lsl #8
+  59:modules/master_machine/seasky_protocol.c ****             pro->header.crc_check = rx_buf[3];
+ 143              		.loc 1 59 37 view .LVU35
+ 144 0026 6B80     		strh	r3, [r5, #2]	@ movhi
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 5
+
+
+  60:modules/master_machine/seasky_protocol.c ****             pro->cmd_id = (rx_buf[5] << 8) | rx_buf[4];
+ 145              		.loc 1 60 13 is_stmt 1 view .LVU36
+  60:modules/master_machine/seasky_protocol.c ****             pro->cmd_id = (rx_buf[5] << 8) | rx_buf[4];
+ 146              		.loc 1 60 35 is_stmt 0 view .LVU37
+ 147 0028 E378     		ldrb	r3, [r4, #3]	@ zero_extendqisi2
+ 148 002a 2B71     		strb	r3, [r5, #4]
+  61:modules/master_machine/seasky_protocol.c ****             return 1;
+ 149              		.loc 1 61 13 is_stmt 1 view .LVU38
+  61:modules/master_machine/seasky_protocol.c ****             return 1;
+ 150              		.loc 1 61 34 is_stmt 0 view .LVU39
+ 151 002c 6279     		ldrb	r2, [r4, #5]	@ zero_extendqisi2
+  61:modules/master_machine/seasky_protocol.c ****             return 1;
+ 152              		.loc 1 61 52 view .LVU40
+ 153 002e 2379     		ldrb	r3, [r4, #4]	@ zero_extendqisi2
+  61:modules/master_machine/seasky_protocol.c ****             return 1;
+ 154              		.loc 1 61 44 view .LVU41
+ 155 0030 43EA0223 		orr	r3, r3, r2, lsl #8
+  61:modules/master_machine/seasky_protocol.c ****             return 1;
+ 156              		.loc 1 61 25 view .LVU42
+ 157 0034 EB80     		strh	r3, [r5, #6]	@ movhi
+  62:modules/master_machine/seasky_protocol.c ****         }
+ 158              		.loc 1 62 13 is_stmt 1 view .LVU43
+  62:modules/master_machine/seasky_protocol.c ****         }
+ 159              		.loc 1 62 20 is_stmt 0 view .LVU44
+ 160 0036 0120     		movs	r0, #1
+ 161 0038 E7E7     		b	.L10
+ 162              		.cfi_endproc
+ 163              	.LFE357:
+ 165              		.section	.text.CRC16_Check_Sum,"ax",%progbits
+ 166              		.align	1
+ 167              		.syntax unified
+ 168              		.thumb
+ 169              		.thumb_func
+ 171              	CRC16_Check_Sum:
+ 172              	.LVL13:
+ 173              	.LFB356:
+  41:modules/master_machine/seasky_protocol.c ****     uint16_t wExpected = 0;
+ 174              		.loc 1 41 1 is_stmt 1 view -0
+ 175              		.cfi_startproc
+ 176              		@ args = 0, pretend = 0, frame = 0
+ 177              		@ frame_needed = 0, uses_anonymous_args = 0
+  42:modules/master_machine/seasky_protocol.c ****     if ((pchMessage == 0) || (dwLength <= 2))
+ 178              		.loc 1 42 5 view .LVU46
+  43:modules/master_machine/seasky_protocol.c ****     {
+ 179              		.loc 1 43 5 view .LVU47
+  43:modules/master_machine/seasky_protocol.c ****     {
+ 180              		.loc 1 43 8 is_stmt 0 view .LVU48
+ 181 0000 0028     		cmp	r0, #0
+ 182 0002 18BF     		it	ne
+ 183 0004 0229     		cmpne	r1, #2
+ 184 0006 01D8     		bhi	.L24
+  45:modules/master_machine/seasky_protocol.c ****     }
+ 185              		.loc 1 45 16 view .LVU49
+ 186 0008 0020     		movs	r0, #0
+ 187              	.LVL14:
+  49:modules/master_machine/seasky_protocol.c **** 
+ 188              		.loc 1 49 1 view .LVU50
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 6
+
+
+ 189 000a 7047     		bx	lr
+ 190              	.LVL15:
+ 191              	.L24:
+  41:modules/master_machine/seasky_protocol.c ****     uint16_t wExpected = 0;
+ 192              		.loc 1 41 1 view .LVU51
+ 193 000c 38B5     		push	{r3, r4, r5, lr}
+ 194              	.LCFI2:
+ 195              		.cfi_def_cfa_offset 16
+ 196              		.cfi_offset 3, -16
+ 197              		.cfi_offset 4, -12
+ 198              		.cfi_offset 5, -8
+ 199              		.cfi_offset 14, -4
+ 200 000e 0C46     		mov	r4, r1
+ 201 0010 0546     		mov	r5, r0
+  47:modules/master_machine/seasky_protocol.c ****     return (((wExpected & 0xff) == pchMessage[dwLength - 2]) && (((wExpected >> 8) & 0xff) == pchMe
+ 202              		.loc 1 47 5 is_stmt 1 view .LVU52
+  47:modules/master_machine/seasky_protocol.c ****     return (((wExpected & 0xff) == pchMessage[dwLength - 2]) && (((wExpected >> 8) & 0xff) == pchMe
+ 203              		.loc 1 47 17 is_stmt 0 view .LVU53
+ 204 0012 0239     		subs	r1, r1, #2
+ 205              	.LVL16:
+  47:modules/master_machine/seasky_protocol.c ****     return (((wExpected & 0xff) == pchMessage[dwLength - 2]) && (((wExpected >> 8) & 0xff) == pchMe
+ 206              		.loc 1 47 17 view .LVU54
+ 207 0014 89B2     		uxth	r1, r1
+ 208 0016 FFF7FEFF 		bl	crc_16
+ 209              	.LVL17:
+  48:modules/master_machine/seasky_protocol.c **** }
+ 210              		.loc 1 48 5 is_stmt 1 view .LVU55
+  48:modules/master_machine/seasky_protocol.c **** }
+ 211              		.loc 1 48 46 is_stmt 0 view .LVU56
+ 212 001a 2B19     		adds	r3, r5, r4
+ 213 001c 13F8023C 		ldrb	r3, [r3, #-2]	@ zero_extendqisi2
+  48:modules/master_machine/seasky_protocol.c **** }
+ 214              		.loc 1 48 62 view .LVU57
+ 215 0020 C2B2     		uxtb	r2, r0
+ 216 0022 9A42     		cmp	r2, r3
+ 217 0024 02D0     		beq	.L25
+  48:modules/master_machine/seasky_protocol.c **** }
+ 218              		.loc 1 48 62 discriminator 4 view .LVU58
+ 219 0026 0020     		movs	r0, #0
+ 220              	.LVL18:
+ 221              	.L16:
+  48:modules/master_machine/seasky_protocol.c **** }
+ 222              		.loc 1 48 62 discriminator 6 view .LVU59
+ 223 0028 80B2     		uxth	r0, r0
+  49:modules/master_machine/seasky_protocol.c **** 
+ 224              		.loc 1 49 1 view .LVU60
+ 225 002a 38BD     		pop	{r3, r4, r5, pc}
+ 226              	.LVL19:
+ 227              	.L25:
+  48:modules/master_machine/seasky_protocol.c **** }
+ 228              		.loc 1 48 84 discriminator 1 view .LVU61
+ 229 002c C0F30F20 		ubfx	r0, r0, #8, #16
+ 230              	.LVL20:
+  48:modules/master_machine/seasky_protocol.c **** }
+ 231              		.loc 1 48 105 discriminator 1 view .LVU62
+ 232 0030 2B19     		adds	r3, r5, r4
+ 233 0032 13F8013C 		ldrb	r3, [r3, #-1]	@ zero_extendqisi2
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 7
+
+
+  48:modules/master_machine/seasky_protocol.c **** }
+ 234              		.loc 1 48 62 discriminator 1 view .LVU63
+ 235 0036 9842     		cmp	r0, r3
+ 236 0038 01D0     		beq	.L19
+  48:modules/master_machine/seasky_protocol.c **** }
+ 237              		.loc 1 48 62 discriminator 4 view .LVU64
+ 238 003a 0020     		movs	r0, #0
+ 239 003c F4E7     		b	.L16
+ 240              	.L19:
+  48:modules/master_machine/seasky_protocol.c **** }
+ 241              		.loc 1 48 62 discriminator 3 view .LVU65
+ 242 003e 0120     		movs	r0, #1
+ 243 0040 F2E7     		b	.L16
+ 244              		.cfi_endproc
+ 245              	.LFE356:
+ 247              		.section	.text.Get_CRC8_Check,"ax",%progbits
+ 248              		.align	1
+ 249              		.global	Get_CRC8_Check
+ 250              		.syntax unified
+ 251              		.thumb
+ 252              		.thumb_func
+ 254              	Get_CRC8_Check:
+ 255              	.LVL21:
+ 256              	.LFB353:
+  20:modules/master_machine/seasky_protocol.c ****     return crc_8(pchMessage,dwLength);
+ 257              		.loc 1 20 1 is_stmt 1 view -0
+ 258              		.cfi_startproc
+ 259              		@ args = 0, pretend = 0, frame = 0
+ 260              		@ frame_needed = 0, uses_anonymous_args = 0
+  20:modules/master_machine/seasky_protocol.c ****     return crc_8(pchMessage,dwLength);
+ 261              		.loc 1 20 1 is_stmt 0 view .LVU67
+ 262 0000 08B5     		push	{r3, lr}
+ 263              	.LCFI3:
+ 264              		.cfi_def_cfa_offset 8
+ 265              		.cfi_offset 3, -8
+ 266              		.cfi_offset 14, -4
+  21:modules/master_machine/seasky_protocol.c **** }
+ 267              		.loc 1 21 5 is_stmt 1 view .LVU68
+  21:modules/master_machine/seasky_protocol.c **** }
+ 268              		.loc 1 21 12 is_stmt 0 view .LVU69
+ 269 0002 FFF7FEFF 		bl	crc_8
+ 270              	.LVL22:
+  22:modules/master_machine/seasky_protocol.c **** /*检验CRC8数据段*/
+ 271              		.loc 1 22 1 view .LVU70
+ 272 0006 08BD     		pop	{r3, pc}
+ 273              		.cfi_endproc
+ 274              	.LFE353:
+ 276              		.section	.text.Get_CRC16_Check,"ax",%progbits
+ 277              		.align	1
+ 278              		.global	Get_CRC16_Check
+ 279              		.syntax unified
+ 280              		.thumb
+ 281              		.thumb_func
+ 283              	Get_CRC16_Check:
+ 284              	.LVL23:
+ 285              	.LFB355:
+  35:modules/master_machine/seasky_protocol.c ****     return crc_16(pchMessage,dwLength);
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 8
+
+
+ 286              		.loc 1 35 1 is_stmt 1 view -0
+ 287              		.cfi_startproc
+ 288              		@ args = 0, pretend = 0, frame = 0
+ 289              		@ frame_needed = 0, uses_anonymous_args = 0
+  35:modules/master_machine/seasky_protocol.c ****     return crc_16(pchMessage,dwLength);
+ 290              		.loc 1 35 1 is_stmt 0 view .LVU72
+ 291 0000 08B5     		push	{r3, lr}
+ 292              	.LCFI4:
+ 293              		.cfi_def_cfa_offset 8
+ 294              		.cfi_offset 3, -8
+ 295              		.cfi_offset 14, -4
+  36:modules/master_machine/seasky_protocol.c **** }
+ 296              		.loc 1 36 5 is_stmt 1 view .LVU73
+  36:modules/master_machine/seasky_protocol.c **** }
+ 297              		.loc 1 36 12 is_stmt 0 view .LVU74
+ 298 0002 89B2     		uxth	r1, r1
+ 299              	.LVL24:
+  36:modules/master_machine/seasky_protocol.c **** }
+ 300              		.loc 1 36 12 view .LVU75
+ 301 0004 FFF7FEFF 		bl	crc_16
+ 302              	.LVL25:
+  37:modules/master_machine/seasky_protocol.c **** 
+ 303              		.loc 1 37 1 view .LVU76
+ 304 0008 08BD     		pop	{r3, pc}
+ 305              		.cfi_endproc
+ 306              	.LFE355:
+ 308              		.section	.text.get_protocol_send_data,"ax",%progbits
+ 309              		.align	1
+ 310              		.global	get_protocol_send_data
+ 311              		.syntax unified
+ 312              		.thumb
+ 313              		.thumb_func
+ 315              	get_protocol_send_data:
+ 316              	.LVL26:
+ 317              	.LFB358:
+  67:modules/master_machine/seasky_protocol.c **** 
+  68:modules/master_machine/seasky_protocol.c **** /*
+  69:modules/master_machine/seasky_protocol.c ****     此函数根据待发送的数据更新数据帧格式以及内容，实现数据的打包操�
+  70:modules/master_machine/seasky_protocol.c ****     后续调用通信接口的发送函数发送tx_buf中的对应数据
+  71:modules/master_machine/seasky_protocol.c **** */
+  72:modules/master_machine/seasky_protocol.c **** void get_protocol_send_data(uint16_t send_id,        // 信号id
+  73:modules/master_machine/seasky_protocol.c ****                             uint16_t flags_register, // 16位寄存器
+  74:modules/master_machine/seasky_protocol.c ****                             float *tx_data,          // 待发送的float数据
+  75:modules/master_machine/seasky_protocol.c ****                             uint8_t float_length,    // float的数据长度
+  76:modules/master_machine/seasky_protocol.c ****                             uint8_t *tx_buf,         // 待发送的数据帧
+  77:modules/master_machine/seasky_protocol.c ****                             uint16_t *tx_buf_len)    // 待发送的数据帧长度
+  78:modules/master_machine/seasky_protocol.c **** {
+ 318              		.loc 1 78 1 is_stmt 1 view -0
+ 319              		.cfi_startproc
+ 320              		@ args = 8, pretend = 0, frame = 0
+ 321              		@ frame_needed = 0, uses_anonymous_args = 0
+ 322              		.loc 1 78 1 is_stmt 0 view .LVU78
+ 323 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 324              	.LCFI5:
+ 325              		.cfi_def_cfa_offset 24
+ 326              		.cfi_offset 4, -24
+ 327              		.cfi_offset 5, -20
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 9
+
+
+ 328              		.cfi_offset 6, -16
+ 329              		.cfi_offset 7, -12
+ 330              		.cfi_offset 8, -8
+ 331              		.cfi_offset 14, -4
+ 332 0004 8046     		mov	r8, r0
+ 333 0006 0F46     		mov	r7, r1
+ 334 0008 1646     		mov	r6, r2
+ 335 000a 1D46     		mov	r5, r3
+ 336 000c 069C     		ldr	r4, [sp, #24]
+  79:modules/master_machine/seasky_protocol.c ****     static uint16_t crc16;
+ 337              		.loc 1 79 5 is_stmt 1 view .LVU79
+  80:modules/master_machine/seasky_protocol.c ****     static uint16_t data_len;
+ 338              		.loc 1 80 5 view .LVU80
+  81:modules/master_machine/seasky_protocol.c **** 
+  82:modules/master_machine/seasky_protocol.c ****     data_len = float_length * 4 + 2;
+ 339              		.loc 1 82 5 view .LVU81
+ 340              		.loc 1 82 33 is_stmt 0 view .LVU82
+ 341 000e 9B00     		lsls	r3, r3, #2
+ 342              	.LVL27:
+ 343              		.loc 1 82 33 view .LVU83
+ 344 0010 0233     		adds	r3, r3, #2
+ 345              		.loc 1 82 14 view .LVU84
+ 346 0012 224A     		ldr	r2, .L36
+ 347              	.LVL28:
+ 348              		.loc 1 82 14 view .LVU85
+ 349 0014 1380     		strh	r3, [r2]	@ movhi
+  83:modules/master_machine/seasky_protocol.c ****     /*帧头部分*/
+  84:modules/master_machine/seasky_protocol.c ****     tx_buf[0] = PROTOCOL_CMD_ID;
+ 350              		.loc 1 84 5 is_stmt 1 view .LVU86
+ 351              		.loc 1 84 15 is_stmt 0 view .LVU87
+ 352 0016 A522     		movs	r2, #165
+ 353 0018 2270     		strb	r2, [r4]
+  85:modules/master_machine/seasky_protocol.c ****     tx_buf[1] = data_len & 0xff;        // 低位在前
+ 354              		.loc 1 85 5 is_stmt 1 view .LVU88
+ 355              		.loc 1 85 15 is_stmt 0 view .LVU89
+ 356 001a 6370     		strb	r3, [r4, #1]
+  86:modules/master_machine/seasky_protocol.c ****     tx_buf[2] = (data_len >> 8) & 0xff; // 低位在前
+ 357              		.loc 1 86 5 is_stmt 1 view .LVU90
+ 358              		.loc 1 86 15 is_stmt 0 view .LVU91
+ 359 001c 1B0A     		lsrs	r3, r3, #8
+ 360 001e A370     		strb	r3, [r4, #2]
+  87:modules/master_machine/seasky_protocol.c ****     tx_buf[3] = crc_8(&tx_buf[0], 3);   // 获取CRC8校验位
+ 361              		.loc 1 87 5 is_stmt 1 view .LVU92
+ 362              		.loc 1 87 17 is_stmt 0 view .LVU93
+ 363 0020 0321     		movs	r1, #3
+ 364              	.LVL29:
+ 365              		.loc 1 87 17 view .LVU94
+ 366 0022 2046     		mov	r0, r4
+ 367              	.LVL30:
+ 368              		.loc 1 87 17 view .LVU95
+ 369 0024 FFF7FEFF 		bl	crc_8
+ 370              	.LVL31:
+ 371              		.loc 1 87 15 discriminator 1 view .LVU96
+ 372 0028 E070     		strb	r0, [r4, #3]
+  88:modules/master_machine/seasky_protocol.c **** 
+  89:modules/master_machine/seasky_protocol.c ****     /*数据的信号id*/
+  90:modules/master_machine/seasky_protocol.c ****     tx_buf[4] = send_id & 0xff;
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 10
+
+
+ 373              		.loc 1 90 5 is_stmt 1 view .LVU97
+ 374              		.loc 1 90 15 is_stmt 0 view .LVU98
+ 375 002a 84F80480 		strb	r8, [r4, #4]
+  91:modules/master_machine/seasky_protocol.c ****     tx_buf[5] = (send_id >> 8) & 0xff;
+ 376              		.loc 1 91 5 is_stmt 1 view .LVU99
+ 377              		.loc 1 91 15 is_stmt 0 view .LVU100
+ 378 002e 4FEA1828 		lsr	r8, r8, #8
+ 379              	.LVL32:
+ 380              		.loc 1 91 15 view .LVU101
+ 381 0032 84F80580 		strb	r8, [r4, #5]
+  92:modules/master_machine/seasky_protocol.c **** 
+  93:modules/master_machine/seasky_protocol.c ****     /*建立16位寄存器*/
+  94:modules/master_machine/seasky_protocol.c ****     tx_buf[6] = flags_register & 0xff;
+ 382              		.loc 1 94 5 is_stmt 1 view .LVU102
+ 383              		.loc 1 94 15 is_stmt 0 view .LVU103
+ 384 0036 A771     		strb	r7, [r4, #6]
+  95:modules/master_machine/seasky_protocol.c ****     tx_buf[7] = (flags_register >> 8) & 0xff;
+ 385              		.loc 1 95 5 is_stmt 1 view .LVU104
+ 386              		.loc 1 95 15 is_stmt 0 view .LVU105
+ 387 0038 3F0A     		lsrs	r7, r7, #8
+ 388              	.LVL33:
+ 389              		.loc 1 95 15 view .LVU106
+ 390 003a E771     		strb	r7, [r4, #7]
+  96:modules/master_machine/seasky_protocol.c **** 
+  97:modules/master_machine/seasky_protocol.c ****     /*float数据段*/
+  98:modules/master_machine/seasky_protocol.c ****     for (int i = 0; i < 4 * float_length; i++)
+ 391              		.loc 1 98 5 is_stmt 1 view .LVU107
+ 392              	.LBB2:
+ 393              		.loc 1 98 10 view .LVU108
+ 394              	.LVL34:
+ 395              		.loc 1 98 14 is_stmt 0 view .LVU109
+ 396 003c 0021     		movs	r1, #0
+ 397              		.loc 1 98 5 view .LVU110
+ 398 003e 10E0     		b	.L31
+ 399              	.LVL35:
+ 400              	.L32:
+  99:modules/master_machine/seasky_protocol.c ****     {
+ 100:modules/master_machine/seasky_protocol.c ****         tx_buf[i + 8] = ((uint8_t *)(&tx_data[i / 4]))[i % 4];
+ 401              		.loc 1 100 46 view .LVU111
+ 402 0040 20F00300 		bic	r0, r0, #3
+ 403              		.loc 1 100 58 view .LVU112
+ 404 0044 4B42     		rsbs	r3, r1, #0
+ 405 0046 01F0030C 		and	ip, r1, #3
+ 406 004a 03F00303 		and	r3, r3, #3
+ 407 004e 58BF     		it	pl
+ 408 0050 C3F1000C 		rsbpl	ip, r3, #0
+ 409              		.loc 1 100 15 view .LVU113
+ 410 0054 01F10803 		add	r3, r1, #8
+ 411              		.loc 1 100 55 view .LVU114
+ 412 0058 3044     		add	r0, r0, r6
+ 413 005a 10F80C20 		ldrb	r2, [r0, ip]	@ zero_extendqisi2
+ 414              		.loc 1 100 23 view .LVU115
+ 415 005e E254     		strb	r2, [r4, r3]
+  98:modules/master_machine/seasky_protocol.c ****     {
+ 416              		.loc 1 98 44 is_stmt 1 discriminator 3 view .LVU116
+ 417 0060 0131     		adds	r1, r1, #1
+ 418              	.LVL36:
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 11
+
+
+ 419              	.L31:
+  98:modules/master_machine/seasky_protocol.c ****     {
+ 420              		.loc 1 98 23 discriminator 1 view .LVU117
+ 421 0062 B1EB850F 		cmp	r1, r5, lsl #2
+ 422 0066 04DA     		bge	.L35
+ 423              		.loc 1 100 9 view .LVU118
+ 424              		.loc 1 100 49 is_stmt 0 view .LVU119
+ 425 0068 0846     		mov	r0, r1
+ 426 006a 0029     		cmp	r1, #0
+ 427 006c E8DA     		bge	.L32
+ 428 006e C81C     		adds	r0, r1, #3
+ 429 0070 E6E7     		b	.L32
+ 430              	.L35:
+ 431              	.LBE2:
+ 101:modules/master_machine/seasky_protocol.c ****     }
+ 102:modules/master_machine/seasky_protocol.c **** 
+ 103:modules/master_machine/seasky_protocol.c ****     /*整包校验*/
+ 104:modules/master_machine/seasky_protocol.c ****     crc16 = crc_16(&tx_buf[0], data_len + 6);
+ 432              		.loc 1 104 5 is_stmt 1 view .LVU120
+ 433              		.loc 1 104 13 is_stmt 0 view .LVU121
+ 434 0072 0A4D     		ldr	r5, .L36
+ 435              	.LVL37:
+ 436              		.loc 1 104 13 view .LVU122
+ 437 0074 2988     		ldrh	r1, [r5]
+ 438              	.LVL38:
+ 439              		.loc 1 104 13 view .LVU123
+ 440 0076 0631     		adds	r1, r1, #6
+ 441 0078 89B2     		uxth	r1, r1
+ 442 007a 2046     		mov	r0, r4
+ 443 007c FFF7FEFF 		bl	crc_16
+ 444              	.LVL39:
+ 445              		.loc 1 104 11 discriminator 1 view .LVU124
+ 446 0080 074B     		ldr	r3, .L36+4
+ 447 0082 1880     		strh	r0, [r3]	@ movhi
+ 105:modules/master_machine/seasky_protocol.c ****     tx_buf[data_len + 6] = crc16 & 0xff;
+ 448              		.loc 1 105 5 is_stmt 1 view .LVU125
+ 449              		.loc 1 105 11 is_stmt 0 view .LVU126
+ 450 0084 2B88     		ldrh	r3, [r5]
+ 451 0086 9A1D     		adds	r2, r3, #6
+ 452              		.loc 1 105 26 view .LVU127
+ 453 0088 A054     		strb	r0, [r4, r2]
+ 106:modules/master_machine/seasky_protocol.c ****     tx_buf[data_len + 7] = (crc16 >> 8) & 0xff;
+ 454              		.loc 1 106 5 is_stmt 1 view .LVU128
+ 455              		.loc 1 106 11 is_stmt 0 view .LVU129
+ 456 008a DA1D     		adds	r2, r3, #7
+ 457              		.loc 1 106 26 view .LVU130
+ 458 008c 000A     		lsrs	r0, r0, #8
+ 459 008e A054     		strb	r0, [r4, r2]
+ 107:modules/master_machine/seasky_protocol.c **** 
+ 108:modules/master_machine/seasky_protocol.c ****     *tx_buf_len = data_len + 8;
+ 460              		.loc 1 108 5 is_stmt 1 view .LVU131
+ 461              		.loc 1 108 28 is_stmt 0 view .LVU132
+ 462 0090 0833     		adds	r3, r3, #8
+ 463              		.loc 1 108 17 view .LVU133
+ 464 0092 079A     		ldr	r2, [sp, #28]
+ 465 0094 1380     		strh	r3, [r2]	@ movhi
+ 109:modules/master_machine/seasky_protocol.c **** }
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 12
+
+
+ 466              		.loc 1 109 1 view .LVU134
+ 467 0096 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 468              	.LVL40:
+ 469              	.L37:
+ 470              		.loc 1 109 1 view .LVU135
+ 471 009a 00BF     		.align	2
+ 472              	.L36:
+ 473 009c 00000000 		.word	data_len.3
+ 474 00a0 00000000 		.word	crc16.2
+ 475              		.cfi_endproc
+ 476              	.LFE358:
+ 478              		.section	.text.get_protocol_info,"ax",%progbits
+ 479              		.align	1
+ 480              		.global	get_protocol_info
+ 481              		.syntax unified
+ 482              		.thumb
+ 483              		.thumb_func
+ 485              	get_protocol_info:
+ 486              	.LVL41:
+ 487              	.LFB359:
+ 110:modules/master_machine/seasky_protocol.c **** /*
+ 111:modules/master_machine/seasky_protocol.c ****     此函数用于处理接收数据，
+ 112:modules/master_machine/seasky_protocol.c ****     返回数据内容的id
+ 113:modules/master_machine/seasky_protocol.c **** */
+ 114:modules/master_machine/seasky_protocol.c **** uint16_t get_protocol_info(uint8_t *rx_buf,          // 接收到的原始数据
+ 115:modules/master_machine/seasky_protocol.c ****                            uint16_t *flags_register, // 接收数据的16位寄存器地址
+ 116:modules/master_machine/seasky_protocol.c ****                            uint8_t *rx_data)         // 接收的float数据存储地址
+ 117:modules/master_machine/seasky_protocol.c **** {
+ 488              		.loc 1 117 1 is_stmt 1 view -0
+ 489              		.cfi_startproc
+ 490              		@ args = 0, pretend = 0, frame = 0
+ 491              		@ frame_needed = 0, uses_anonymous_args = 0
+ 492              		.loc 1 117 1 is_stmt 0 view .LVU137
+ 493 0000 70B5     		push	{r4, r5, r6, lr}
+ 494              	.LCFI6:
+ 495              		.cfi_def_cfa_offset 16
+ 496              		.cfi_offset 4, -16
+ 497              		.cfi_offset 5, -12
+ 498              		.cfi_offset 6, -8
+ 499              		.cfi_offset 14, -4
+ 500 0002 0446     		mov	r4, r0
+ 501 0004 0D46     		mov	r5, r1
+ 502 0006 1646     		mov	r6, r2
+ 118:modules/master_machine/seasky_protocol.c ****     // 放在静态区,避免反复申请栈上空间
+ 119:modules/master_machine/seasky_protocol.c ****     static protocol_rm_struct pro;
+ 503              		.loc 1 119 5 is_stmt 1 view .LVU138
+ 120:modules/master_machine/seasky_protocol.c ****     static uint16_t date_length;
+ 504              		.loc 1 120 5 view .LVU139
+ 121:modules/master_machine/seasky_protocol.c **** 
+ 122:modules/master_machine/seasky_protocol.c ****     if (protocol_heade_Check(&pro, rx_buf))
+ 505              		.loc 1 122 5 view .LVU140
+ 506              		.loc 1 122 9 is_stmt 0 view .LVU141
+ 507 0008 0146     		mov	r1, r0
+ 508              	.LVL42:
+ 509              		.loc 1 122 9 view .LVU142
+ 510 000a 1048     		ldr	r0, .L43
+ 511              	.LVL43:
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 13
+
+
+ 512              		.loc 1 122 9 view .LVU143
+ 513 000c FFF7FEFF 		bl	protocol_heade_Check
+ 514              	.LVL44:
+ 515              		.loc 1 122 8 discriminator 1 view .LVU144
+ 516 0010 08B9     		cbnz	r0, .L42
+ 123:modules/master_machine/seasky_protocol.c ****     {
+ 124:modules/master_machine/seasky_protocol.c ****         date_length = OFFSET_BYTE + pro.header.data_length;
+ 125:modules/master_machine/seasky_protocol.c ****         if (CRC16_Check_Sum(&rx_buf[0], date_length))
+ 126:modules/master_machine/seasky_protocol.c ****         {
+ 127:modules/master_machine/seasky_protocol.c ****             *flags_register = (rx_buf[7] << 8) | rx_buf[6];
+ 128:modules/master_machine/seasky_protocol.c ****             memcpy(rx_data, rx_buf + 8, pro.header.data_length - 2);
+ 129:modules/master_machine/seasky_protocol.c ****             return pro.cmd_id;
+ 130:modules/master_machine/seasky_protocol.c ****         }
+ 131:modules/master_machine/seasky_protocol.c ****     }
+ 132:modules/master_machine/seasky_protocol.c ****     return 0;
+ 517              		.loc 1 132 12 view .LVU145
+ 518 0012 0020     		movs	r0, #0
+ 519              	.LVL45:
+ 520              	.L39:
+ 133:modules/master_machine/seasky_protocol.c **** }
+ 521              		.loc 1 133 1 view .LVU146
+ 522 0014 70BD     		pop	{r4, r5, r6, pc}
+ 523              	.LVL46:
+ 524              	.L42:
+ 124:modules/master_machine/seasky_protocol.c ****         if (CRC16_Check_Sum(&rx_buf[0], date_length))
+ 525              		.loc 1 124 9 is_stmt 1 view .LVU147
+ 124:modules/master_machine/seasky_protocol.c ****         if (CRC16_Check_Sum(&rx_buf[0], date_length))
+ 526              		.loc 1 124 47 is_stmt 0 view .LVU148
+ 527 0016 0D4B     		ldr	r3, .L43
+ 528 0018 5B88     		ldrh	r3, [r3, #2]
+ 124:modules/master_machine/seasky_protocol.c ****         if (CRC16_Check_Sum(&rx_buf[0], date_length))
+ 529              		.loc 1 124 35 view .LVU149
+ 530 001a 0833     		adds	r3, r3, #8
+ 531 001c 99B2     		uxth	r1, r3
+ 124:modules/master_machine/seasky_protocol.c ****         if (CRC16_Check_Sum(&rx_buf[0], date_length))
+ 532              		.loc 1 124 21 view .LVU150
+ 533 001e 0C4B     		ldr	r3, .L43+4
+ 534 0020 1980     		strh	r1, [r3]	@ movhi
+ 125:modules/master_machine/seasky_protocol.c ****         {
+ 535              		.loc 1 125 9 is_stmt 1 view .LVU151
+ 125:modules/master_machine/seasky_protocol.c ****         {
+ 536              		.loc 1 125 13 is_stmt 0 view .LVU152
+ 537 0022 2046     		mov	r0, r4
+ 538 0024 FFF7FEFF 		bl	CRC16_Check_Sum
+ 539              	.LVL47:
+ 125:modules/master_machine/seasky_protocol.c ****         {
+ 540              		.loc 1 125 12 discriminator 1 view .LVU153
+ 541 0028 0028     		cmp	r0, #0
+ 542 002a F3D0     		beq	.L39
+ 127:modules/master_machine/seasky_protocol.c ****             memcpy(rx_data, rx_buf + 8, pro.header.data_length - 2);
+ 543              		.loc 1 127 13 is_stmt 1 view .LVU154
+ 127:modules/master_machine/seasky_protocol.c ****             memcpy(rx_data, rx_buf + 8, pro.header.data_length - 2);
+ 544              		.loc 1 127 38 is_stmt 0 view .LVU155
+ 545 002c E279     		ldrb	r2, [r4, #7]	@ zero_extendqisi2
+ 127:modules/master_machine/seasky_protocol.c ****             memcpy(rx_data, rx_buf + 8, pro.header.data_length - 2);
+ 546              		.loc 1 127 56 view .LVU156
+ 547 002e A379     		ldrb	r3, [r4, #6]	@ zero_extendqisi2
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 14
+
+
+ 127:modules/master_machine/seasky_protocol.c ****             memcpy(rx_data, rx_buf + 8, pro.header.data_length - 2);
+ 548              		.loc 1 127 48 view .LVU157
+ 549 0030 43EA0223 		orr	r3, r3, r2, lsl #8
+ 127:modules/master_machine/seasky_protocol.c ****             memcpy(rx_data, rx_buf + 8, pro.header.data_length - 2);
+ 550              		.loc 1 127 29 view .LVU158
+ 551 0034 2B80     		strh	r3, [r5]	@ movhi
+ 128:modules/master_machine/seasky_protocol.c ****             return pro.cmd_id;
+ 552              		.loc 1 128 13 is_stmt 1 view .LVU159
+ 128:modules/master_machine/seasky_protocol.c ****             return pro.cmd_id;
+ 553              		.loc 1 128 51 is_stmt 0 view .LVU160
+ 554 0036 054D     		ldr	r5, .L43
+ 555              	.LVL48:
+ 128:modules/master_machine/seasky_protocol.c ****             return pro.cmd_id;
+ 556              		.loc 1 128 51 view .LVU161
+ 557 0038 6A88     		ldrh	r2, [r5, #2]
+ 128:modules/master_machine/seasky_protocol.c ****             return pro.cmd_id;
+ 558              		.loc 1 128 13 view .LVU162
+ 559 003a 023A     		subs	r2, r2, #2
+ 560 003c 04F10801 		add	r1, r4, #8
+ 561 0040 3046     		mov	r0, r6
+ 562 0042 FFF7FEFF 		bl	memcpy
+ 563              	.LVL49:
+ 129:modules/master_machine/seasky_protocol.c ****         }
+ 564              		.loc 1 129 13 is_stmt 1 view .LVU163
+ 129:modules/master_machine/seasky_protocol.c ****         }
+ 565              		.loc 1 129 23 is_stmt 0 view .LVU164
+ 566 0046 E888     		ldrh	r0, [r5, #6]
+ 567 0048 E4E7     		b	.L39
+ 568              	.L44:
+ 569 004a 00BF     		.align	2
+ 570              	.L43:
+ 571 004c 00000000 		.word	pro.1
+ 572 0050 00000000 		.word	date_length.0
+ 573              		.cfi_endproc
+ 574              	.LFE359:
+ 576              		.section	.bss.date_length.0,"aw",%nobits
+ 577              		.align	1
+ 580              	date_length.0:
+ 581 0000 0000     		.space	2
+ 582              		.section	.bss.pro.1,"aw",%nobits
+ 583              		.align	2
+ 586              	pro.1:
+ 587 0000 00000000 		.space	10
+ 587      00000000 
+ 587      0000
+ 588              		.section	.bss.crc16.2,"aw",%nobits
+ 589              		.align	1
+ 592              	crc16.2:
+ 593 0000 0000     		.space	2
+ 594              		.section	.bss.data_len.3,"aw",%nobits
+ 595              		.align	1
+ 598              	data_len.3:
+ 599 0000 0000     		.space	2
+ 600              		.text
+ 601              	.Letext0:
+ 602              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 603              		.file 3 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 15
+
+
+ 604              		.file 4 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 605              		.file 5 "modules/master_machine/seasky_protocol.h"
+ 606              		.file 6 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ 607              		.file 7 "modules/algorithm/crc16.h"
+ 608              		.file 8 "modules/algorithm/crc8.h"
+ 609              		.file 9 "<built-in>"
+ARM GAS  C:\WINDOWS\cc6c07LR.s 			page 16
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 seasky_protocol.c
+C:\WINDOWS\cc6c07LR.s:20     .text.CRC8_Check_Sum:00000000 $t
+C:\WINDOWS\cc6c07LR.s:25     .text.CRC8_Check_Sum:00000000 CRC8_Check_Sum
+C:\WINDOWS\cc6c07LR.s:83     .text.protocol_heade_Check:00000000 $t
+C:\WINDOWS\cc6c07LR.s:88     .text.protocol_heade_Check:00000000 protocol_heade_Check
+C:\WINDOWS\cc6c07LR.s:166    .text.CRC16_Check_Sum:00000000 $t
+C:\WINDOWS\cc6c07LR.s:171    .text.CRC16_Check_Sum:00000000 CRC16_Check_Sum
+C:\WINDOWS\cc6c07LR.s:248    .text.Get_CRC8_Check:00000000 $t
+C:\WINDOWS\cc6c07LR.s:254    .text.Get_CRC8_Check:00000000 Get_CRC8_Check
+C:\WINDOWS\cc6c07LR.s:277    .text.Get_CRC16_Check:00000000 $t
+C:\WINDOWS\cc6c07LR.s:283    .text.Get_CRC16_Check:00000000 Get_CRC16_Check
+C:\WINDOWS\cc6c07LR.s:309    .text.get_protocol_send_data:00000000 $t
+C:\WINDOWS\cc6c07LR.s:315    .text.get_protocol_send_data:00000000 get_protocol_send_data
+C:\WINDOWS\cc6c07LR.s:473    .text.get_protocol_send_data:0000009c $d
+C:\WINDOWS\cc6c07LR.s:598    .bss.data_len.3:00000000 data_len.3
+C:\WINDOWS\cc6c07LR.s:592    .bss.crc16.2:00000000 crc16.2
+C:\WINDOWS\cc6c07LR.s:479    .text.get_protocol_info:00000000 $t
+C:\WINDOWS\cc6c07LR.s:485    .text.get_protocol_info:00000000 get_protocol_info
+C:\WINDOWS\cc6c07LR.s:571    .text.get_protocol_info:0000004c $d
+C:\WINDOWS\cc6c07LR.s:586    .bss.pro.1:00000000 pro.1
+C:\WINDOWS\cc6c07LR.s:580    .bss.date_length.0:00000000 date_length.0
+C:\WINDOWS\cc6c07LR.s:577    .bss.date_length.0:00000000 $d
+C:\WINDOWS\cc6c07LR.s:583    .bss.pro.1:00000000 $d
+C:\WINDOWS\cc6c07LR.s:589    .bss.crc16.2:00000000 $d
+C:\WINDOWS\cc6c07LR.s:595    .bss.data_len.3:00000000 $d
+
+UNDEFINED SYMBOLS
+crc_8
+crc_16
+memcpy

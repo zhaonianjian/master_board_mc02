@@ -1,0 +1,2596 @@
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"oled.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/oled/oled.c"
+  19              		.section	.text.oled_write_byte,"ax",%progbits
+  20              		.align	1
+  21              		.global	oled_write_byte
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	oled_write_byte:
+  27              	.LVL0:
+  28              	.LFB353:
+   1:modules/oled/oled.c **** #include "oled.h" 
+   2:modules/oled/oled.c **** #include "oledfont.h"
+   3:modules/oled/oled.c **** #include "main.h"
+   4:modules/oled/oled.c **** #include <stdio.h>
+   5:modules/oled/oled.c **** #include <stdarg.h>
+   6:modules/oled/oled.c **** 
+   7:modules/oled/oled.c **** extern I2C_HandleTypeDef hi2c2;
+   8:modules/oled/oled.c **** static uint8_t OLED_GRAM[128][8];
+   9:modules/oled/oled.c **** 
+  10:modules/oled/oled.c **** /**
+  11:modules/oled/oled.c ****   * @brief          写数据或者指令到OLED， 如果使用的是SPI，请重写这个函数
+  12:modules/oled/oled.c ****   * @param[in]      dat: 要写入的字节
+  13:modules/oled/oled.c ****   * @param[in]      cmd: OLED_CMD 代表写入的字节是指令; OLED_DATA 代表写入的字节�
+  14:modules/oled/oled.c ****   * @retval         none
+  15:modules/oled/oled.c ****   */
+  16:modules/oled/oled.c **** void oled_write_byte(uint8_t dat, uint8_t cmd)
+  17:modules/oled/oled.c **** {
+  29              		.loc 1 17 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 17 1 is_stmt 0 view .LVU1
+  34 0000 00B5     		push	{lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 4
+  37              		.cfi_offset 14, -4
+  38 0002 83B0     		sub	sp, sp, #12
+  39              	.LCFI1:
+  40              		.cfi_def_cfa_offset 16
+  18:modules/oled/oled.c ****     static uint8_t cmd_data[2];
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 2
+
+
+  41              		.loc 1 18 5 is_stmt 1 view .LVU2
+  19:modules/oled/oled.c ****     if(cmd == OLED_CMD)
+  42              		.loc 1 19 5 view .LVU3
+  43              		.loc 1 19 7 is_stmt 0 view .LVU4
+  44 0004 71B9     		cbnz	r1, .L2
+  20:modules/oled/oled.c ****     {
+  21:modules/oled/oled.c ****         cmd_data[0] = 0x00;
+  45              		.loc 1 21 9 is_stmt 1 view .LVU5
+  46              		.loc 1 21 21 is_stmt 0 view .LVU6
+  47 0006 094B     		ldr	r3, .L5
+  48 0008 0022     		movs	r2, #0
+  49 000a 1A70     		strb	r2, [r3]
+  50              	.L3:
+  22:modules/oled/oled.c ****     }
+  23:modules/oled/oled.c ****     else
+  24:modules/oled/oled.c ****     {
+  25:modules/oled/oled.c ****         cmd_data[0] = 0x40;
+  26:modules/oled/oled.c ****     }
+  27:modules/oled/oled.c ****     cmd_data[1] = dat;
+  51              		.loc 1 27 5 is_stmt 1 view .LVU7
+  52              		.loc 1 27 17 is_stmt 0 view .LVU8
+  53 000c 074A     		ldr	r2, .L5
+  54 000e 5070     		strb	r0, [r2, #1]
+  28:modules/oled/oled.c ****     HAL_I2C_Master_Transmit(&hi2c2, OLED_I2C_ADDRESS, cmd_data, 2, 10);
+  55              		.loc 1 28 5 is_stmt 1 view .LVU9
+  56 0010 0A23     		movs	r3, #10
+  57 0012 0093     		str	r3, [sp]
+  58 0014 0223     		movs	r3, #2
+  59 0016 7821     		movs	r1, #120
+  60              	.LVL1:
+  61              		.loc 1 28 5 is_stmt 0 view .LVU10
+  62 0018 0548     		ldr	r0, .L5+4
+  63              	.LVL2:
+  64              		.loc 1 28 5 view .LVU11
+  65 001a FFF7FEFF 		bl	HAL_I2C_Master_Transmit
+  66              	.LVL3:
+  29:modules/oled/oled.c **** }
+  67              		.loc 1 29 1 view .LVU12
+  68 001e 03B0     		add	sp, sp, #12
+  69              	.LCFI2:
+  70              		.cfi_remember_state
+  71              		.cfi_def_cfa_offset 4
+  72              		@ sp needed
+  73 0020 5DF804FB 		ldr	pc, [sp], #4
+  74              	.LVL4:
+  75              	.L2:
+  76              	.LCFI3:
+  77              		.cfi_restore_state
+  25:modules/oled/oled.c ****     }
+  78              		.loc 1 25 9 is_stmt 1 view .LVU13
+  25:modules/oled/oled.c ****     }
+  79              		.loc 1 25 21 is_stmt 0 view .LVU14
+  80 0024 014B     		ldr	r3, .L5
+  81 0026 4022     		movs	r2, #64
+  82 0028 1A70     		strb	r2, [r3]
+  83 002a EFE7     		b	.L3
+  84              	.L6:
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 3
+
+
+  85              		.align	2
+  86              	.L5:
+  87 002c 00000000 		.word	cmd_data.2
+  88 0030 00000000 		.word	hi2c2
+  89              		.cfi_endproc
+  90              	.LFE353:
+  92              		.section	.text.OLED_init,"ax",%progbits
+  93              		.align	1
+  94              		.global	OLED_init
+  95              		.syntax unified
+  96              		.thumb
+  97              		.thumb_func
+  99              	OLED_init:
+ 100              	.LFB354:
+  30:modules/oled/oled.c **** 
+  31:modules/oled/oled.c **** 
+  32:modules/oled/oled.c **** /**
+  33:modules/oled/oled.c ****   * @brief          初始化OLED模块，
+  34:modules/oled/oled.c ****   * @param[in]      none
+  35:modules/oled/oled.c ****   * @retval         none
+  36:modules/oled/oled.c ****   */
+  37:modules/oled/oled.c **** void OLED_init(void)
+  38:modules/oled/oled.c **** {
+ 101              		.loc 1 38 1 is_stmt 1 view -0
+ 102              		.cfi_startproc
+ 103              		@ args = 0, pretend = 0, frame = 0
+ 104              		@ frame_needed = 0, uses_anonymous_args = 0
+ 105 0000 08B5     		push	{r3, lr}
+ 106              	.LCFI4:
+ 107              		.cfi_def_cfa_offset 8
+ 108              		.cfi_offset 3, -8
+ 109              		.cfi_offset 14, -4
+  39:modules/oled/oled.c ****     oled_write_byte(0xAE, OLED_CMD);    //display off
+ 110              		.loc 1 39 5 view .LVU16
+ 111 0002 0021     		movs	r1, #0
+ 112 0004 AE20     		movs	r0, #174
+ 113 0006 FFF7FEFF 		bl	oled_write_byte
+ 114              	.LVL5:
+  40:modules/oled/oled.c ****     oled_write_byte(0x20, OLED_CMD);    //Set Memory Addressing Mode	
+ 115              		.loc 1 40 5 view .LVU17
+ 116 000a 0021     		movs	r1, #0
+ 117 000c 2020     		movs	r0, #32
+ 118 000e FFF7FEFF 		bl	oled_write_byte
+ 119              	.LVL6:
+  41:modules/oled/oled.c ****     oled_write_byte(0x10, OLED_CMD);    //00,Horizontal Addressing Mode;01,Vertical Addressing Mode
+ 120              		.loc 1 41 5 view .LVU18
+ 121 0012 0021     		movs	r1, #0
+ 122 0014 1020     		movs	r0, #16
+ 123 0016 FFF7FEFF 		bl	oled_write_byte
+ 124              	.LVL7:
+  42:modules/oled/oled.c ****     oled_write_byte(0xb0, OLED_CMD);    //Set Page Start Address for Page Addressing Mode,0-7
+ 125              		.loc 1 42 5 view .LVU19
+ 126 001a 0021     		movs	r1, #0
+ 127 001c B020     		movs	r0, #176
+ 128 001e FFF7FEFF 		bl	oled_write_byte
+ 129              	.LVL8:
+  43:modules/oled/oled.c ****     oled_write_byte(0xc8, OLED_CMD);    //Set COM Output Scan Direction
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 4
+
+
+ 130              		.loc 1 43 5 view .LVU20
+ 131 0022 0021     		movs	r1, #0
+ 132 0024 C820     		movs	r0, #200
+ 133 0026 FFF7FEFF 		bl	oled_write_byte
+ 134              	.LVL9:
+  44:modules/oled/oled.c ****     oled_write_byte(0x00, OLED_CMD);    //---set low column address
+ 135              		.loc 1 44 5 view .LVU21
+ 136 002a 0021     		movs	r1, #0
+ 137 002c 0846     		mov	r0, r1
+ 138 002e FFF7FEFF 		bl	oled_write_byte
+ 139              	.LVL10:
+  45:modules/oled/oled.c ****     oled_write_byte(0x10, OLED_CMD);    //---set high column address
+ 140              		.loc 1 45 5 view .LVU22
+ 141 0032 0021     		movs	r1, #0
+ 142 0034 1020     		movs	r0, #16
+ 143 0036 FFF7FEFF 		bl	oled_write_byte
+ 144              	.LVL11:
+  46:modules/oled/oled.c ****     oled_write_byte(0x40, OLED_CMD);    //--set start line address
+ 145              		.loc 1 46 5 view .LVU23
+ 146 003a 0021     		movs	r1, #0
+ 147 003c 4020     		movs	r0, #64
+ 148 003e FFF7FEFF 		bl	oled_write_byte
+ 149              	.LVL12:
+  47:modules/oled/oled.c ****     oled_write_byte(0x81, OLED_CMD);    //--set contrast control register
+ 150              		.loc 1 47 5 view .LVU24
+ 151 0042 0021     		movs	r1, #0
+ 152 0044 8120     		movs	r0, #129
+ 153 0046 FFF7FEFF 		bl	oled_write_byte
+ 154              	.LVL13:
+  48:modules/oled/oled.c ****     oled_write_byte(0xff, OLED_CMD);    //brightness 0x00~0xff
+ 155              		.loc 1 48 5 view .LVU25
+ 156 004a 0021     		movs	r1, #0
+ 157 004c FF20     		movs	r0, #255
+ 158 004e FFF7FEFF 		bl	oled_write_byte
+ 159              	.LVL14:
+  49:modules/oled/oled.c ****     oled_write_byte(0xa1, OLED_CMD);    //--set segment re-map 0 to 127
+ 160              		.loc 1 49 5 view .LVU26
+ 161 0052 0021     		movs	r1, #0
+ 162 0054 A120     		movs	r0, #161
+ 163 0056 FFF7FEFF 		bl	oled_write_byte
+ 164              	.LVL15:
+  50:modules/oled/oled.c ****     oled_write_byte(0xa6, OLED_CMD);    //--set normal display
+ 165              		.loc 1 50 5 view .LVU27
+ 166 005a 0021     		movs	r1, #0
+ 167 005c A620     		movs	r0, #166
+ 168 005e FFF7FEFF 		bl	oled_write_byte
+ 169              	.LVL16:
+  51:modules/oled/oled.c ****     oled_write_byte(0xa8, OLED_CMD);    //--set multiplex ratio(1 to 64)
+ 170              		.loc 1 51 5 view .LVU28
+ 171 0062 0021     		movs	r1, #0
+ 172 0064 A820     		movs	r0, #168
+ 173 0066 FFF7FEFF 		bl	oled_write_byte
+ 174              	.LVL17:
+  52:modules/oled/oled.c ****     oled_write_byte(0x3F, OLED_CMD);    //
+ 175              		.loc 1 52 5 view .LVU29
+ 176 006a 0021     		movs	r1, #0
+ 177 006c 3F20     		movs	r0, #63
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 5
+
+
+ 178 006e FFF7FEFF 		bl	oled_write_byte
+ 179              	.LVL18:
+  53:modules/oled/oled.c ****     oled_write_byte(0xa4, OLED_CMD);    //0xa4,Output follows RAM content;0xa5,Output ignores RAM c
+ 180              		.loc 1 53 5 view .LVU30
+ 181 0072 0021     		movs	r1, #0
+ 182 0074 A420     		movs	r0, #164
+ 183 0076 FFF7FEFF 		bl	oled_write_byte
+ 184              	.LVL19:
+  54:modules/oled/oled.c ****     oled_write_byte(0xd3, OLED_CMD);    //-set display offset
+ 185              		.loc 1 54 5 view .LVU31
+ 186 007a 0021     		movs	r1, #0
+ 187 007c D320     		movs	r0, #211
+ 188 007e FFF7FEFF 		bl	oled_write_byte
+ 189              	.LVL20:
+  55:modules/oled/oled.c ****     oled_write_byte(0x00, OLED_CMD);    //-not offset
+ 190              		.loc 1 55 5 view .LVU32
+ 191 0082 0021     		movs	r1, #0
+ 192 0084 0846     		mov	r0, r1
+ 193 0086 FFF7FEFF 		bl	oled_write_byte
+ 194              	.LVL21:
+  56:modules/oled/oled.c ****     oled_write_byte(0xd5, OLED_CMD);    //--set display clock divide ratio/oscillator frequency
+ 195              		.loc 1 56 5 view .LVU33
+ 196 008a 0021     		movs	r1, #0
+ 197 008c D520     		movs	r0, #213
+ 198 008e FFF7FEFF 		bl	oled_write_byte
+ 199              	.LVL22:
+  57:modules/oled/oled.c ****     oled_write_byte(0xf0, OLED_CMD);    //--set divide ratio
+ 200              		.loc 1 57 5 view .LVU34
+ 201 0092 0021     		movs	r1, #0
+ 202 0094 F020     		movs	r0, #240
+ 203 0096 FFF7FEFF 		bl	oled_write_byte
+ 204              	.LVL23:
+  58:modules/oled/oled.c ****     oled_write_byte(0xd9, OLED_CMD);    //--set pre-charge period
+ 205              		.loc 1 58 5 view .LVU35
+ 206 009a 0021     		movs	r1, #0
+ 207 009c D920     		movs	r0, #217
+ 208 009e FFF7FEFF 		bl	oled_write_byte
+ 209              	.LVL24:
+  59:modules/oled/oled.c ****     oled_write_byte(0x22, OLED_CMD);    //
+ 210              		.loc 1 59 5 view .LVU36
+ 211 00a2 0021     		movs	r1, #0
+ 212 00a4 2220     		movs	r0, #34
+ 213 00a6 FFF7FEFF 		bl	oled_write_byte
+ 214              	.LVL25:
+  60:modules/oled/oled.c ****     oled_write_byte(0xda, OLED_CMD);    //--set com pins hardware configuration
+ 215              		.loc 1 60 5 view .LVU37
+ 216 00aa 0021     		movs	r1, #0
+ 217 00ac DA20     		movs	r0, #218
+ 218 00ae FFF7FEFF 		bl	oled_write_byte
+ 219              	.LVL26:
+  61:modules/oled/oled.c ****     oled_write_byte(0x12, OLED_CMD);
+ 220              		.loc 1 61 5 view .LVU38
+ 221 00b2 0021     		movs	r1, #0
+ 222 00b4 1220     		movs	r0, #18
+ 223 00b6 FFF7FEFF 		bl	oled_write_byte
+ 224              	.LVL27:
+  62:modules/oled/oled.c ****     oled_write_byte(0xdb, OLED_CMD);    //--set vcomh
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 6
+
+
+ 225              		.loc 1 62 5 view .LVU39
+ 226 00ba 0021     		movs	r1, #0
+ 227 00bc DB20     		movs	r0, #219
+ 228 00be FFF7FEFF 		bl	oled_write_byte
+ 229              	.LVL28:
+  63:modules/oled/oled.c ****     oled_write_byte(0x20, OLED_CMD);    //0x20,0.77xVcc
+ 230              		.loc 1 63 5 view .LVU40
+ 231 00c2 0021     		movs	r1, #0
+ 232 00c4 2020     		movs	r0, #32
+ 233 00c6 FFF7FEFF 		bl	oled_write_byte
+ 234              	.LVL29:
+  64:modules/oled/oled.c ****     oled_write_byte(0x8d, OLED_CMD);    //--set DC-DC enable
+ 235              		.loc 1 64 5 view .LVU41
+ 236 00ca 0021     		movs	r1, #0
+ 237 00cc 8D20     		movs	r0, #141
+ 238 00ce FFF7FEFF 		bl	oled_write_byte
+ 239              	.LVL30:
+  65:modules/oled/oled.c ****     oled_write_byte(0x14, OLED_CMD);    //
+ 240              		.loc 1 65 5 view .LVU42
+ 241 00d2 0021     		movs	r1, #0
+ 242 00d4 1420     		movs	r0, #20
+ 243 00d6 FFF7FEFF 		bl	oled_write_byte
+ 244              	.LVL31:
+  66:modules/oled/oled.c ****     oled_write_byte(0xaf, OLED_CMD);    //--turn on oled panel
+ 245              		.loc 1 66 5 view .LVU43
+ 246 00da 0021     		movs	r1, #0
+ 247 00dc AF20     		movs	r0, #175
+ 248 00de FFF7FEFF 		bl	oled_write_byte
+ 249              	.LVL32:
+  67:modules/oled/oled.c **** }
+ 250              		.loc 1 67 1 is_stmt 0 view .LVU44
+ 251 00e2 08BD     		pop	{r3, pc}
+ 252              		.cfi_endproc
+ 253              	.LFE354:
+ 255              		.section	.text.OLED_display_on,"ax",%progbits
+ 256              		.align	1
+ 257              		.global	OLED_display_on
+ 258              		.syntax unified
+ 259              		.thumb
+ 260              		.thumb_func
+ 262              	OLED_display_on:
+ 263              	.LFB355:
+  68:modules/oled/oled.c **** 
+  69:modules/oled/oled.c **** 
+  70:modules/oled/oled.c **** /**
+  71:modules/oled/oled.c ****   * @brief          打开OLED显示
+  72:modules/oled/oled.c ****   * @param[in]      none
+  73:modules/oled/oled.c ****   * @retval         none
+  74:modules/oled/oled.c ****   */
+  75:modules/oled/oled.c **** void OLED_display_on(void)
+  76:modules/oled/oled.c **** {
+ 264              		.loc 1 76 1 is_stmt 1 view -0
+ 265              		.cfi_startproc
+ 266              		@ args = 0, pretend = 0, frame = 0
+ 267              		@ frame_needed = 0, uses_anonymous_args = 0
+ 268 0000 08B5     		push	{r3, lr}
+ 269              	.LCFI5:
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 7
+
+
+ 270              		.cfi_def_cfa_offset 8
+ 271              		.cfi_offset 3, -8
+ 272              		.cfi_offset 14, -4
+  77:modules/oled/oled.c ****     oled_write_byte(0x8d, OLED_CMD);
+ 273              		.loc 1 77 5 view .LVU46
+ 274 0002 0021     		movs	r1, #0
+ 275 0004 8D20     		movs	r0, #141
+ 276 0006 FFF7FEFF 		bl	oled_write_byte
+ 277              	.LVL33:
+  78:modules/oled/oled.c ****     oled_write_byte(0x14, OLED_CMD);
+ 278              		.loc 1 78 5 view .LVU47
+ 279 000a 0021     		movs	r1, #0
+ 280 000c 1420     		movs	r0, #20
+ 281 000e FFF7FEFF 		bl	oled_write_byte
+ 282              	.LVL34:
+  79:modules/oled/oled.c ****     oled_write_byte(0xaf, OLED_CMD);
+ 283              		.loc 1 79 5 view .LVU48
+ 284 0012 0021     		movs	r1, #0
+ 285 0014 AF20     		movs	r0, #175
+ 286 0016 FFF7FEFF 		bl	oled_write_byte
+ 287              	.LVL35:
+  80:modules/oled/oled.c **** }
+ 288              		.loc 1 80 1 is_stmt 0 view .LVU49
+ 289 001a 08BD     		pop	{r3, pc}
+ 290              		.cfi_endproc
+ 291              	.LFE355:
+ 293              		.section	.text.OLED_display_off,"ax",%progbits
+ 294              		.align	1
+ 295              		.global	OLED_display_off
+ 296              		.syntax unified
+ 297              		.thumb
+ 298              		.thumb_func
+ 300              	OLED_display_off:
+ 301              	.LFB356:
+  81:modules/oled/oled.c **** 
+  82:modules/oled/oled.c **** 
+  83:modules/oled/oled.c **** /**
+  84:modules/oled/oled.c ****   * @brief          关闭OLED显示
+  85:modules/oled/oled.c ****   * @param[in]      none
+  86:modules/oled/oled.c ****   * @retval         none
+  87:modules/oled/oled.c ****   */
+  88:modules/oled/oled.c **** void OLED_display_off(void)
+  89:modules/oled/oled.c **** {
+ 302              		.loc 1 89 1 is_stmt 1 view -0
+ 303              		.cfi_startproc
+ 304              		@ args = 0, pretend = 0, frame = 0
+ 305              		@ frame_needed = 0, uses_anonymous_args = 0
+ 306 0000 08B5     		push	{r3, lr}
+ 307              	.LCFI6:
+ 308              		.cfi_def_cfa_offset 8
+ 309              		.cfi_offset 3, -8
+ 310              		.cfi_offset 14, -4
+  90:modules/oled/oled.c ****     oled_write_byte(0x8d, OLED_CMD);
+ 311              		.loc 1 90 5 view .LVU51
+ 312 0002 0021     		movs	r1, #0
+ 313 0004 8D20     		movs	r0, #141
+ 314 0006 FFF7FEFF 		bl	oled_write_byte
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 8
+
+
+ 315              	.LVL36:
+  91:modules/oled/oled.c ****     oled_write_byte(0x10, OLED_CMD);
+ 316              		.loc 1 91 5 view .LVU52
+ 317 000a 0021     		movs	r1, #0
+ 318 000c 1020     		movs	r0, #16
+ 319 000e FFF7FEFF 		bl	oled_write_byte
+ 320              	.LVL37:
+  92:modules/oled/oled.c ****     oled_write_byte(0xae, OLED_CMD);
+ 321              		.loc 1 92 5 view .LVU53
+ 322 0012 0021     		movs	r1, #0
+ 323 0014 AE20     		movs	r0, #174
+ 324 0016 FFF7FEFF 		bl	oled_write_byte
+ 325              	.LVL38:
+  93:modules/oled/oled.c **** }
+ 326              		.loc 1 93 1 is_stmt 0 view .LVU54
+ 327 001a 08BD     		pop	{r3, pc}
+ 328              		.cfi_endproc
+ 329              	.LFE356:
+ 331              		.section	.text.OLED_operate_gram,"ax",%progbits
+ 332              		.align	1
+ 333              		.global	OLED_operate_gram
+ 334              		.syntax unified
+ 335              		.thumb
+ 336              		.thumb_func
+ 338              	OLED_operate_gram:
+ 339              	.LVL39:
+ 340              	.LFB357:
+  94:modules/oled/oled.c **** 
+  95:modules/oled/oled.c **** 
+  96:modules/oled/oled.c **** /**
+  97:modules/oled/oled.c ****   * @brief          操作GRAM内存(128*8char数组)
+  98:modules/oled/oled.c ****   * @param[in]      pen: 操作类型.
+  99:modules/oled/oled.c ****                     PEN_CLEAR: 设置为0x00
+ 100:modules/oled/oled.c ****                     PEN_WRITE: 设置为0xff
+ 101:modules/oled/oled.c ****                     PEN_INVERSION: 按位取反
+ 102:modules/oled/oled.c ****   * @retval         none
+ 103:modules/oled/oled.c ****   */
+ 104:modules/oled/oled.c **** void OLED_operate_gram(pen_typedef pen)
+ 105:modules/oled/oled.c **** {
+ 341              		.loc 1 105 1 is_stmt 1 view -0
+ 342              		.cfi_startproc
+ 343              		@ args = 0, pretend = 0, frame = 0
+ 344              		@ frame_needed = 0, uses_anonymous_args = 0
+ 345              		@ link register save eliminated.
+ 346              		.loc 1 105 1 is_stmt 0 view .LVU56
+ 347 0000 0246     		mov	r2, r0
+ 106:modules/oled/oled.c ****     uint8_t i, n;
+ 348              		.loc 1 106 5 is_stmt 1 view .LVU57
+ 107:modules/oled/oled.c **** 
+ 108:modules/oled/oled.c ****     for (i = 0; i < 8; i++)
+ 349              		.loc 1 108 5 view .LVU58
+ 350              	.LVL40:
+ 351              		.loc 1 108 12 is_stmt 0 view .LVU59
+ 352 0002 0020     		movs	r0, #0
+ 353              	.LVL41:
+ 354              		.loc 1 108 5 view .LVU60
+ 355 0004 22E0     		b	.L14
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 9
+
+
+ 356              	.LVL42:
+ 357              	.L22:
+ 109:modules/oled/oled.c ****     {
+ 110:modules/oled/oled.c ****         for (n = 0; n < 128; n++)
+ 111:modules/oled/oled.c ****         {
+ 112:modules/oled/oled.c ****             if (pen == PEN_WRITE)
+ 113:modules/oled/oled.c ****             {
+ 114:modules/oled/oled.c ****                 OLED_GRAM[n][i] = 0xff;
+ 358              		.loc 1 114 17 is_stmt 1 view .LVU61
+ 359              		.loc 1 114 33 is_stmt 0 view .LVU62
+ 360 0006 1449     		ldr	r1, .L24
+ 361 0008 01EBC301 		add	r1, r1, r3, lsl #3
+ 362 000c 4FF0FF0C 		mov	ip, #255
+ 363 0010 01F800C0 		strb	ip, [r1, r0]
+ 364              	.L16:
+ 110:modules/oled/oled.c ****         {
+ 365              		.loc 1 110 31 is_stmt 1 discriminator 2 view .LVU63
+ 366 0014 0133     		adds	r3, r3, #1
+ 367              	.LVL43:
+ 110:modules/oled/oled.c ****         {
+ 368              		.loc 1 110 31 is_stmt 0 discriminator 2 view .LVU64
+ 369 0016 DBB2     		uxtb	r3, r3
+ 370              	.LVL44:
+ 371              	.L19:
+ 110:modules/oled/oled.c ****         {
+ 372              		.loc 1 110 23 is_stmt 1 discriminator 1 view .LVU65
+ 373 0018 13F0800F 		tst	r3, #128
+ 374 001c 14D1     		bne	.L21
+ 112:modules/oled/oled.c ****             {
+ 375              		.loc 1 112 13 view .LVU66
+ 112:modules/oled/oled.c ****             {
+ 376              		.loc 1 112 16 is_stmt 0 view .LVU67
+ 377 001e 012A     		cmp	r2, #1
+ 378 0020 F1D0     		beq	.L22
+ 115:modules/oled/oled.c ****             }
+ 116:modules/oled/oled.c ****             else if (pen == PEN_CLEAR)
+ 379              		.loc 1 116 18 is_stmt 1 view .LVU68
+ 380              		.loc 1 116 21 is_stmt 0 view .LVU69
+ 381 0022 3AB9     		cbnz	r2, .L17
+ 117:modules/oled/oled.c ****             {
+ 118:modules/oled/oled.c ****                 OLED_GRAM[n][i] = 0x00;
+ 382              		.loc 1 118 17 is_stmt 1 view .LVU70
+ 383              		.loc 1 118 33 is_stmt 0 view .LVU71
+ 384 0024 0C49     		ldr	r1, .L24
+ 385 0026 01EBC301 		add	r1, r1, r3, lsl #3
+ 386 002a 4FF0000C 		mov	ip, #0
+ 387 002e 01F800C0 		strb	ip, [r1, r0]
+ 388 0032 EFE7     		b	.L16
+ 389              	.L17:
+ 119:modules/oled/oled.c ****             }
+ 120:modules/oled/oled.c ****             else
+ 121:modules/oled/oled.c ****             {
+ 122:modules/oled/oled.c ****                 OLED_GRAM[n][i] = 0xff - OLED_GRAM[n][i];
+ 390              		.loc 1 122 17 is_stmt 1 view .LVU72
+ 391              		.loc 1 122 54 is_stmt 0 view .LVU73
+ 392 0034 0849     		ldr	r1, .L24
+ 393 0036 01EBC301 		add	r1, r1, r3, lsl #3
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 10
+
+
+ 394 003a 11F800C0 		ldrb	ip, [r1, r0]	@ zero_extendqisi2
+ 395              		.loc 1 122 40 view .LVU74
+ 396 003e 6FEA0C0C 		mvn	ip, ip
+ 397              		.loc 1 122 33 view .LVU75
+ 398 0042 01F800C0 		strb	ip, [r1, r0]
+ 399 0046 E5E7     		b	.L16
+ 400              	.L21:
+ 108:modules/oled/oled.c ****     {
+ 401              		.loc 1 108 25 is_stmt 1 discriminator 2 view .LVU76
+ 402 0048 0130     		adds	r0, r0, #1
+ 403              	.LVL45:
+ 108:modules/oled/oled.c ****     {
+ 404              		.loc 1 108 25 is_stmt 0 discriminator 2 view .LVU77
+ 405 004a C0B2     		uxtb	r0, r0
+ 406              	.LVL46:
+ 407              	.L14:
+ 108:modules/oled/oled.c ****     {
+ 408              		.loc 1 108 19 is_stmt 1 discriminator 1 view .LVU78
+ 409 004c 0728     		cmp	r0, #7
+ 410 004e 01D8     		bhi	.L23
+ 110:modules/oled/oled.c ****         {
+ 411              		.loc 1 110 16 is_stmt 0 view .LVU79
+ 412 0050 0023     		movs	r3, #0
+ 413 0052 E1E7     		b	.L19
+ 414              	.L23:
+ 123:modules/oled/oled.c ****             }
+ 124:modules/oled/oled.c ****         }
+ 125:modules/oled/oled.c ****     }
+ 126:modules/oled/oled.c **** }
+ 415              		.loc 1 126 1 view .LVU80
+ 416 0054 7047     		bx	lr
+ 417              	.L25:
+ 418 0056 00BF     		.align	2
+ 419              	.L24:
+ 420 0058 00000000 		.word	OLED_GRAM
+ 421              		.cfi_endproc
+ 422              	.LFE357:
+ 424              		.section	.text.OLED_set_pos,"ax",%progbits
+ 425              		.align	1
+ 426              		.global	OLED_set_pos
+ 427              		.syntax unified
+ 428              		.thumb
+ 429              		.thumb_func
+ 431              	OLED_set_pos:
+ 432              	.LVL47:
+ 433              	.LFB358:
+ 127:modules/oled/oled.c **** 
+ 128:modules/oled/oled.c **** /**
+ 129:modules/oled/oled.c ****   * @brief          设置光标起点(x,y)
+ 130:modules/oled/oled.c ****   * @param[in]      x:x轴, 从 0 到 127
+ 131:modules/oled/oled.c ****   * @param[in]      y:y轴, 从 0 到 7
+ 132:modules/oled/oled.c ****   * @retval         none
+ 133:modules/oled/oled.c ****   */
+ 134:modules/oled/oled.c **** void OLED_set_pos(uint8_t x, uint8_t y)
+ 135:modules/oled/oled.c **** {
+ 434              		.loc 1 135 1 is_stmt 1 view -0
+ 435              		.cfi_startproc
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 11
+
+
+ 436              		@ args = 0, pretend = 0, frame = 0
+ 437              		@ frame_needed = 0, uses_anonymous_args = 0
+ 438              		.loc 1 135 1 is_stmt 0 view .LVU82
+ 439 0000 10B5     		push	{r4, lr}
+ 440              	.LCFI7:
+ 441              		.cfi_def_cfa_offset 8
+ 442              		.cfi_offset 4, -8
+ 443              		.cfi_offset 14, -4
+ 444 0002 0446     		mov	r4, r0
+ 136:modules/oled/oled.c ****     oled_write_byte((0xb0 + y), OLED_CMD);              //set page address y
+ 445              		.loc 1 136 5 is_stmt 1 view .LVU83
+ 446 0004 A1F15000 		sub	r0, r1, #80
+ 447              	.LVL48:
+ 448              		.loc 1 136 5 is_stmt 0 view .LVU84
+ 449 0008 0021     		movs	r1, #0
+ 450              	.LVL49:
+ 451              		.loc 1 136 5 view .LVU85
+ 452 000a C0B2     		uxtb	r0, r0
+ 453              	.LVL50:
+ 454              		.loc 1 136 5 view .LVU86
+ 455 000c FFF7FEFF 		bl	oled_write_byte
+ 456              	.LVL51:
+ 137:modules/oled/oled.c ****     oled_write_byte(((x&0xf0)>>4)|0x10, OLED_CMD);      //set column high address
+ 457              		.loc 1 137 5 is_stmt 1 view .LVU87
+ 458              		.loc 1 137 30 is_stmt 0 view .LVU88
+ 459 0010 2009     		lsrs	r0, r4, #4
+ 460              		.loc 1 137 5 view .LVU89
+ 461 0012 0021     		movs	r1, #0
+ 462 0014 40F01000 		orr	r0, r0, #16
+ 463 0018 FFF7FEFF 		bl	oled_write_byte
+ 464              	.LVL52:
+ 138:modules/oled/oled.c ****     oled_write_byte((x&0x0f), OLED_CMD);                //set column low address
+ 465              		.loc 1 138 5 is_stmt 1 view .LVU90
+ 466 001c 0021     		movs	r1, #0
+ 467 001e 04F00F00 		and	r0, r4, #15
+ 468 0022 FFF7FEFF 		bl	oled_write_byte
+ 469              	.LVL53:
+ 139:modules/oled/oled.c **** }
+ 470              		.loc 1 139 1 is_stmt 0 view .LVU91
+ 471 0026 10BD     		pop	{r4, pc}
+ 472              		.loc 1 139 1 view .LVU92
+ 473              		.cfi_endproc
+ 474              	.LFE358:
+ 476              		.section	.text.OLED_draw_point,"ax",%progbits
+ 477              		.align	1
+ 478              		.global	OLED_draw_point
+ 479              		.syntax unified
+ 480              		.thumb
+ 481              		.thumb_func
+ 483              	OLED_draw_point:
+ 484              	.LVL54:
+ 485              	.LFB359:
+ 140:modules/oled/oled.c **** 
+ 141:modules/oled/oled.c **** /**
+ 142:modules/oled/oled.c ****   * @brief          操作GRAM中的一个位，相当于操作屏幕的一个点
+ 143:modules/oled/oled.c ****   * @param[in]      x:x轴,  [0,X_WIDTH-1]
+ 144:modules/oled/oled.c ****   * @param[in]      y:y轴,  [0,Y_WIDTH-1]
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 12
+
+
+ 145:modules/oled/oled.c ****   * @param[in]      pen: 操作类型,
+ 146:modules/oled/oled.c ****                         PEN_CLEAR: 设置 (x,y) 点为 0
+ 147:modules/oled/oled.c ****                         PEN_WRITE: 设置 (x,y) 点为 1
+ 148:modules/oled/oled.c ****                         PEN_INVERSION: (x,y) 值反转
+ 149:modules/oled/oled.c ****   * @retval         none
+ 150:modules/oled/oled.c ****   */
+ 151:modules/oled/oled.c **** void OLED_draw_point(int8_t x, int8_t y, pen_typedef pen)
+ 152:modules/oled/oled.c **** {
+ 486              		.loc 1 152 1 is_stmt 1 view -0
+ 487              		.cfi_startproc
+ 488              		@ args = 0, pretend = 0, frame = 0
+ 489              		@ frame_needed = 0, uses_anonymous_args = 0
+ 490              		@ link register save eliminated.
+ 153:modules/oled/oled.c ****     uint8_t page = 0, row = 0;
+ 491              		.loc 1 153 5 view .LVU94
+ 154:modules/oled/oled.c **** 
+ 155:modules/oled/oled.c ****     /* check the corrdinate */
+ 156:modules/oled/oled.c ****     if ((x < 0) || (x > (X_WIDTH - 1)) || (y < 0) || (y > (Y_WIDTH - 1)))
+ 492              		.loc 1 156 5 view .LVU95
+ 493              		.loc 1 156 8 is_stmt 0 view .LVU96
+ 494 0000 50EA0103 		orrs	r3, r0, r1
+ 495 0004 20D4     		bmi	.L28
+ 496              		.loc 1 156 51 discriminator 1 view .LVU97
+ 497 0006 3F29     		cmp	r1, #63
+ 498 0008 1EDC     		bgt	.L28
+ 157:modules/oled/oled.c ****     {
+ 158:modules/oled/oled.c ****         return;
+ 159:modules/oled/oled.c ****     }
+ 160:modules/oled/oled.c ****     page = y / 8;
+ 499              		.loc 1 160 5 is_stmt 1 view .LVU98
+ 500              		.loc 1 160 10 is_stmt 0 view .LVU99
+ 501 000a 0B46     		mov	r3, r1
+ 502 000c 0029     		cmp	r1, #0
+ 503 000e 1CDB     		blt	.L33
+ 504              	.L30:
+ 505 0010 C3F3C703 		ubfx	r3, r3, #3, #8
+ 506              	.LVL55:
+ 161:modules/oled/oled.c ****     row = y % 8;
+ 507              		.loc 1 161 5 is_stmt 1 view .LVU100
+ 508              		.loc 1 161 9 is_stmt 0 view .LVU101
+ 509 0014 D1F1000C 		rsbs	ip, r1, #0
+ 510 0018 01F00701 		and	r1, r1, #7
+ 511              	.LVL56:
+ 512              		.loc 1 161 9 view .LVU102
+ 513 001c 0CF0070C 		and	ip, ip, #7
+ 514 0020 58BF     		it	pl
+ 515 0022 CCF10001 		rsbpl	r1, ip, #0
+ 516 0026 C9B2     		uxtb	r1, r1
+ 517              	.LVL57:
+ 162:modules/oled/oled.c **** 
+ 163:modules/oled/oled.c ****     if (pen == PEN_WRITE)
+ 518              		.loc 1 163 5 is_stmt 1 view .LVU103
+ 519              		.loc 1 163 8 is_stmt 0 view .LVU104
+ 520 0028 012A     		cmp	r2, #1
+ 521 002a 10D0     		beq	.L34
+ 164:modules/oled/oled.c ****     {
+ 165:modules/oled/oled.c ****         OLED_GRAM[x][page] |= 1 << row;
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 13
+
+
+ 166:modules/oled/oled.c ****     }
+ 167:modules/oled/oled.c ****     else if (pen == PEN_INVERSION)
+ 522              		.loc 1 167 10 is_stmt 1 view .LVU105
+ 523              		.loc 1 167 13 is_stmt 0 view .LVU106
+ 524 002c 022A     		cmp	r2, #2
+ 525 002e 19D0     		beq	.L35
+ 168:modules/oled/oled.c ****     {
+ 169:modules/oled/oled.c ****         OLED_GRAM[x][page] ^= 1 << row;
+ 170:modules/oled/oled.c ****     }
+ 171:modules/oled/oled.c ****     else
+ 172:modules/oled/oled.c ****     {
+ 173:modules/oled/oled.c ****         OLED_GRAM[x][page] &= ~(1 << row);
+ 526              		.loc 1 173 9 is_stmt 1 view .LVU107
+ 527              		.loc 1 173 21 is_stmt 0 view .LVU108
+ 528 0030 124A     		ldr	r2, .L36
+ 529              	.LVL58:
+ 530              		.loc 1 173 21 view .LVU109
+ 531 0032 02EBC000 		add	r0, r2, r0, lsl #3
+ 532              	.LVL59:
+ 533              		.loc 1 173 21 view .LVU110
+ 534 0036 10F803C0 		ldrb	ip, [r0, r3]	@ zero_extendqisi2
+ 535              		.loc 1 173 35 view .LVU111
+ 536 003a 0122     		movs	r2, #1
+ 537 003c 8A40     		lsls	r2, r2, r1
+ 538              		.loc 1 173 28 view .LVU112
+ 539 003e D243     		mvns	r2, r2
+ 540 0040 52B2     		sxtb	r2, r2
+ 541 0042 0CEA0202 		and	r2, ip, r2
+ 542 0046 C254     		strb	r2, [r0, r3]
+ 543              	.LVL60:
+ 544              	.L28:
+ 174:modules/oled/oled.c ****     }
+ 175:modules/oled/oled.c **** }
+ 545              		.loc 1 175 1 view .LVU113
+ 546 0048 7047     		bx	lr
+ 547              	.LVL61:
+ 548              	.L33:
+ 160:modules/oled/oled.c ****     row = y % 8;
+ 549              		.loc 1 160 10 view .LVU114
+ 550 004a CB1D     		adds	r3, r1, #7
+ 551 004c E0E7     		b	.L30
+ 552              	.LVL62:
+ 553              	.L34:
+ 165:modules/oled/oled.c ****     }
+ 554              		.loc 1 165 9 is_stmt 1 view .LVU115
+ 165:modules/oled/oled.c ****     }
+ 555              		.loc 1 165 21 is_stmt 0 view .LVU116
+ 556 004e 0B4A     		ldr	r2, .L36
+ 557              	.LVL63:
+ 165:modules/oled/oled.c ****     }
+ 558              		.loc 1 165 21 view .LVU117
+ 559 0050 02EBC002 		add	r2, r2, r0, lsl #3
+ 560 0054 D05C     		ldrb	r0, [r2, r3]	@ zero_extendqisi2
+ 561              	.LVL64:
+ 165:modules/oled/oled.c ****     }
+ 562              		.loc 1 165 33 view .LVU118
+ 563 0056 4FF0010C 		mov	ip, #1
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 14
+
+
+ 564 005a 0CFA01F1 		lsl	r1, ip, r1
+ 565              	.LVL65:
+ 165:modules/oled/oled.c ****     }
+ 566              		.loc 1 165 28 view .LVU119
+ 567 005e 0143     		orrs	r1, r1, r0
+ 568 0060 D154     		strb	r1, [r2, r3]
+ 569 0062 7047     		bx	lr
+ 570              	.LVL66:
+ 571              	.L35:
+ 169:modules/oled/oled.c ****     }
+ 572              		.loc 1 169 9 is_stmt 1 view .LVU120
+ 169:modules/oled/oled.c ****     }
+ 573              		.loc 1 169 21 is_stmt 0 view .LVU121
+ 574 0064 054A     		ldr	r2, .L36
+ 575              	.LVL67:
+ 169:modules/oled/oled.c ****     }
+ 576              		.loc 1 169 21 view .LVU122
+ 577 0066 02EBC002 		add	r2, r2, r0, lsl #3
+ 578 006a D05C     		ldrb	r0, [r2, r3]	@ zero_extendqisi2
+ 579              	.LVL68:
+ 169:modules/oled/oled.c ****     }
+ 580              		.loc 1 169 33 view .LVU123
+ 581 006c 4FF0010C 		mov	ip, #1
+ 582 0070 0CFA01F1 		lsl	r1, ip, r1
+ 583              	.LVL69:
+ 169:modules/oled/oled.c ****     }
+ 584              		.loc 1 169 28 view .LVU124
+ 585 0074 4140     		eors	r1, r1, r0
+ 586 0076 D154     		strb	r1, [r2, r3]
+ 587 0078 7047     		bx	lr
+ 588              	.L37:
+ 589 007a 00BF     		.align	2
+ 590              	.L36:
+ 591 007c 00000000 		.word	OLED_GRAM
+ 592              		.cfi_endproc
+ 593              	.LFE359:
+ 595              		.section	.text.OLED_draw_line,"ax",%progbits
+ 596              		.align	1
+ 597              		.global	OLED_draw_line
+ 598              		.syntax unified
+ 599              		.thumb
+ 600              		.thumb_func
+ 602              	OLED_draw_line:
+ 603              	.LVL70:
+ 604              	.LFB360:
+ 176:modules/oled/oled.c **** 
+ 177:modules/oled/oled.c **** 
+ 178:modules/oled/oled.c **** /**
+ 179:modules/oled/oled.c ****   * @brief          画一条直线，从(x1,y1)到(x2,y2)
+ 180:modules/oled/oled.c ****   * @param[in]      x1: 起点
+ 181:modules/oled/oled.c ****   * @param[in]      y1: 起点
+ 182:modules/oled/oled.c ****   * @param[in]      x2: 终点
+ 183:modules/oled/oled.c ****   * @param[in]      y2: 终点
+ 184:modules/oled/oled.c ****   * @param[in]      pen: 操作类型,PEN_CLEAR,PEN_WRITE,PEN_INVERSION.
+ 185:modules/oled/oled.c ****   * @retval         none
+ 186:modules/oled/oled.c ****   */
+ 187:modules/oled/oled.c ****   
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 15
+
+
+ 188:modules/oled/oled.c **** void OLED_draw_line(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, pen_typedef pen)
+ 189:modules/oled/oled.c **** {
+ 605              		.loc 1 189 1 is_stmt 1 view -0
+ 606              		.cfi_startproc
+ 607              		@ args = 4, pretend = 0, frame = 8
+ 608              		@ frame_needed = 0, uses_anonymous_args = 0
+ 609              		.loc 1 189 1 is_stmt 0 view .LVU126
+ 610 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 611              	.LCFI8:
+ 612              		.cfi_def_cfa_offset 24
+ 613              		.cfi_offset 4, -24
+ 614              		.cfi_offset 5, -20
+ 615              		.cfi_offset 6, -16
+ 616              		.cfi_offset 7, -12
+ 617              		.cfi_offset 8, -8
+ 618              		.cfi_offset 14, -4
+ 619 0004 2DED028B 		vpush.64	{d8}
+ 620              	.LCFI9:
+ 621              		.cfi_def_cfa_offset 32
+ 622              		.cfi_offset 80, -32
+ 623              		.cfi_offset 81, -28
+ 624 0008 82B0     		sub	sp, sp, #8
+ 625              	.LCFI10:
+ 626              		.cfi_def_cfa_offset 40
+ 627 000a 0446     		mov	r4, r0
+ 628 000c 8846     		mov	r8, r1
+ 629 000e 1646     		mov	r6, r2
+ 630 0010 9DF82870 		ldrb	r7, [sp, #40]	@ zero_extendqisi2
+ 190:modules/oled/oled.c ****     uint8_t col = 0, row = 0;
+ 631              		.loc 1 190 5 is_stmt 1 view .LVU127
+ 632              	.LVL71:
+ 191:modules/oled/oled.c ****     uint8_t x_st = 0, x_ed = 0, y_st = 0, y_ed = 0;
+ 633              		.loc 1 191 5 view .LVU128
+ 192:modules/oled/oled.c ****     float k = 0.0f, b = 0.0f;
+ 634              		.loc 1 192 5 view .LVU129
+ 193:modules/oled/oled.c **** 
+ 194:modules/oled/oled.c ****     if (y1 == y2)
+ 635              		.loc 1 194 5 view .LVU130
+ 636              		.loc 1 194 8 is_stmt 0 view .LVU131
+ 637 0014 9942     		cmp	r1, r3
+ 638 0016 1DD0     		beq	.L57
+ 195:modules/oled/oled.c ****     {
+ 196:modules/oled/oled.c ****         (x1 <= x2) ? (x_st = x1):(x_st = x2);
+ 197:modules/oled/oled.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 198:modules/oled/oled.c **** 
+ 199:modules/oled/oled.c ****         for (col = x_st; col <= x_ed; col++)
+ 200:modules/oled/oled.c ****         {
+ 201:modules/oled/oled.c ****             OLED_draw_point(col, y1, pen);
+ 202:modules/oled/oled.c ****         }
+ 203:modules/oled/oled.c ****     }
+ 204:modules/oled/oled.c ****     else if (x1 == x2)
+ 639              		.loc 1 204 10 is_stmt 1 view .LVU132
+ 640              		.loc 1 204 13 is_stmt 0 view .LVU133
+ 641 0018 9042     		cmp	r0, r2
+ 642 001a 2FD0     		beq	.L58
+ 205:modules/oled/oled.c ****     {
+ 206:modules/oled/oled.c ****         (y1 <= y2) ? (y_st = y1):(y_st = y2);
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 16
+
+
+ 207:modules/oled/oled.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 208:modules/oled/oled.c **** 
+ 209:modules/oled/oled.c ****         for (row = y_st; row <= y_ed; row++)
+ 210:modules/oled/oled.c ****         {
+ 211:modules/oled/oled.c ****             OLED_draw_point(x1, row, pen);
+ 212:modules/oled/oled.c ****         }
+ 213:modules/oled/oled.c ****     }
+ 214:modules/oled/oled.c ****     else
+ 215:modules/oled/oled.c ****     {
+ 216:modules/oled/oled.c ****         k = ((float)(y2 - y1)) / (x2 - x1);
+ 643              		.loc 1 216 9 is_stmt 1 view .LVU134
+ 644              		.loc 1 216 25 is_stmt 0 view .LVU135
+ 645 001c 5B1A     		subs	r3, r3, r1
+ 646              	.LVL72:
+ 647              		.loc 1 216 14 view .LVU136
+ 648 001e 07EE903A 		vmov	s15, r3	@ int
+ 649 0022 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 650              		.loc 1 216 38 view .LVU137
+ 651 0026 131A     		subs	r3, r2, r0
+ 652 0028 07EE103A 		vmov	s14, r3	@ int
+ 653              		.loc 1 216 32 view .LVU138
+ 654 002c B8EEC77A 		vcvt.f32.s32	s14, s14
+ 655              		.loc 1 216 11 view .LVU139
+ 656 0030 C7EE878A 		vdiv.f32	s17, s15, s14
+ 657              	.LVL73:
+ 217:modules/oled/oled.c ****         b = (float)y1 - k * x1;
+ 658              		.loc 1 217 9 is_stmt 1 view .LVU140
+ 659              		.loc 1 217 13 is_stmt 0 view .LVU141
+ 660 0034 07EE901A 		vmov	s15, r1	@ int
+ 661 0038 B8EE678A 		vcvt.f32.u32	s16, s15
+ 662              		.loc 1 217 27 view .LVU142
+ 663 003c 07EE900A 		vmov	s15, r0	@ int
+ 664 0040 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 665 0044 67EEA87A 		vmul.f32	s15, s15, s17
+ 666              		.loc 1 217 11 view .LVU143
+ 667 0048 38EE678A 		vsub.f32	s16, s16, s15
+ 668              	.LVL74:
+ 218:modules/oled/oled.c **** 
+ 219:modules/oled/oled.c ****         (x1 <= x2) ? (x_st = x1):(x_st = x2);
+ 669              		.loc 1 219 9 is_stmt 1 view .LVU144
+ 670              		.loc 1 219 33 is_stmt 0 view .LVU145
+ 671 004c 9042     		cmp	r0, r2
+ 672 004e 3CD9     		bls	.L52
+ 673              		.loc 1 219 40 discriminator 2 view .LVU146
+ 674 0050 1446     		mov	r4, r2
+ 675              	.LVL75:
+ 676              		.loc 1 219 40 discriminator 2 view .LVU147
+ 677 0052 3AE0     		b	.L52
+ 678              	.LVL76:
+ 679              	.L57:
+ 196:modules/oled/oled.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 680              		.loc 1 196 9 is_stmt 1 view .LVU148
+ 196:modules/oled/oled.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 681              		.loc 1 196 33 is_stmt 0 view .LVU149
+ 682 0054 9042     		cmp	r0, r2
+ 683 0056 04D8     		bhi	.L54
+ 196:modules/oled/oled.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 17
+
+
+ 684              		.loc 1 196 28 discriminator 1 view .LVU150
+ 685 0058 0546     		mov	r5, r0
+ 686              	.L40:
+ 687              	.LVL77:
+ 197:modules/oled/oled.c **** 
+ 688              		.loc 1 197 9 is_stmt 1 view .LVU151
+ 197:modules/oled/oled.c **** 
+ 689              		.loc 1 197 33 is_stmt 0 view .LVU152
+ 690 005a B442     		cmp	r4, r6
+ 691 005c 0BD8     		bhi	.L42
+ 197:modules/oled/oled.c **** 
+ 692              		.loc 1 197 28 discriminator 1 view .LVU153
+ 693 005e 3446     		mov	r4, r6
+ 694              	.LVL78:
+ 199:modules/oled/oled.c ****         {
+ 695              		.loc 1 199 9 is_stmt 1 view .LVU154
+ 199:modules/oled/oled.c ****         {
+ 696              		.loc 1 199 9 is_stmt 0 view .LVU155
+ 697 0060 09E0     		b	.L42
+ 698              	.LVL79:
+ 699              	.L54:
+ 196:modules/oled/oled.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x1);
+ 700              		.loc 1 196 40 discriminator 2 view .LVU156
+ 701 0062 1546     		mov	r5, r2
+ 702 0064 F9E7     		b	.L40
+ 703              	.LVL80:
+ 704              	.L43:
+ 201:modules/oled/oled.c ****         }
+ 705              		.loc 1 201 13 is_stmt 1 view .LVU157
+ 706 0066 3A46     		mov	r2, r7
+ 707 0068 4FFA88F1 		sxtb	r1, r8
+ 708 006c 68B2     		sxtb	r0, r5
+ 709 006e FFF7FEFF 		bl	OLED_draw_point
+ 710              	.LVL81:
+ 199:modules/oled/oled.c ****         {
+ 711              		.loc 1 199 42 discriminator 3 view .LVU158
+ 712 0072 0135     		adds	r5, r5, #1
+ 713              	.LVL82:
+ 199:modules/oled/oled.c ****         {
+ 714              		.loc 1 199 42 is_stmt 0 discriminator 3 view .LVU159
+ 715 0074 EDB2     		uxtb	r5, r5
+ 716              	.LVL83:
+ 717              	.L42:
+ 199:modules/oled/oled.c ****         {
+ 718              		.loc 1 199 30 is_stmt 1 discriminator 1 view .LVU160
+ 719 0076 A542     		cmp	r5, r4
+ 720 0078 F5D9     		bls	.L43
+ 721 007a 28E0     		b	.L38
+ 722              	.LVL84:
+ 723              	.L58:
+ 206:modules/oled/oled.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 724              		.loc 1 206 9 view .LVU161
+ 206:modules/oled/oled.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 725              		.loc 1 206 33 is_stmt 0 view .LVU162
+ 726 007c 9942     		cmp	r1, r3
+ 727 007e 04D8     		bhi	.L55
+ 206:modules/oled/oled.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 18
+
+
+ 728              		.loc 1 206 28 discriminator 1 view .LVU163
+ 729 0080 0D46     		mov	r5, r1
+ 730              	.L46:
+ 731              	.LVL85:
+ 207:modules/oled/oled.c **** 
+ 732              		.loc 1 207 9 is_stmt 1 view .LVU164
+ 207:modules/oled/oled.c **** 
+ 733              		.loc 1 207 33 is_stmt 0 view .LVU165
+ 734 0082 9845     		cmp	r8, r3
+ 735 0084 0AD8     		bhi	.L48
+ 207:modules/oled/oled.c **** 
+ 736              		.loc 1 207 28 discriminator 1 view .LVU166
+ 737 0086 9846     		mov	r8, r3
+ 738              	.LVL86:
+ 209:modules/oled/oled.c ****         {
+ 739              		.loc 1 209 9 is_stmt 1 view .LVU167
+ 209:modules/oled/oled.c ****         {
+ 740              		.loc 1 209 9 is_stmt 0 view .LVU168
+ 741 0088 08E0     		b	.L48
+ 742              	.LVL87:
+ 743              	.L55:
+ 206:modules/oled/oled.c ****         (y1 <= y2) ? (y_ed = y2):(y_ed = y1);
+ 744              		.loc 1 206 40 discriminator 2 view .LVU169
+ 745 008a 1D46     		mov	r5, r3
+ 746 008c F9E7     		b	.L46
+ 747              	.LVL88:
+ 748              	.L49:
+ 211:modules/oled/oled.c ****         }
+ 749              		.loc 1 211 13 is_stmt 1 view .LVU170
+ 750 008e 3A46     		mov	r2, r7
+ 751 0090 69B2     		sxtb	r1, r5
+ 752 0092 60B2     		sxtb	r0, r4
+ 753 0094 FFF7FEFF 		bl	OLED_draw_point
+ 754              	.LVL89:
+ 209:modules/oled/oled.c ****         {
+ 755              		.loc 1 209 42 discriminator 3 view .LVU171
+ 756 0098 0135     		adds	r5, r5, #1
+ 757              	.LVL90:
+ 209:modules/oled/oled.c ****         {
+ 758              		.loc 1 209 42 is_stmt 0 discriminator 3 view .LVU172
+ 759 009a EDB2     		uxtb	r5, r5
+ 760              	.LVL91:
+ 761              	.L48:
+ 209:modules/oled/oled.c ****         {
+ 762              		.loc 1 209 30 is_stmt 1 discriminator 1 view .LVU173
+ 763 009c 4545     		cmp	r5, r8
+ 764 009e F6D9     		bls	.L49
+ 765 00a0 15E0     		b	.L38
+ 766              	.LVL92:
+ 767              	.L53:
+ 220:modules/oled/oled.c ****         (x1 <= x2) ? (x_ed = x2):(x_ed = x2);
+ 221:modules/oled/oled.c **** 
+ 222:modules/oled/oled.c ****         for (col = x_st; col <= x_ed; col++)
+ 223:modules/oled/oled.c ****         {
+ 224:modules/oled/oled.c ****             OLED_draw_point(col, (uint8_t)(col * k + b), pen);
+ 768              		.loc 1 224 13 view .LVU174
+ 769              		.loc 1 224 48 is_stmt 0 view .LVU175
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 19
+
+
+ 770 00a2 07EE904A 		vmov	s15, r4	@ int
+ 771 00a6 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 772 00aa 67EEA87A 		vmul.f32	s15, s15, s17
+ 773              		.loc 1 224 52 view .LVU176
+ 774 00ae 77EE887A 		vadd.f32	s15, s15, s16
+ 775              		.loc 1 224 34 view .LVU177
+ 776 00b2 FCEEE77A 		vcvt.u32.f32	s15, s15
+ 777 00b6 CDED017A 		vstr.32	s15, [sp, #4]	@ int
+ 778              		.loc 1 224 13 view .LVU178
+ 779 00ba 3A46     		mov	r2, r7
+ 780 00bc 9DF90410 		ldrsb	r1, [sp, #4]
+ 781 00c0 60B2     		sxtb	r0, r4
+ 782 00c2 FFF7FEFF 		bl	OLED_draw_point
+ 783              	.LVL93:
+ 222:modules/oled/oled.c ****         {
+ 784              		.loc 1 222 42 is_stmt 1 discriminator 3 view .LVU179
+ 785 00c6 0134     		adds	r4, r4, #1
+ 786              	.LVL94:
+ 222:modules/oled/oled.c ****         {
+ 787              		.loc 1 222 42 is_stmt 0 discriminator 3 view .LVU180
+ 788 00c8 E4B2     		uxtb	r4, r4
+ 789              	.LVL95:
+ 790              	.L52:
+ 222:modules/oled/oled.c ****         {
+ 791              		.loc 1 222 30 is_stmt 1 discriminator 1 view .LVU181
+ 792 00ca B442     		cmp	r4, r6
+ 793 00cc E9D9     		bls	.L53
+ 794              	.LVL96:
+ 795              	.L38:
+ 225:modules/oled/oled.c ****         }
+ 226:modules/oled/oled.c ****     }
+ 227:modules/oled/oled.c **** }
+ 796              		.loc 1 227 1 is_stmt 0 view .LVU182
+ 797 00ce 02B0     		add	sp, sp, #8
+ 798              	.LCFI11:
+ 799              		.cfi_def_cfa_offset 32
+ 800              		@ sp needed
+ 801 00d0 BDEC028B 		vldm	sp!, {d8}
+ 802              	.LCFI12:
+ 803              		.cfi_restore 80
+ 804              		.cfi_restore 81
+ 805              		.cfi_def_cfa_offset 24
+ 806 00d4 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 807              		.loc 1 227 1 view .LVU183
+ 808              		.cfi_endproc
+ 809              	.LFE360:
+ 811              		.section	.text.OLED_show_char,"ax",%progbits
+ 812              		.align	1
+ 813              		.global	OLED_show_char
+ 814              		.syntax unified
+ 815              		.thumb
+ 816              		.thumb_func
+ 818              	OLED_show_char:
+ 819              	.LVL97:
+ 820              	.LFB361:
+ 228:modules/oled/oled.c **** 
+ 229:modules/oled/oled.c **** /**
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 20
+
+
+ 230:modules/oled/oled.c ****   * @brief          显示一个字符
+ 231:modules/oled/oled.c ****   * @param[in]      row: 字符的开始行
+ 232:modules/oled/oled.c ****   * @param[in]      col: 字符的开始列
+ 233:modules/oled/oled.c ****   * @param[in]      chr: 字符
+ 234:modules/oled/oled.c ****   * @retval         none
+ 235:modules/oled/oled.c ****   */
+ 236:modules/oled/oled.c **** void OLED_show_char(uint8_t row, uint8_t col, uint8_t chr)
+ 237:modules/oled/oled.c **** {
+ 821              		.loc 1 237 1 is_stmt 1 view -0
+ 822              		.cfi_startproc
+ 823              		@ args = 0, pretend = 0, frame = 0
+ 824              		@ frame_needed = 0, uses_anonymous_args = 0
+ 825              		.loc 1 237 1 is_stmt 0 view .LVU185
+ 826 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+ 827              	.LCFI13:
+ 828              		.cfi_def_cfa_offset 32
+ 829              		.cfi_offset 4, -32
+ 830              		.cfi_offset 5, -28
+ 831              		.cfi_offset 6, -24
+ 832              		.cfi_offset 7, -20
+ 833              		.cfi_offset 8, -16
+ 834              		.cfi_offset 9, -12
+ 835              		.cfi_offset 10, -8
+ 836              		.cfi_offset 14, -4
+ 238:modules/oled/oled.c ****     uint8_t x = col * 6;
+ 837              		.loc 1 238 5 is_stmt 1 view .LVU186
+ 838              		.loc 1 238 13 is_stmt 0 view .LVU187
+ 839 0004 01EB4101 		add	r1, r1, r1, lsl #1
+ 840              	.LVL98:
+ 841              		.loc 1 238 13 view .LVU188
+ 842 0008 4F00     		lsls	r7, r1, #1
+ 843 000a FFB2     		uxtb	r7, r7
+ 844              	.LVL99:
+ 239:modules/oled/oled.c ****     uint8_t y = row * 12;
+ 845              		.loc 1 239 5 is_stmt 1 view .LVU189
+ 846              		.loc 1 239 13 is_stmt 0 view .LVU190
+ 847 000c 00EB4000 		add	r0, r0, r0, lsl #1
+ 848              	.LVL100:
+ 849              		.loc 1 239 13 view .LVU191
+ 850 0010 4FEA8008 		lsl	r8, r0, #2
+ 851 0014 5FFA88F8 		uxtb	r8, r8
+ 852              	.LVL101:
+ 240:modules/oled/oled.c ****     uint8_t temp, t, t1;
+ 853              		.loc 1 240 5 is_stmt 1 view .LVU192
+ 241:modules/oled/oled.c ****     uint8_t y0 = y;
+ 854              		.loc 1 241 5 view .LVU193
+ 242:modules/oled/oled.c ****     chr = chr - ' ';
+ 855              		.loc 1 242 5 view .LVU194
+ 856              		.loc 1 242 9 is_stmt 0 view .LVU195
+ 857 0018 203A     		subs	r2, r2, #32
+ 858              	.LVL102:
+ 859              		.loc 1 242 9 view .LVU196
+ 860 001a 5FFA82FA 		uxtb	r10, r2
+ 861              	.LVL103:
+ 243:modules/oled/oled.c **** 
+ 244:modules/oled/oled.c ****     for (t = 0; t < 12; t++)
+ 862              		.loc 1 244 5 is_stmt 1 view .LVU197
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 21
+
+
+ 239:modules/oled/oled.c ****     uint8_t temp, t, t1;
+ 863              		.loc 1 239 13 is_stmt 0 view .LVU198
+ 864 001e 4446     		mov	r4, r8
+ 865              		.loc 1 244 12 view .LVU199
+ 866 0020 4FF00009 		mov	r9, #0
+ 867              		.loc 1 244 5 view .LVU200
+ 868 0024 20E0     		b	.L60
+ 869              	.LVL104:
+ 870              	.L62:
+ 245:modules/oled/oled.c ****     {
+ 246:modules/oled/oled.c ****         temp = asc2_1206[chr][t];
+ 247:modules/oled/oled.c **** 
+ 248:modules/oled/oled.c ****         for (t1 = 0; t1 < 8; t1++)
+ 249:modules/oled/oled.c ****         {
+ 250:modules/oled/oled.c ****             if (temp&0x80)
+ 251:modules/oled/oled.c ****                 OLED_draw_point(x, y, PEN_WRITE);
+ 252:modules/oled/oled.c ****             else
+ 253:modules/oled/oled.c ****                 OLED_draw_point(x, y, PEN_CLEAR);
+ 871              		.loc 1 253 17 is_stmt 1 view .LVU201
+ 872 0026 0022     		movs	r2, #0
+ 873 0028 61B2     		sxtb	r1, r4
+ 874 002a 78B2     		sxtb	r0, r7
+ 875 002c FFF7FEFF 		bl	OLED_draw_point
+ 876              	.LVL105:
+ 877              	.L63:
+ 254:modules/oled/oled.c **** 
+ 255:modules/oled/oled.c ****             temp <<= 1;
+ 878              		.loc 1 255 13 view .LVU202
+ 879              		.loc 1 255 18 is_stmt 0 view .LVU203
+ 880 0030 6D00     		lsls	r5, r5, #1
+ 881              	.LVL106:
+ 882              		.loc 1 255 18 view .LVU204
+ 883 0032 EDB2     		uxtb	r5, r5
+ 884              	.LVL107:
+ 256:modules/oled/oled.c ****             y++;
+ 885              		.loc 1 256 13 is_stmt 1 view .LVU205
+ 886              		.loc 1 256 14 is_stmt 0 view .LVU206
+ 887 0034 0134     		adds	r4, r4, #1
+ 888              	.LVL108:
+ 889              		.loc 1 256 14 view .LVU207
+ 890 0036 E4B2     		uxtb	r4, r4
+ 891              	.LVL109:
+ 257:modules/oled/oled.c ****             if ((y - y0) == 12)
+ 892              		.loc 1 257 13 is_stmt 1 view .LVU208
+ 893              		.loc 1 257 20 is_stmt 0 view .LVU209
+ 894 0038 A4EB0803 		sub	r3, r4, r8
+ 895              		.loc 1 257 16 view .LVU210
+ 896 003c 0C2B     		cmp	r3, #12
+ 897 003e 0CD0     		beq	.L69
+ 248:modules/oled/oled.c ****         {
+ 898              		.loc 1 248 32 is_stmt 1 discriminator 2 view .LVU211
+ 899 0040 0136     		adds	r6, r6, #1
+ 900              	.LVL110:
+ 248:modules/oled/oled.c ****         {
+ 901              		.loc 1 248 32 is_stmt 0 discriminator 2 view .LVU212
+ 902 0042 F6B2     		uxtb	r6, r6
+ 903              	.LVL111:
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 22
+
+
+ 904              	.L61:
+ 248:modules/oled/oled.c ****         {
+ 905              		.loc 1 248 25 is_stmt 1 discriminator 1 view .LVU213
+ 906 0044 072E     		cmp	r6, #7
+ 907 0046 0BD8     		bhi	.L65
+ 250:modules/oled/oled.c ****                 OLED_draw_point(x, y, PEN_WRITE);
+ 908              		.loc 1 250 13 view .LVU214
+ 250:modules/oled/oled.c ****                 OLED_draw_point(x, y, PEN_WRITE);
+ 909              		.loc 1 250 16 is_stmt 0 view .LVU215
+ 910 0048 15F0800F 		tst	r5, #128
+ 911 004c EBD0     		beq	.L62
+ 251:modules/oled/oled.c ****             else
+ 912              		.loc 1 251 17 is_stmt 1 view .LVU216
+ 913 004e 0122     		movs	r2, #1
+ 914 0050 61B2     		sxtb	r1, r4
+ 915 0052 78B2     		sxtb	r0, r7
+ 916 0054 FFF7FEFF 		bl	OLED_draw_point
+ 917              	.LVL112:
+ 918 0058 EAE7     		b	.L63
+ 919              	.L69:
+ 258:modules/oled/oled.c ****             {
+ 259:modules/oled/oled.c ****                 y = y0;
+ 920              		.loc 1 259 17 view .LVU217
+ 921              	.LVL113:
+ 260:modules/oled/oled.c ****                 x++;
+ 922              		.loc 1 260 17 view .LVU218
+ 923              		.loc 1 260 18 is_stmt 0 view .LVU219
+ 924 005a 0137     		adds	r7, r7, #1
+ 925              	.LVL114:
+ 926              		.loc 1 260 18 view .LVU220
+ 927 005c FFB2     		uxtb	r7, r7
+ 928              	.LVL115:
+ 261:modules/oled/oled.c ****                 break;
+ 929              		.loc 1 261 17 is_stmt 1 view .LVU221
+ 259:modules/oled/oled.c ****                 x++;
+ 930              		.loc 1 259 19 is_stmt 0 view .LVU222
+ 931 005e 4446     		mov	r4, r8
+ 932              	.LVL116:
+ 933              	.L65:
+ 244:modules/oled/oled.c ****     {
+ 934              		.loc 1 244 26 is_stmt 1 discriminator 2 view .LVU223
+ 935 0060 09F10109 		add	r9, r9, #1
+ 936              	.LVL117:
+ 244:modules/oled/oled.c ****     {
+ 937              		.loc 1 244 26 is_stmt 0 discriminator 2 view .LVU224
+ 938 0064 5FFA89F9 		uxtb	r9, r9
+ 939              	.LVL118:
+ 940              	.L60:
+ 244:modules/oled/oled.c ****     {
+ 941              		.loc 1 244 19 is_stmt 1 discriminator 1 view .LVU225
+ 942 0068 B9F10B0F 		cmp	r9, #11
+ 943 006c 08D8     		bhi	.L70
+ 246:modules/oled/oled.c **** 
+ 944              		.loc 1 246 9 view .LVU226
+ 246:modules/oled/oled.c **** 
+ 945              		.loc 1 246 14 is_stmt 0 view .LVU227
+ 946 006e 0AEB4A02 		add	r2, r10, r10, lsl #1
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 23
+
+
+ 947 0072 044B     		ldr	r3, .L71
+ 948 0074 03EB8203 		add	r3, r3, r2, lsl #2
+ 949 0078 13F80950 		ldrb	r5, [r3, r9]	@ zero_extendqisi2
+ 950              	.LVL119:
+ 248:modules/oled/oled.c ****         {
+ 951              		.loc 1 248 9 is_stmt 1 view .LVU228
+ 248:modules/oled/oled.c ****         {
+ 952              		.loc 1 248 17 is_stmt 0 view .LVU229
+ 953 007c 0026     		movs	r6, #0
+ 248:modules/oled/oled.c ****         {
+ 954              		.loc 1 248 9 view .LVU230
+ 955 007e E1E7     		b	.L61
+ 956              	.LVL120:
+ 957              	.L70:
+ 262:modules/oled/oled.c ****             }
+ 263:modules/oled/oled.c ****         }
+ 264:modules/oled/oled.c ****     }
+ 265:modules/oled/oled.c **** }
+ 958              		.loc 1 265 1 view .LVU231
+ 959 0080 BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 960              	.LVL121:
+ 961              	.L72:
+ 962              		.loc 1 265 1 view .LVU232
+ 963              		.align	2
+ 964              	.L71:
+ 965 0084 00000000 		.word	asc2_1206
+ 966              		.cfi_endproc
+ 967              	.LFE361:
+ 969              		.section	.text.OLED_show_string,"ax",%progbits
+ 970              		.align	1
+ 971              		.global	OLED_show_string
+ 972              		.syntax unified
+ 973              		.thumb
+ 974              		.thumb_func
+ 976              	OLED_show_string:
+ 977              	.LVL122:
+ 978              	.LFB362:
+ 266:modules/oled/oled.c **** 
+ 267:modules/oled/oled.c **** /**
+ 268:modules/oled/oled.c ****   * @brief          显示一个字符串
+ 269:modules/oled/oled.c ****   * @param[in]      row: 字符串的开始行
+ 270:modules/oled/oled.c ****   * @param[in]      col: 字符串的开始列
+ 271:modules/oled/oled.c ****   * @param[in]      chr: 字符串
+ 272:modules/oled/oled.c ****   * @retval         none
+ 273:modules/oled/oled.c ****   */
+ 274:modules/oled/oled.c **** void OLED_show_string(uint8_t row, uint8_t col, uint8_t *chr)
+ 275:modules/oled/oled.c **** {
+ 979              		.loc 1 275 1 is_stmt 1 view -0
+ 980              		.cfi_startproc
+ 981              		@ args = 0, pretend = 0, frame = 0
+ 982              		@ frame_needed = 0, uses_anonymous_args = 0
+ 983              		.loc 1 275 1 is_stmt 0 view .LVU234
+ 984 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 985              	.LCFI14:
+ 986              		.cfi_def_cfa_offset 24
+ 987              		.cfi_offset 3, -24
+ 988              		.cfi_offset 4, -20
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 24
+
+
+ 989              		.cfi_offset 5, -16
+ 990              		.cfi_offset 6, -12
+ 991              		.cfi_offset 7, -8
+ 992              		.cfi_offset 14, -4
+ 993 0002 0646     		mov	r6, r0
+ 994 0004 0C46     		mov	r4, r1
+ 995 0006 1746     		mov	r7, r2
+ 276:modules/oled/oled.c ****     uint8_t n =0;
+ 996              		.loc 1 276 5 is_stmt 1 view .LVU235
+ 997              	.LVL123:
+ 277:modules/oled/oled.c **** 
+ 278:modules/oled/oled.c ****     while (chr[n] != '\0')
+ 998              		.loc 1 278 5 view .LVU236
+ 276:modules/oled/oled.c ****     uint8_t n =0;
+ 999              		.loc 1 276 13 is_stmt 0 view .LVU237
+ 1000 0008 0025     		movs	r5, #0
+ 1001              		.loc 1 278 11 view .LVU238
+ 1002 000a 01E0     		b	.L74
+ 1003              	.LVL124:
+ 1004              	.L75:
+ 279:modules/oled/oled.c ****     {
+ 280:modules/oled/oled.c ****         OLED_show_char(row, col, chr[n]);
+ 281:modules/oled/oled.c ****         col++;
+ 282:modules/oled/oled.c **** 
+ 283:modules/oled/oled.c ****         if (col > 20)
+ 284:modules/oled/oled.c ****         {
+ 285:modules/oled/oled.c ****             col = 0;
+ 286:modules/oled/oled.c ****             row += 1;
+ 287:modules/oled/oled.c ****         }
+ 288:modules/oled/oled.c ****         n++;
+ 1005              		.loc 1 288 9 is_stmt 1 view .LVU239
+ 1006              		.loc 1 288 10 is_stmt 0 view .LVU240
+ 1007 000c 0135     		adds	r5, r5, #1
+ 1008              	.LVL125:
+ 1009              		.loc 1 288 10 view .LVU241
+ 1010 000e EDB2     		uxtb	r5, r5
+ 1011              	.LVL126:
+ 1012              	.L74:
+ 278:modules/oled/oled.c ****     {
+ 1013              		.loc 1 278 19 is_stmt 1 view .LVU242
+ 278:modules/oled/oled.c ****     {
+ 1014              		.loc 1 278 15 is_stmt 0 view .LVU243
+ 1015 0010 7A5D     		ldrb	r2, [r7, r5]	@ zero_extendqisi2
+ 278:modules/oled/oled.c ****     {
+ 1016              		.loc 1 278 19 view .LVU244
+ 1017 0012 5AB1     		cbz	r2, .L78
+ 280:modules/oled/oled.c ****         col++;
+ 1018              		.loc 1 280 9 is_stmt 1 view .LVU245
+ 1019 0014 2146     		mov	r1, r4
+ 1020 0016 3046     		mov	r0, r6
+ 1021 0018 FFF7FEFF 		bl	OLED_show_char
+ 1022              	.LVL127:
+ 281:modules/oled/oled.c **** 
+ 1023              		.loc 1 281 9 view .LVU246
+ 281:modules/oled/oled.c **** 
+ 1024              		.loc 1 281 12 is_stmt 0 view .LVU247
+ 1025 001c 0134     		adds	r4, r4, #1
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 25
+
+
+ 1026              	.LVL128:
+ 281:modules/oled/oled.c **** 
+ 1027              		.loc 1 281 12 view .LVU248
+ 1028 001e E4B2     		uxtb	r4, r4
+ 1029              	.LVL129:
+ 283:modules/oled/oled.c ****         {
+ 1030              		.loc 1 283 9 is_stmt 1 view .LVU249
+ 283:modules/oled/oled.c ****         {
+ 1031              		.loc 1 283 12 is_stmt 0 view .LVU250
+ 1032 0020 142C     		cmp	r4, #20
+ 1033 0022 F3D9     		bls	.L75
+ 285:modules/oled/oled.c ****             row += 1;
+ 1034              		.loc 1 285 13 is_stmt 1 view .LVU251
+ 1035              	.LVL130:
+ 286:modules/oled/oled.c ****         }
+ 1036              		.loc 1 286 13 view .LVU252
+ 286:modules/oled/oled.c ****         }
+ 1037              		.loc 1 286 17 is_stmt 0 view .LVU253
+ 1038 0024 0136     		adds	r6, r6, #1
+ 1039              	.LVL131:
+ 286:modules/oled/oled.c ****         }
+ 1040              		.loc 1 286 17 view .LVU254
+ 1041 0026 F6B2     		uxtb	r6, r6
+ 1042              	.LVL132:
+ 285:modules/oled/oled.c ****             row += 1;
+ 1043              		.loc 1 285 17 view .LVU255
+ 1044 0028 0024     		movs	r4, #0
+ 1045 002a EFE7     		b	.L75
+ 1046              	.LVL133:
+ 1047              	.L78:
+ 289:modules/oled/oled.c ****     }
+ 290:modules/oled/oled.c **** }
+ 1048              		.loc 1 290 1 view .LVU256
+ 1049 002c F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 1050              		.loc 1 290 1 view .LVU257
+ 1051              		.cfi_endproc
+ 1052              	.LFE362:
+ 1054              		.section	.text.OLED_printf,"ax",%progbits
+ 1055              		.align	1
+ 1056              		.global	OLED_printf
+ 1057              		.syntax unified
+ 1058              		.thumb
+ 1059              		.thumb_func
+ 1061              	OLED_printf:
+ 1062              	.LVL134:
+ 1063              	.LFB363:
+ 291:modules/oled/oled.c **** 
+ 292:modules/oled/oled.c **** 
+ 293:modules/oled/oled.c **** /**
+ 294:modules/oled/oled.c ****   * @brief          格式输出
+ 295:modules/oled/oled.c ****   * @param[in]      row: 开始列，0 <= row <= 4;
+ 296:modules/oled/oled.c ****   * @param[in]      col: 开始行， 0 <= col <= 20;
+ 297:modules/oled/oled.c ****   * @param[in]      *fmt:格式化输出字符串
+ 298:modules/oled/oled.c ****   * @note           如果字符串长度大于一行，额外的字符会换行
+ 299:modules/oled/oled.c ****   * @retval         none
+ 300:modules/oled/oled.c ****   */
+ 301:modules/oled/oled.c **** void OLED_printf(uint8_t row, uint8_t col, const char *fmt,...)
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 26
+
+
+ 302:modules/oled/oled.c **** {
+ 1064              		.loc 1 302 1 is_stmt 1 view -0
+ 1065              		.cfi_startproc
+ 1066              		@ args = 4, pretend = 8, frame = 0
+ 1067              		@ frame_needed = 0, uses_anonymous_args = 1
+ 303:modules/oled/oled.c ****     static uint8_t LCD_BUF[128] = {0};
+ 1068              		.loc 1 303 5 view .LVU259
+ 304:modules/oled/oled.c ****     static va_list ap;
+ 1069              		.loc 1 304 5 view .LVU260
+ 305:modules/oled/oled.c ****     uint8_t remain_size = 0;
+ 1070              		.loc 1 305 5 view .LVU261
+ 306:modules/oled/oled.c **** 
+ 307:modules/oled/oled.c ****     if ((row > 4) || (col > 20) )
+ 1071              		.loc 1 307 5 view .LVU262
+ 1072              		.loc 1 307 8 is_stmt 0 view .LVU263
+ 1073 0000 1429     		cmp	r1, #20
+ 1074 0002 98BF     		it	ls
+ 1075 0004 0428     		cmpls	r0, #4
+ 1076 0006 00D9     		bls	.L85
+ 1077 0008 7047     		bx	lr
+ 1078              	.L85:
+ 302:modules/oled/oled.c ****     static uint8_t LCD_BUF[128] = {0};
+ 1079              		.loc 1 302 1 view .LVU264
+ 1080 000a 0CB4     		push	{r2, r3}
+ 1081              	.LCFI15:
+ 1082              		.cfi_def_cfa_offset 8
+ 1083              		.cfi_offset 2, -8
+ 1084              		.cfi_offset 3, -4
+ 1085 000c 70B5     		push	{r4, r5, r6, lr}
+ 1086              	.LCFI16:
+ 1087              		.cfi_def_cfa_offset 24
+ 1088              		.cfi_offset 4, -24
+ 1089              		.cfi_offset 5, -20
+ 1090              		.cfi_offset 6, -16
+ 1091              		.cfi_offset 14, -12
+ 1092 000e 0546     		mov	r5, r0
+ 1093 0010 0C46     		mov	r4, r1
+ 308:modules/oled/oled.c ****     {
+ 309:modules/oled/oled.c ****         return;
+ 310:modules/oled/oled.c ****     }
+ 311:modules/oled/oled.c ****     va_start(ap, fmt);
+ 1094              		.loc 1 311 5 is_stmt 1 view .LVU265
+ 1095 0012 05AA     		add	r2, sp, #20
+ 1096 0014 0A4B     		ldr	r3, .L86
+ 1097 0016 1A60     		str	r2, [r3]
+ 312:modules/oled/oled.c **** 
+ 313:modules/oled/oled.c ****     vsprintf((char *)LCD_BUF, fmt, ap);
+ 1098              		.loc 1 313 5 view .LVU266
+ 1099 0018 0A4E     		ldr	r6, .L86+4
+ 1100 001a 0499     		ldr	r1, [sp, #16]
+ 1101              	.LVL135:
+ 1102              		.loc 1 313 5 is_stmt 0 view .LVU267
+ 1103 001c 3046     		mov	r0, r6
+ 1104              	.LVL136:
+ 1105              		.loc 1 313 5 view .LVU268
+ 1106 001e FFF7FEFF 		bl	vsprintf
+ 1107              	.LVL137:
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 27
+
+
+ 314:modules/oled/oled.c **** 
+ 315:modules/oled/oled.c ****     va_end(ap);
+ 1108              		.loc 1 315 5 is_stmt 1 view .LVU269
+ 316:modules/oled/oled.c **** 
+ 317:modules/oled/oled.c ****     remain_size = 21 - col;
+ 1109              		.loc 1 317 5 view .LVU270
+ 1110              		.loc 1 317 17 is_stmt 0 view .LVU271
+ 1111 0022 C4F11503 		rsb	r3, r4, #21
+ 1112 0026 DBB2     		uxtb	r3, r3
+ 1113              	.LVL138:
+ 318:modules/oled/oled.c **** 
+ 319:modules/oled/oled.c ****     LCD_BUF[remain_size] = '\0';
+ 1114              		.loc 1 319 5 is_stmt 1 view .LVU272
+ 1115              		.loc 1 319 26 is_stmt 0 view .LVU273
+ 1116 0028 0022     		movs	r2, #0
+ 1117 002a F254     		strb	r2, [r6, r3]
+ 320:modules/oled/oled.c **** 
+ 321:modules/oled/oled.c ****     OLED_show_string(row, col, LCD_BUF);
+ 1118              		.loc 1 321 5 is_stmt 1 view .LVU274
+ 1119 002c 3246     		mov	r2, r6
+ 1120 002e 2146     		mov	r1, r4
+ 1121 0030 2846     		mov	r0, r5
+ 1122 0032 FFF7FEFF 		bl	OLED_show_string
+ 1123              	.LVL139:
+ 322:modules/oled/oled.c **** }
+ 1124              		.loc 1 322 1 is_stmt 0 view .LVU275
+ 1125 0036 BDE87040 		pop	{r4, r5, r6, lr}
+ 1126              	.LCFI17:
+ 1127              		.cfi_restore 14
+ 1128              		.cfi_restore 6
+ 1129              		.cfi_restore 5
+ 1130              		.cfi_restore 4
+ 1131              		.cfi_def_cfa_offset 8
+ 1132              	.LVL140:
+ 1133              		.loc 1 322 1 view .LVU276
+ 1134 003a 02B0     		add	sp, sp, #8
+ 1135              	.LCFI18:
+ 1136              		.cfi_restore 3
+ 1137              		.cfi_restore 2
+ 1138              		.cfi_def_cfa_offset 0
+ 1139 003c 7047     		bx	lr
+ 1140              	.L87:
+ 1141 003e 00BF     		.align	2
+ 1142              	.L86:
+ 1143 0040 00000000 		.word	ap.1
+ 1144 0044 00000000 		.word	LCD_BUF.0
+ 1145              		.cfi_endproc
+ 1146              	.LFE363:
+ 1148              		.section	.text.OLED_refresh_gram,"ax",%progbits
+ 1149              		.align	1
+ 1150              		.global	OLED_refresh_gram
+ 1151              		.syntax unified
+ 1152              		.thumb
+ 1153              		.thumb_func
+ 1155              	OLED_refresh_gram:
+ 1156              	.LFB364:
+ 323:modules/oled/oled.c **** 
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 28
+
+
+ 324:modules/oled/oled.c **** /**
+ 325:modules/oled/oled.c ****   * @brief          发送数据到OLED的GRAM
+ 326:modules/oled/oled.c ****   * @param[in]      none
+ 327:modules/oled/oled.c ****   * @retval         none
+ 328:modules/oled/oled.c ****   */
+ 329:modules/oled/oled.c **** void OLED_refresh_gram(void)
+ 330:modules/oled/oled.c **** {
+ 1157              		.loc 1 330 1 is_stmt 1 view -0
+ 1158              		.cfi_startproc
+ 1159              		@ args = 0, pretend = 0, frame = 0
+ 1160              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1161 0000 38B5     		push	{r3, r4, r5, lr}
+ 1162              	.LCFI19:
+ 1163              		.cfi_def_cfa_offset 16
+ 1164              		.cfi_offset 3, -16
+ 1165              		.cfi_offset 4, -12
+ 1166              		.cfi_offset 5, -8
+ 1167              		.cfi_offset 14, -4
+ 331:modules/oled/oled.c ****     uint8_t i, n;
+ 1168              		.loc 1 331 5 view .LVU278
+ 332:modules/oled/oled.c **** 
+ 333:modules/oled/oled.c ****     for (i = 0; i < 8; i++)
+ 1169              		.loc 1 333 5 view .LVU279
+ 1170              	.LVL141:
+ 1171              		.loc 1 333 12 is_stmt 0 view .LVU280
+ 1172 0002 0025     		movs	r5, #0
+ 1173              		.loc 1 333 5 view .LVU281
+ 1174 0004 0DE0     		b	.L89
+ 1175              	.LVL142:
+ 1176              	.L91:
+ 334:modules/oled/oled.c ****     {
+ 335:modules/oled/oled.c ****         OLED_set_pos(0, i);
+ 336:modules/oled/oled.c ****         for (n = 0; n < 128; n++)
+ 337:modules/oled/oled.c ****         {
+ 338:modules/oled/oled.c ****             oled_write_byte(OLED_GRAM[n][i], OLED_DATA);
+ 1177              		.loc 1 338 13 is_stmt 1 view .LVU282
+ 1178 0006 0B4B     		ldr	r3, .L95
+ 1179 0008 03EBC403 		add	r3, r3, r4, lsl #3
+ 1180 000c 0121     		movs	r1, #1
+ 1181 000e 585D     		ldrb	r0, [r3, r5]	@ zero_extendqisi2
+ 1182 0010 FFF7FEFF 		bl	oled_write_byte
+ 1183              	.LVL143:
+ 336:modules/oled/oled.c ****         {
+ 1184              		.loc 1 336 31 discriminator 3 view .LVU283
+ 1185 0014 0134     		adds	r4, r4, #1
+ 1186              	.LVL144:
+ 336:modules/oled/oled.c ****         {
+ 1187              		.loc 1 336 31 is_stmt 0 discriminator 3 view .LVU284
+ 1188 0016 E4B2     		uxtb	r4, r4
+ 1189              	.LVL145:
+ 1190              	.L90:
+ 336:modules/oled/oled.c ****         {
+ 1191              		.loc 1 336 23 is_stmt 1 discriminator 1 view .LVU285
+ 1192 0018 14F0800F 		tst	r4, #128
+ 1193 001c F3D0     		beq	.L91
+ 333:modules/oled/oled.c ****     {
+ 1194              		.loc 1 333 25 discriminator 2 view .LVU286
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 29
+
+
+ 1195 001e 0135     		adds	r5, r5, #1
+ 1196              	.LVL146:
+ 333:modules/oled/oled.c ****     {
+ 1197              		.loc 1 333 25 is_stmt 0 discriminator 2 view .LVU287
+ 1198 0020 EDB2     		uxtb	r5, r5
+ 1199              	.LVL147:
+ 1200              	.L89:
+ 333:modules/oled/oled.c ****     {
+ 1201              		.loc 1 333 19 is_stmt 1 discriminator 1 view .LVU288
+ 1202 0022 072D     		cmp	r5, #7
+ 1203 0024 05D8     		bhi	.L94
+ 335:modules/oled/oled.c ****         for (n = 0; n < 128; n++)
+ 1204              		.loc 1 335 9 view .LVU289
+ 1205 0026 2946     		mov	r1, r5
+ 1206 0028 0020     		movs	r0, #0
+ 1207 002a FFF7FEFF 		bl	OLED_set_pos
+ 1208              	.LVL148:
+ 336:modules/oled/oled.c ****         {
+ 1209              		.loc 1 336 9 view .LVU290
+ 336:modules/oled/oled.c ****         {
+ 1210              		.loc 1 336 16 is_stmt 0 view .LVU291
+ 1211 002e 0024     		movs	r4, #0
+ 336:modules/oled/oled.c ****         {
+ 1212              		.loc 1 336 9 view .LVU292
+ 1213 0030 F2E7     		b	.L90
+ 1214              	.LVL149:
+ 1215              	.L94:
+ 339:modules/oled/oled.c ****         }
+ 340:modules/oled/oled.c ****     }
+ 341:modules/oled/oled.c **** }
+ 1216              		.loc 1 341 1 view .LVU293
+ 1217 0032 38BD     		pop	{r3, r4, r5, pc}
+ 1218              	.LVL150:
+ 1219              	.L96:
+ 1220              		.loc 1 341 1 view .LVU294
+ 1221              		.align	2
+ 1222              	.L95:
+ 1223 0034 00000000 		.word	OLED_GRAM
+ 1224              		.cfi_endproc
+ 1225              	.LFE364:
+ 1227              		.section	.text.OLED_LOGO,"ax",%progbits
+ 1228              		.align	1
+ 1229              		.global	OLED_LOGO
+ 1230              		.syntax unified
+ 1231              		.thumb
+ 1232              		.thumb_func
+ 1234              	OLED_LOGO:
+ 1235              	.LFB365:
+ 342:modules/oled/oled.c **** 
+ 343:modules/oled/oled.c **** 
+ 344:modules/oled/oled.c **** 
+ 345:modules/oled/oled.c **** /**
+ 346:modules/oled/oled.c ****   * @brief          显示RM的LOGO
+ 347:modules/oled/oled.c ****   * @param[in]      none
+ 348:modules/oled/oled.c ****   * @retval         none
+ 349:modules/oled/oled.c ****   */
+ 350:modules/oled/oled.c **** void OLED_LOGO(void)
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 30
+
+
+ 351:modules/oled/oled.c **** {
+ 1236              		.loc 1 351 1 is_stmt 1 view -0
+ 1237              		.cfi_startproc
+ 1238              		@ args = 0, pretend = 0, frame = 0
+ 1239              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1240 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 1241              	.LCFI20:
+ 1242              		.cfi_def_cfa_offset 24
+ 1243              		.cfi_offset 4, -24
+ 1244              		.cfi_offset 5, -20
+ 1245              		.cfi_offset 6, -16
+ 1246              		.cfi_offset 7, -12
+ 1247              		.cfi_offset 8, -8
+ 1248              		.cfi_offset 14, -4
+ 352:modules/oled/oled.c ****     uint8_t temp_char = 0;
+ 1249              		.loc 1 352 5 view .LVU296
+ 1250              	.LVL151:
+ 353:modules/oled/oled.c ****     uint8_t x = 0, y = 0;
+ 1251              		.loc 1 353 5 view .LVU297
+ 354:modules/oled/oled.c ****     uint8_t i = 0;
+ 1252              		.loc 1 354 5 view .LVU298
+ 355:modules/oled/oled.c ****     OLED_operate_gram(PEN_CLEAR);
+ 1253              		.loc 1 355 5 view .LVU299
+ 1254 0004 0020     		movs	r0, #0
+ 1255 0006 FFF7FEFF 		bl	OLED_operate_gram
+ 1256              	.LVL152:
+ 356:modules/oled/oled.c **** 
+ 357:modules/oled/oled.c **** 
+ 358:modules/oled/oled.c ****     for(; y < 64; y += 8)
+ 1257              		.loc 1 358 5 view .LVU300
+ 353:modules/oled/oled.c ****     uint8_t i = 0;
+ 1258              		.loc 1 353 20 is_stmt 0 view .LVU301
+ 1259 000a 0027     		movs	r7, #0
+ 1260              		.loc 1 358 5 view .LVU302
+ 1261 000c 26E0     		b	.L98
+ 1262              	.LVL153:
+ 1263              	.L100:
+ 359:modules/oled/oled.c ****     {
+ 360:modules/oled/oled.c ****         for(x = 0; x < 128; x++)
+ 361:modules/oled/oled.c ****         {
+ 362:modules/oled/oled.c ****             temp_char = LOGO_BMP[x][y/8];
+ 363:modules/oled/oled.c ****             for(i = 0; i < 8; i++)
+ 364:modules/oled/oled.c ****             {
+ 365:modules/oled/oled.c ****                 if(temp_char & 0x80)
+ 366:modules/oled/oled.c ****                 {
+ 367:modules/oled/oled.c ****                     OLED_draw_point(x, y + i,PEN_WRITE);
+ 368:modules/oled/oled.c ****                 }
+ 369:modules/oled/oled.c ****                 else
+ 370:modules/oled/oled.c ****                 {
+ 371:modules/oled/oled.c ****                     OLED_draw_point(x,y + i,PEN_CLEAR);
+ 1264              		.loc 1 371 21 is_stmt 1 view .LVU303
+ 1265              		.loc 1 371 41 is_stmt 0 view .LVU304
+ 1266 000e 3919     		adds	r1, r7, r4
+ 1267              		.loc 1 371 21 view .LVU305
+ 1268 0010 0022     		movs	r2, #0
+ 1269 0012 49B2     		sxtb	r1, r1
+ 1270 0014 3046     		mov	r0, r6
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 31
+
+
+ 1271 0016 FFF7FEFF 		bl	OLED_draw_point
+ 1272              	.LVL154:
+ 1273              	.L101:
+ 372:modules/oled/oled.c ****                 }
+ 373:modules/oled/oled.c ****                 temp_char <<= 1;
+ 1274              		.loc 1 373 17 is_stmt 1 view .LVU306
+ 1275              		.loc 1 373 27 is_stmt 0 view .LVU307
+ 1276 001a 6D00     		lsls	r5, r5, #1
+ 1277              	.LVL155:
+ 1278              		.loc 1 373 27 view .LVU308
+ 1279 001c EDB2     		uxtb	r5, r5
+ 1280              	.LVL156:
+ 363:modules/oled/oled.c ****             {
+ 1281              		.loc 1 363 32 is_stmt 1 discriminator 2 view .LVU309
+ 1282 001e 0134     		adds	r4, r4, #1
+ 1283              	.LVL157:
+ 363:modules/oled/oled.c ****             {
+ 1284              		.loc 1 363 32 is_stmt 0 discriminator 2 view .LVU310
+ 1285 0020 E4B2     		uxtb	r4, r4
+ 1286              	.LVL158:
+ 1287              	.L99:
+ 363:modules/oled/oled.c ****             {
+ 1288              		.loc 1 363 26 is_stmt 1 discriminator 1 view .LVU311
+ 1289 0022 072C     		cmp	r4, #7
+ 1290 0024 09D8     		bhi	.L107
+ 365:modules/oled/oled.c ****                 {
+ 1291              		.loc 1 365 17 view .LVU312
+ 365:modules/oled/oled.c ****                 {
+ 1292              		.loc 1 365 19 is_stmt 0 view .LVU313
+ 1293 0026 15F0800F 		tst	r5, #128
+ 1294 002a F0D0     		beq	.L100
+ 367:modules/oled/oled.c ****                 }
+ 1295              		.loc 1 367 21 is_stmt 1 view .LVU314
+ 367:modules/oled/oled.c ****                 }
+ 1296              		.loc 1 367 42 is_stmt 0 view .LVU315
+ 1297 002c 3919     		adds	r1, r7, r4
+ 367:modules/oled/oled.c ****                 }
+ 1298              		.loc 1 367 21 view .LVU316
+ 1299 002e 0122     		movs	r2, #1
+ 1300 0030 49B2     		sxtb	r1, r1
+ 1301 0032 3046     		mov	r0, r6
+ 1302 0034 FFF7FEFF 		bl	OLED_draw_point
+ 1303              	.LVL159:
+ 1304 0038 EFE7     		b	.L101
+ 1305              	.L107:
+ 360:modules/oled/oled.c ****         {
+ 1306              		.loc 1 360 30 is_stmt 1 discriminator 2 view .LVU317
+ 1307 003a 08F10108 		add	r8, r8, #1
+ 1308              	.LVL160:
+ 360:modules/oled/oled.c ****         {
+ 1309              		.loc 1 360 30 is_stmt 0 discriminator 2 view .LVU318
+ 1310 003e 5FFA88F8 		uxtb	r8, r8
+ 1311              	.LVL161:
+ 1312              	.L104:
+ 360:modules/oled/oled.c ****         {
+ 1313              		.loc 1 360 22 is_stmt 1 discriminator 1 view .LVU319
+ 1314 0042 4FFA88F6 		sxtb	r6, r8
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 32
+
+
+ 1315 0046 002E     		cmp	r6, #0
+ 1316 0048 06DB     		blt	.L108
+ 362:modules/oled/oled.c ****             for(i = 0; i < 8; i++)
+ 1317              		.loc 1 362 13 view .LVU320
+ 362:modules/oled/oled.c ****             for(i = 0; i < 8; i++)
+ 1318              		.loc 1 362 38 is_stmt 0 view .LVU321
+ 1319 004a FB08     		lsrs	r3, r7, #3
+ 362:modules/oled/oled.c ****             for(i = 0; i < 8; i++)
+ 1320              		.loc 1 362 23 view .LVU322
+ 1321 004c 084A     		ldr	r2, .L110
+ 1322 004e 02EBC802 		add	r2, r2, r8, lsl #3
+ 1323 0052 D55C     		ldrb	r5, [r2, r3]	@ zero_extendqisi2
+ 1324              	.LVL162:
+ 363:modules/oled/oled.c ****             {
+ 1325              		.loc 1 363 13 is_stmt 1 view .LVU323
+ 363:modules/oled/oled.c ****             {
+ 1326              		.loc 1 363 19 is_stmt 0 view .LVU324
+ 1327 0054 0024     		movs	r4, #0
+ 363:modules/oled/oled.c ****             {
+ 1328              		.loc 1 363 13 view .LVU325
+ 1329 0056 E4E7     		b	.L99
+ 1330              	.LVL163:
+ 1331              	.L108:
+ 358:modules/oled/oled.c ****     {
+ 1332              		.loc 1 358 21 is_stmt 1 view .LVU326
+ 1333 0058 0837     		adds	r7, r7, #8
+ 1334              	.LVL164:
+ 358:modules/oled/oled.c ****     {
+ 1335              		.loc 1 358 21 is_stmt 0 view .LVU327
+ 1336 005a FFB2     		uxtb	r7, r7
+ 1337              	.LVL165:
+ 1338              	.L98:
+ 358:modules/oled/oled.c ****     {
+ 1339              		.loc 1 358 13 is_stmt 1 discriminator 1 view .LVU328
+ 1340 005c 3F2F     		cmp	r7, #63
+ 1341 005e 02D8     		bhi	.L109
+ 360:modules/oled/oled.c ****         {
+ 1342              		.loc 1 360 15 is_stmt 0 view .LVU329
+ 1343 0060 4FF00008 		mov	r8, #0
+ 1344 0064 EDE7     		b	.L104
+ 1345              	.L109:
+ 374:modules/oled/oled.c ****             }
+ 375:modules/oled/oled.c ****         }
+ 376:modules/oled/oled.c ****     }
+ 377:modules/oled/oled.c ****     OLED_refresh_gram();
+ 1346              		.loc 1 377 5 is_stmt 1 view .LVU330
+ 1347 0066 FFF7FEFF 		bl	OLED_refresh_gram
+ 1348              	.LVL166:
+ 378:modules/oled/oled.c **** }...
+ 1349              		.loc 1 378 1 is_stmt 0 view .LVU331
+ 1350 006a BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 1351              	.LVL167:
+ 1352              	.L111:
+ 1353              		.loc 1 378 1 view .LVU332
+ 1354 006e 00BF     		.align	2
+ 1355              	.L110:
+ 1356 0070 00000000 		.word	LOGO_BMP
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 33
+
+
+ 1357              		.cfi_endproc
+ 1358              	.LFE365:
+ 1360              		.section	.bss.LCD_BUF.0,"aw",%nobits
+ 1361              		.align	2
+ 1364              	LCD_BUF.0:
+ 1365 0000 00000000 		.space	128
+ 1365      00000000 
+ 1365      00000000 
+ 1365      00000000 
+ 1365      00000000 
+ 1366              		.section	.bss.ap.1,"aw",%nobits
+ 1367              		.align	2
+ 1370              	ap.1:
+ 1371 0000 00000000 		.space	4
+ 1372              		.section	.bss.cmd_data.2,"aw",%nobits
+ 1373              		.align	2
+ 1376              	cmd_data.2:
+ 1377 0000 0000     		.space	2
+ 1378              		.section	.bss.OLED_GRAM,"aw",%nobits
+ 1379              		.align	2
+ 1382              	OLED_GRAM:
+ 1383 0000 00000000 		.space	1024
+ 1383      00000000 
+ 1383      00000000 
+ 1383      00000000 
+ 1383      00000000 
+ 1384              		.global	LOGO_BMP
+ 1385              		.section	.rodata.LOGO_BMP,"a"
+ 1386              		.align	2
+ 1389              	LOGO_BMP:
+ 1390 0000 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1390      00000000 
+ 1391 0008 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1391      00000000 
+ 1392 0010 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1392      00000000 
+ 1393 0018 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1393      00000000 
+ 1394 0020 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1394      00000000 
+ 1395 0028 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1395      00000000 
+ 1396 0030 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1396      00000000 
+ 1397 0038 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1397      00000000 
+ 1398 0040 00000000 		.ascii	"\000\000\000\000\000\000\000\006"
+ 1398      00000006 
+ 1399 0048 00000000 		.ascii	"\000\000\000\000\000\000\000\036"
+ 1399      0000001E 
+ 1400 0050 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1400      000000DE 
+ 1401 0058 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1401      000000D8 
+ 1402 0060 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1402      000000D8 
+ 1403 0068 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 34
+
+
+ 1403      000000D8 
+ 1404 0070 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1404      000000DE 
+ 1405 0078 00000000 		.ascii	"\000\000\000\000\000\000\000\376"
+ 1405      000000FE 
+ 1406 0080 00000000 		.ascii	"\000\000\000\000\000\000\000\366"
+ 1406      000000F6 
+ 1407 0088 00000000 		.ascii	"\000\000\000\000\000\000\000r"
+ 1407      00000072 
+ 1408 0090 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1408      00000000 
+ 1409 0098 00000000 		.ascii	"\000\000\000\000\000\000\000|"
+ 1409      0000007C 
+ 1410 00a0 00000000 		.ascii	"\000\000\000\000\000\000\000\376"
+ 1410      000000FE 
+ 1411 00a8 00000000 		.ascii	"\000\000\000\000\000\000\000\306"
+ 1411      000000C6 
+ 1412 00b0 00000000 		.ascii	"\000\000\000\000\000\000\000\306"
+ 1412      000000C6 
+ 1413 00b8 00000000 		.ascii	"\000\000\000\000\000\000\000\306"
+ 1413      000000C6 
+ 1414 00c0 00000000 		.ascii	"\000\000\000\000\000\000\000\376"
+ 1414      000000FE 
+ 1415 00c8 00000000 		.ascii	"\000\000\000\000\000\000\000|"
+ 1415      0000007C 
+ 1416 00d0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1416      00000000 
+ 1417 00d8 00000000 		.ascii	"\000\000\000\000\000\000\000\036"
+ 1417      0000001E 
+ 1418 00e0 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1418      000000DE 
+ 1419 00e8 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1419      000000D6 
+ 1420 00f0 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1420      000000D6 
+ 1421 00f8 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1421      000000D6 
+ 1422 0100 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1422      000000D6 
+ 1423 0108 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1423      000000DE 
+ 1424 0110 40000000 		.ascii	"@\000\000\000\000\000\000\376"
+ 1424      000000FE 
+ 1425 0118 60000000 		.ascii	"`\000\000\000\000\020\000l"
+ 1425      0010006C 
+ 1426 0120 70000000 		.ascii	"p\000\000\000\0000\000\000"
+ 1426      00300000 
+ 1427 0128 78000000 		.ascii	"x\000\000\000\000\360\000|"
+ 1427      00F0007C 
+ 1428 0130 7C000000 		.ascii	"|\000\000\000\007\360\000\376"
+ 1428      07F000FE 
+ 1429 0138 7E000000 		.ascii	"~\000\000\000?\360\000\306"
+ 1429      3FF000C6 
+ 1430 0140 7F000001 		.ascii	"\177\000\000\001\377\360\000\306"
+ 1430      FFF000C6 
+ 1431 0148 7F80000F 		.ascii	"\177\200\000\017\377\360\000\306"
+ 1431      FFF000C6 
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 35
+
+
+ 1432 0150 7FC0007F 		.ascii	"\177\300\000\177\377\360\000\376"
+ 1432      FFF000FE 
+ 1433 0158 7FE003FF 		.ascii	"\177\340\003\377\377\360\000|"
+ 1433      FFF0007C 
+ 1434 0160 7FF03FFF 		.ascii	"\177\360?\377\377\360\000\002"
+ 1434      FFF00002 
+ 1435 0168 7FF83FFF 		.ascii	"\177\370?\377\377\360\000\006"
+ 1435      FFF00006 
+ 1436 0170 7FFC3FFF 		.ascii	"\177\374?\377\377\360\000\036"
+ 1436      FFF0001E 
+ 1437 0178 7FFE3FFF 		.ascii	"\177\376?\377\377\360\000\274"
+ 1437      FFF000BC 
+ 1438 0180 7FFF3FFF 		.ascii	"\177\377?\377\377\360\000\340"
+ 1438      FFF000E0 
+ 1439 0188 7FFFBFFF 		.ascii	"\177\377\277\377\377\200\000\370"
+ 1439      FF8000F8 
+ 1440 0190 7FFFFFFF 		.ascii	"\177\377\377\377\374\000\000>"
+ 1440      FC00003E 
+ 1441 0198 7FFFFFFF 		.ascii	"\177\377\377\377\340\000\000\016"
+ 1441      E000000E 
+ 1442 01a0 7FFFFFFF 		.ascii	"\177\377\377\377\000\000\000\270"
+ 1442      000000B8 
+ 1443 01a8 7FFFFFF8 		.ascii	"\177\377\377\370\000\000\000\340"
+ 1443      000000E0 
+ 1444 01b0 7FFFFFF0 		.ascii	"\177\377\377\360\000\000\000\376"
+ 1444      000000FE 
+ 1445 01b8 7FFFFFF0 		.ascii	"\177\377\377\360\000\000\000\036"
+ 1445      0000001E 
+ 1446 01c0 7FFFFFF0 		.ascii	"\177\377\377\360\000\000\000\002"
+ 1446      00000002 
+ 1447 01c8 7FFFFFF0 		.ascii	"\177\377\377\360\000\000\000\000"
+ 1447      00000000 
+ 1448 01d0 7FEFFFF0 		.ascii	"\177\357\377\360\002\000\000\006"
+ 1448      02000006 
+ 1449 01d8 7FE7FFF0 		.ascii	"\177\347\377\360\002\000\000\016"
+ 1449      0200000E 
+ 1450 01e0 7FE3FFF0 		.ascii	"\177\343\377\360\002\000\000\034"
+ 1450      0200001C 
+ 1451 01e8 7FE1FFF8 		.ascii	"\177\341\377\370\003\000\000\272"
+ 1451      030000BA 
+ 1452 01f0 7FE0FFFC 		.ascii	"\177\340\377\374\003\000\000\366"
+ 1452      030000F6 
+ 1453 01f8 7FE07FFE 		.ascii	"\177\340\177\376\003\200\000\346"
+ 1453      038000E6 
+ 1454 0200 7FE03FFF 		.ascii	"\177\340?\377\003\200\000\366"
+ 1454      038000F6 
+ 1455 0208 7FE03FFF 		.ascii	"\177\340?\377\203\300\000>"
+ 1455      83C0003E 
+ 1456 0210 7FE03FFF 		.ascii	"\177\340?\377\303\300\000\016"
+ 1456      C3C0000E 
+ 1457 0218 7FE03FFF 		.ascii	"\177\340?\377\343\340\000\002"
+ 1457      E3E00002 
+ 1458 0220 7FE03FFF 		.ascii	"\177\340?\377\363\340\000\000"
+ 1458      F3E00000 
+ 1459 0228 7FE03FFF 		.ascii	"\177\340?\377\373\360\000\002"
+ 1459      FBF00002 
+ 1460 0230 7FE03FFF 		.ascii	"\177\340?\377\377\360\000f"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 36
+
+
+ 1460      FFF00066 
+ 1461 0238 7FE03FFF 		.ascii	"\177\340?\377\377\370\000\366"
+ 1461      FFF800F6 
+ 1462 0240 7FE03FFF 		.ascii	"\177\340?\377\377\370\000\326"
+ 1462      FFF800D6 
+ 1463 0248 7FE03FFF 		.ascii	"\177\340?\377\377\374\000\326"
+ 1463      FFFC00D6 
+ 1464 0250 7FF07FFF 		.ascii	"\177\360\177\377\377\374\000\326"
+ 1464      FFFC00D6 
+ 1465 0258 7FF8FFF7 		.ascii	"\177\370\377\367\377\376\000\326"
+ 1465      FFFE00D6 
+ 1466 0260 7FFFFFF3 		.ascii	"\177\377\377\363\377\376\000\336"
+ 1466      FFFE00DE 
+ 1467 0268 3FFFFFE1 		.ascii	"?\377\377\341\377\377\000\214"
+ 1467      FFFF008C 
+ 1468 0270 3FFFFFE0 		.ascii	"?\377\377\340\377\317\000@"
+ 1468      FFCF0040 
+ 1469 0278 1FFFFFC0 		.ascii	"\037\377\377\300\177\307\200\300"
+ 1469      7FC780C0 
+ 1470 0280 1FFFFFC0 		.ascii	"\037\377\377\300?\303\200\300"
+ 1470      3FC380C0 
+ 1471 0288 0FFFFF80 		.ascii	"\017\377\377\200\037\301\300\376"
+ 1471      1FC1C0FE 
+ 1472 0290 07FFFF00 		.ascii	"\007\377\377\000\017\300\300\376"
+ 1472      0FC0C0FE 
+ 1473 0298 03FFFE00 		.ascii	"\003\377\376\000\007\300`\300"
+ 1473      07C060C0 
+ 1474 02a0 01FFFC00 		.ascii	"\001\377\374\000\003\300 \300"
+ 1474      03C020C0 
+ 1475 02a8 007FF000 		.ascii	"\000\177\360\000\001\300\000\206"
+ 1475      01C00086 
+ 1476 02b0 000F8000 		.ascii	"\000\017\200\000\000\300\000\026"
+ 1476      00C00016 
+ 1477 02b8 00000000 		.ascii	"\000\000\000\000\000@\000\326"
+ 1477      004000D6 
+ 1478 02c0 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1478      000000D6 
+ 1479 02c8 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1479      000000D6 
+ 1480 02d0 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1480      000000D6 
+ 1481 02d8 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1481      000000D6 
+ 1482 02e0 00000000 		.ascii	"\000\000\000\000\000\000\000\320"
+ 1482      000000D0 
+ 1483 02e8 00000000 		.ascii	"\000\000\000\000\000\000\000\300"
+ 1483      000000C0 
+ 1484 02f0 00000000 		.ascii	"\000\000\000\000\000\000\000\006"
+ 1484      00000006 
+ 1485 02f8 00000000 		.ascii	"\000\000\000\000\000\000\000\036"
+ 1485      0000001E 
+ 1486 0300 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1486      000000DE 
+ 1487 0308 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1487      000000D8 
+ 1488 0310 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1488      000000D8 
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 37
+
+
+ 1489 0318 00000000 		.ascii	"\000\000\000\000\000\000\000\330"
+ 1489      000000D8 
+ 1490 0320 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1490      000000DE 
+ 1491 0328 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1491      000000DE 
+ 1492 0330 00000000 		.ascii	"\000\000\000\000\000\000\000\366"
+ 1492      000000F6 
+ 1493 0338 00000000 		.ascii	"\000\000\000\000\000\000\000r"
+ 1493      00000072 
+ 1494 0340 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1494      00000000 
+ 1495 0348 00000000 		.ascii	"\000\000\000\000\000\000\000b"
+ 1495      00000062 
+ 1496 0350 00000000 		.ascii	"\000\000\000\000\000\000\000\366"
+ 1496      000000F6 
+ 1497 0358 00000000 		.ascii	"\000\000\000\000\000\000\000\366"
+ 1497      000000F6 
+ 1498 0360 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1498      000000D6 
+ 1499 0368 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1499      000000D6 
+ 1500 0370 00000000 		.ascii	"\000\000\000\000\000\000\000\326"
+ 1500      000000D6 
+ 1501 0378 00000000 		.ascii	"\000\000\000\000\000\000\000\336"
+ 1501      000000DE 
+ 1502 0380 00000000 		.ascii	"\000\000\000\000\000\000\000\214"
+ 1502      0000008C 
+ 1503 0388 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1503      00000000 
+ 1504 0390 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1504      00000000 
+ 1505 0398 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1505      00000000 
+ 1506 03a0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1506      00000000 
+ 1507 03a8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1507      00000000 
+ 1508 03b0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1508      00000000 
+ 1509 03b8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1509      00000000 
+ 1510 03c0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1510      00000000 
+ 1511 03c8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1511      00000000 
+ 1512 03d0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1512      00000000 
+ 1513 03d8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1513      00000000 
+ 1514 03e0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1514      00000000 
+ 1515 03e8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1515      00000000 
+ 1516 03f0 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ 1516      00000000 
+ 1517 03f8 00000000 		.ascii	"\000\000\000\000\000\000\000\000"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 38
+
+
+ 1517      00000000 
+ 1518              		.global	asc2_1206
+ 1519              		.section	.rodata.asc2_1206,"a"
+ 1520              		.align	2
+ 1523              	asc2_1206:
+ 1524 0000 00000000 		.ascii	"\000\000\000\000\000\000\000\000\000\000\000\000"
+ 1524      00000000 
+ 1524      00000000 
+ 1525 000c 00000000 		.ascii	"\000\000\000\000?@\000\000\000\000\000\000"
+ 1525      3F400000 
+ 1525      00000000 
+ 1526 0018 00003000 		.ascii	"\000\0000\000@\0000\000@\000\000\000"
+ 1526      40003000 
+ 1526      40000000 
+ 1527 0024 09000BC0 		.ascii	"\011\000\013\300=\000\013\300=\000\011\000"
+ 1527      3D000BC0 
+ 1527      3D000900 
+ 1528 0030 18C02440 		.ascii	"\030\300$@\177\340\"@1\200\000\000"
+ 1528      7FE02240 
+ 1528      31800000 
+ 1529 003c 180024C0 		.ascii	"\030\000$\300\033\000\015\2002@\001\200"
+ 1529      1B000D80 
+ 1529      32400180 
+ 1530 0048 03801C40 		.ascii	"\003\200\034@'@\034\200\007@\000@"
+ 1530      27401C80 
+ 1530      07400040 
+ 1531 0054 10006000 		.ascii	"\020\000`\000\000\000\000\000\000\000\000\000"
+ 1531      00000000 
+ 1531      00000000 
+ 1532 0060 00000000 		.ascii	"\000\000\000\000\000\000\037\200 @@ "
+ 1532      00001F80 
+ 1532      20404020 
+ 1533 006c 00004020 		.ascii	"\000\000@  @\037\200\000\000\000\000"
+ 1533      20401F80 
+ 1533      00000000 
+ 1534 0078 09000600 		.ascii	"\011\000\006\000\037\200\006\000\011\000\000\000"
+ 1534      1F800600 
+ 1534      09000000 
+ 1535 0084 04000400 		.ascii	"\004\000\004\000?\200\004\000\004\000\000\000"
+ 1535      3F800400 
+ 1535      04000000 
+ 1536 0090 00100060 		.ascii	"\000\020\000`\000\000\000\000\000\000\000\000"
+ 1536      00000000 
+ 1536      00000000 
+ 1537 009c 04000400 		.ascii	"\004\000\004\000\004\000\004\000\004\000\000\000"
+ 1537      04000400 
+ 1537      04000000 
+ 1538 00a8 00000040 		.ascii	"\000\000\000@\000\000\000\000\000\000\000\000"
+ 1538      00000000 
+ 1538      00000000 
+ 1539 00b4 002001C0 		.ascii	"\000 \001\300\006\0008\000@\000\000\000"
+ 1539      06003800 
+ 1539      40000000 
+ 1540 00c0 1F802040 		.ascii	"\037\200 @ @ @\037\200\000\000"
+ 1540      20402040 
+ 1540      1F800000 
+ 1541 00cc 00001040 		.ascii	"\000\000\020@?\300\000@\000\000\000\000"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 39
+
+
+ 1541      3FC00040 
+ 1541      00000000 
+ 1542 00d8 18C02140 		.ascii	"\030\300!@\"@$@\030@\000\000"
+ 1542      22402440 
+ 1542      18400000 
+ 1543 00e4 10802040 		.ascii	"\020\200 @$@$@\033\200\000\000"
+ 1543      24402440 
+ 1543      1B800000 
+ 1544 00f0 02000D00 		.ascii	"\002\000\015\000\021\000?\300\001@\000\000"
+ 1544      11003FC0 
+ 1544      01400000 
+ 1545 00fc 3C802440 		.ascii	"<\200$@$@$@#\200\000\000"
+ 1545      24402440 
+ 1545      23800000 
+ 1546 0108 1F802440 		.ascii	"\037\200$@$@4@\003\200\000\000"
+ 1546      24403440 
+ 1546      03800000 
+ 1547 0114 30002000 		.ascii	"0\000 \000'\3008\000 \000\000\000"
+ 1547      27C03800 
+ 1547      20000000 
+ 1548 0120 1B802440 		.ascii	"\033\200$@$@$@\033\200\000\000"
+ 1548      24402440 
+ 1548      1B800000 
+ 1549 012c 1C0022C0 		.ascii	"\034\000\"\300\"@\"@\037\200\000\000"
+ 1549      22402240 
+ 1549      1F800000 
+ 1550 0138 00000000 		.ascii	"\000\000\000\000\010@\000\000\000\000\000\000"
+ 1550      08400000 
+ 1550      00000000 
+ 1551 0144 00000000 		.ascii	"\000\000\000\000\004`\000\000\000\000\000\000"
+ 1551      04600000 
+ 1551      00000000 
+ 1552 0150 00000400 		.ascii	"\000\000\004\000\012\000\021\000 \200@@"
+ 1552      0A001100 
+ 1552      20804040 
+ 1553 015c 09000900 		.ascii	"\011\000\011\000\011\000\011\000\011\000\000\000"
+ 1553      09000900 
+ 1553      09000000 
+ 1554 0168 00004040 		.ascii	"\000\000@@ \200\021\000\012\000\004\000"
+ 1554      20801100 
+ 1554      0A000400 
+ 1555 0174 18002000 		.ascii	"\030\000 \000#@$\000\030\000\000\000"
+ 1555      23402400 
+ 1555      18000000 
+ 1556 0180 1F802040 		.ascii	"\037\200 @'@)@\037@\000\000"
+ 1556      27402940 
+ 1556      1F400000 
+ 1557 018c 004007C0 		.ascii	"\000@\007\3009\000\017\000\001\300\000@"
+ 1557      39000F00 
+ 1557      01C00040 
+ 1558 0198 20403FC0 		.ascii	" @?\300$@$@\033\200\000\000"
+ 1558      24402440 
+ 1558      1B800000 
+ 1559 01a4 1F802040 		.ascii	"\037\200 @ @ @0\200\000\000"
+ 1559      20402040 
+ 1559      30800000 
+ 1560 01b0 20403FC0 		.ascii	" @?\300 @ @\037\200\000\000"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 40
+
+
+ 1560      20402040 
+ 1560      1F800000 
+ 1561 01bc 20403FC0 		.ascii	" @?\300$@.@0\300\000\000"
+ 1561      24402E40 
+ 1561      30C00000 
+ 1562 01c8 20403FC0 		.ascii	" @?\300$@.\0000\000\000\000"
+ 1562      24402E00 
+ 1562      30000000 
+ 1563 01d4 0F001080 		.ascii	"\017\000\020\200 @\"@3\200\002\000"
+ 1563      20402240 
+ 1563      33800200 
+ 1564 01e0 20403FC0 		.ascii	" @?\300\004\000\004\000?\300 @"
+ 1564      04000400 
+ 1564      3FC02040 
+ 1565 01ec 20402040 		.ascii	" @ @?\300 @ @\000\000"
+ 1565      3FC02040 
+ 1565      20400000 
+ 1566 01f8 00602020 		.ascii	"\000`    ?\300 \000 \000"
+ 1566      20203FC0 
+ 1566      20002000 
+ 1567 0204 20403FC0 		.ascii	" @?\300$@\013\0000\300 @"
+ 1567      24400B00 
+ 1567      30C02040 
+ 1568 0210 20403FC0 		.ascii	" @?\300 @\000@\000@\000\300"
+ 1568      20400040 
+ 1568      004000C0 
+ 1569 021c 3FC03C00 		.ascii	"?\300<\000\003\300<\000?\300\000\000"
+ 1569      03C03C00 
+ 1569      3FC00000 
+ 1570 0228 20403FC0 		.ascii	" @?\300\014@#\000?\300 \000"
+ 1570      0C402300 
+ 1570      3FC02000 
+ 1571 0234 1F802040 		.ascii	"\037\200 @ @ @\037\200\000\000"
+ 1571      20402040 
+ 1571      1F800000 
+ 1572 0240 20403FC0 		.ascii	" @?\300$@$\000\030\000\000\000"
+ 1572      24402400 
+ 1572      18000000 
+ 1573 024c 1F802140 		.ascii	"\037\200!@!@ \340\037\240\000\000"
+ 1573      214020E0 
+ 1573      1FA00000 
+ 1574 0258 20403FC0 		.ascii	" @?\300$@&\000\031\300\000@"
+ 1574      24402600 
+ 1574      19C00040 
+ 1575 0264 18C02440 		.ascii	"\030\300$@$@\"@1\200\000\000"
+ 1575      24402240 
+ 1575      31800000 
+ 1576 0270 30002040 		.ascii	"0\000 @?\300 @0\000\000\000"
+ 1576      3FC02040 
+ 1576      30000000 
+ 1577 027c 20003F80 		.ascii	" \000?\200\000@\000@?\200 \000"
+ 1577      00400040 
+ 1577      3F802000 
+ 1578 0288 20003E00 		.ascii	" \000>\000\001\300\007\0008\000 \000"
+ 1578      01C00700 
+ 1578      38002000 
+ 1579 0294 380007C0 		.ascii	"8\000\007\300<\000\007\3008\000\000\000"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 41
+
+
+ 1579      3C0007C0 
+ 1579      38000000 
+ 1580 02a0 204039C0 		.ascii	" @9\300\006\0009\300 @\000\000"
+ 1580      060039C0 
+ 1580      20400000 
+ 1581 02ac 20003840 		.ascii	" \0008@\007\3008@ \000\000\000"
+ 1581      07C03840 
+ 1581      20000000 
+ 1582 02b8 304021C0 		.ascii	"0@!\300&@8@ \300\000\000"
+ 1582      26403840 
+ 1582      20C00000 
+ 1583 02c4 00000000 		.ascii	"\000\000\000\000\177\340@ @ \000\000"
+ 1583      7FE04020 
+ 1583      40200000 
+ 1584 02d0 00007000 		.ascii	"\000\000p\000\014\000\003\200\000@\000\000"
+ 1584      0C000380 
+ 1584      00400000 
+ 1585 02dc 00004020 		.ascii	"\000\000@ @ \177\340\000\000\000\000"
+ 1585      40207FE0 
+ 1585      00000000 
+ 1586 02e8 00002000 		.ascii	"\000\000 \000@\000 \000\000\000\000\000"
+ 1586      40002000 
+ 1586      00000000 
+ 1587 02f4 00100010 		.ascii	"\000\020\000\020\000\020\000\020\000\020\000\020"
+ 1587      00100010 
+ 1587      00100010 
+ 1588 0300 00000000 		.ascii	"\000\000\000\000@\000\000\000\000\000\000\000"
+ 1588      40000000 
+ 1588      00000000 
+ 1589 030c 00000280 		.ascii	"\000\000\002\200\005@\005@\003\300\000@"
+ 1589      05400540 
+ 1589      03C00040 
+ 1590 0318 20003FC0 		.ascii	" \000?\300\004@\004@\003\200\000\000"
+ 1590      04400440 
+ 1590      03800000 
+ 1591 0324 00000380 		.ascii	"\000\000\003\200\004@\004@\006@\000\000"
+ 1591      04400440 
+ 1591      06400000 
+ 1592 0330 00000380 		.ascii	"\000\000\003\200\004@$@?\300\000@"
+ 1592      04402440 
+ 1592      3FC00040 
+ 1593 033c 00000380 		.ascii	"\000\000\003\200\005@\005@\003@\000\000"
+ 1593      05400540 
+ 1593      03400000 
+ 1594 0348 00000440 		.ascii	"\000\000\004@\037\300$@$@ \000"
+ 1594      1FC02440 
+ 1594      24402000 
+ 1595 0354 000002E0 		.ascii	"\000\000\002\340\005P\005P\006P\004 "
+ 1595      05500550 
+ 1595      06500420 
+ 1596 0360 20403FC0 		.ascii	" @?\300\004@\004\000\003\300\000@"
+ 1596      04400400 
+ 1596      03C00040 
+ 1597 036c 00000440 		.ascii	"\000\000\004@'\300\000@\000\000\000\000"
+ 1597      27C00040 
+ 1597      00000000 
+ 1598 0378 00100010 		.ascii	"\000\020\000\020\004\020'\340\000\000\000\000"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 42
+
+
+ 1598      041027E0 
+ 1598      00000000 
+ 1599 0384 20403FC0 		.ascii	" @?\300\001@\007\000\004\300\004@"
+ 1599      01400700 
+ 1599      04C00440 
+ 1600 0390 20402040 		.ascii	" @ @?\300\000@\000@\000\000"
+ 1600      3FC00040 
+ 1600      00400000 
+ 1601 039c 07C00400 		.ascii	"\007\300\004\000\007\300\004\000\003\300\000\000"
+ 1601      07C00400 
+ 1601      03C00000 
+ 1602 03a8 044007C0 		.ascii	"\004@\007\300\004@\004\000\003\300\000@"
+ 1602      04400400 
+ 1602      03C00040 
+ 1603 03b4 00000380 		.ascii	"\000\000\003\200\004@\004@\003\200\000\000"
+ 1603      04400440 
+ 1603      03800000 
+ 1604 03c0 041007F0 		.ascii	"\004\020\007\360\004P\004@\003\200\000\000"
+ 1604      04500440 
+ 1604      03800000 
+ 1605 03cc 00000380 		.ascii	"\000\000\003\200\004@\004P\007\360\000\020"
+ 1605      04400450 
+ 1605      07F00010 
+ 1606 03d8 044007C0 		.ascii	"\004@\007\300\002@\004\000\004\000\000\000"
+ 1606      02400400 
+ 1606      04000000 
+ 1607 03e4 00000640 		.ascii	"\000\000\006@\005@\005@\004\300\000\000"
+ 1607      05400540 
+ 1607      04C00000 
+ 1608 03f0 00000400 		.ascii	"\000\000\004\000\037\200\004@\000@\000\000"
+ 1608      1F800440 
+ 1608      00400000 
+ 1609 03fc 04000780 		.ascii	"\004\000\007\200\000@\004@\007\300\000@"
+ 1609      00400440 
+ 1609      07C00040 
+ 1610 0408 04000700 		.ascii	"\004\000\007\000\004\300\001\200\006\000\004\000"
+ 1610      04C00180 
+ 1610      06000400 
+ 1611 0414 060001C0 		.ascii	"\006\000\001\300\007\000\001\300\006\000\000\000"
+ 1611      070001C0 
+ 1611      06000000 
+ 1612 0420 044006C0 		.ascii	"\004@\006\300\001\000\006\300\004@\000\000"
+ 1612      010006C0 
+ 1612      04400000 
+ 1613 042c 04100710 		.ascii	"\004\020\007\020\004\340\001\200\006\000\004\000"
+ 1613      04E00180 
+ 1613      06000400 
+ 1614 0438 00000440 		.ascii	"\000\000\004@\005\300\006@\004@\000\000"
+ 1614      05C00640 
+ 1614      04400000 
+ 1615 0444 00000000 		.ascii	"\000\000\000\000\004\000{\340@ \000\000"
+ 1615      04007BE0 
+ 1615      40200000 
+ 1616 0450 00000000 		.ascii	"\000\000\000\000\000\000\377\360\000\000\000\000"
+ 1616      0000FFF0 
+ 1616      00000000 
+ 1617 045c 00004020 		.ascii	"\000\000@ {\340\004\000\000\000\000\000"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 43
+
+
+ 1617      7BE00400 
+ 1617      00000000 
+ 1618 0468 40008000 		.ascii	"@\000\200\000@\000 \000 \000@\000"
+ 1618      40002000 
+ 1618      20004000 
+ 1619              		.text
+ 1620              	.Letext0:
+ 1621              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 1622              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 1623              		.file 4 "modules/oled/oled.h"
+ 1624              		.file 5 "modules/oled/oledfont.h"
+ 1625              		.file 6 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 1626              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 1627              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 1628              		.file 9 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_i2c.h"
+ 1629              		.file 10 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stdarg.h"
+ 1630              		.file 11 "D:/msys2/mingw64/arm-none-eabi/include/stdio.h"
+ 1631              		.file 12 "<built-in>"
+ARM GAS  C:\WINDOWS\ccb5PUpt.s 			page 44
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 oled.c
+C:\WINDOWS\ccb5PUpt.s:20     .text.oled_write_byte:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:26     .text.oled_write_byte:00000000 oled_write_byte
+C:\WINDOWS\ccb5PUpt.s:87     .text.oled_write_byte:0000002c $d
+C:\WINDOWS\ccb5PUpt.s:1376   .bss.cmd_data.2:00000000 cmd_data.2
+C:\WINDOWS\ccb5PUpt.s:93     .text.OLED_init:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:99     .text.OLED_init:00000000 OLED_init
+C:\WINDOWS\ccb5PUpt.s:256    .text.OLED_display_on:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:262    .text.OLED_display_on:00000000 OLED_display_on
+C:\WINDOWS\ccb5PUpt.s:294    .text.OLED_display_off:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:300    .text.OLED_display_off:00000000 OLED_display_off
+C:\WINDOWS\ccb5PUpt.s:332    .text.OLED_operate_gram:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:338    .text.OLED_operate_gram:00000000 OLED_operate_gram
+C:\WINDOWS\ccb5PUpt.s:420    .text.OLED_operate_gram:00000058 $d
+C:\WINDOWS\ccb5PUpt.s:1382   .bss.OLED_GRAM:00000000 OLED_GRAM
+C:\WINDOWS\ccb5PUpt.s:425    .text.OLED_set_pos:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:431    .text.OLED_set_pos:00000000 OLED_set_pos
+C:\WINDOWS\ccb5PUpt.s:477    .text.OLED_draw_point:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:483    .text.OLED_draw_point:00000000 OLED_draw_point
+C:\WINDOWS\ccb5PUpt.s:591    .text.OLED_draw_point:0000007c $d
+C:\WINDOWS\ccb5PUpt.s:596    .text.OLED_draw_line:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:602    .text.OLED_draw_line:00000000 OLED_draw_line
+C:\WINDOWS\ccb5PUpt.s:812    .text.OLED_show_char:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:818    .text.OLED_show_char:00000000 OLED_show_char
+C:\WINDOWS\ccb5PUpt.s:965    .text.OLED_show_char:00000084 $d
+C:\WINDOWS\ccb5PUpt.s:1523   .rodata.asc2_1206:00000000 asc2_1206
+C:\WINDOWS\ccb5PUpt.s:970    .text.OLED_show_string:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:976    .text.OLED_show_string:00000000 OLED_show_string
+C:\WINDOWS\ccb5PUpt.s:1055   .text.OLED_printf:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:1061   .text.OLED_printf:00000000 OLED_printf
+C:\WINDOWS\ccb5PUpt.s:1143   .text.OLED_printf:00000040 $d
+C:\WINDOWS\ccb5PUpt.s:1370   .bss.ap.1:00000000 ap.1
+C:\WINDOWS\ccb5PUpt.s:1364   .bss.LCD_BUF.0:00000000 LCD_BUF.0
+C:\WINDOWS\ccb5PUpt.s:1149   .text.OLED_refresh_gram:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:1155   .text.OLED_refresh_gram:00000000 OLED_refresh_gram
+C:\WINDOWS\ccb5PUpt.s:1223   .text.OLED_refresh_gram:00000034 $d
+C:\WINDOWS\ccb5PUpt.s:1228   .text.OLED_LOGO:00000000 $t
+C:\WINDOWS\ccb5PUpt.s:1234   .text.OLED_LOGO:00000000 OLED_LOGO
+C:\WINDOWS\ccb5PUpt.s:1356   .text.OLED_LOGO:00000070 $d
+C:\WINDOWS\ccb5PUpt.s:1389   .rodata.LOGO_BMP:00000000 LOGO_BMP
+C:\WINDOWS\ccb5PUpt.s:1361   .bss.LCD_BUF.0:00000000 $d
+C:\WINDOWS\ccb5PUpt.s:1367   .bss.ap.1:00000000 $d
+C:\WINDOWS\ccb5PUpt.s:1373   .bss.cmd_data.2:00000000 $d
+C:\WINDOWS\ccb5PUpt.s:1379   .bss.OLED_GRAM:00000000 $d
+C:\WINDOWS\ccb5PUpt.s:1386   .rodata.LOGO_BMP:00000000 $d
+C:\WINDOWS\ccb5PUpt.s:1520   .rodata.asc2_1206:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_I2C_Master_Transmit
+hi2c2
+vsprintf

@@ -1,0 +1,98 @@
+ARM GAS  C:\WINDOWS\cc1nuQ9k.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"motor_task.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/motor/motor_task.c"
+  19              		.section	.text.MotorControlTask,"ax",%progbits
+  20              		.align	1
+  21              		.global	MotorControlTask
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	MotorControlTask:
+  27              	.LFB397:
+   1:modules/motor/motor_task.c **** #include "motor_task.h"
+   2:modules/motor/motor_task.c **** #include "LK9025.h"
+   3:modules/motor/motor_task.c **** #include "HT04.h"
+   4:modules/motor/motor_task.c **** #include "dji_motor.h"
+   5:modules/motor/motor_task.c **** #include "step_motor.h"
+   6:modules/motor/motor_task.c **** #include "servo_motor.h"
+   7:modules/motor/motor_task.c **** #include "rsmotor.h"
+   8:modules/motor/motor_task.c **** 
+   9:modules/motor/motor_task.c **** void MotorControlTask()
+  10:modules/motor/motor_task.c **** {
+  28              		.loc 1 10 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 08B5     		push	{r3, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 3, -8
+  36              		.cfi_offset 14, -4
+  11:modules/motor/motor_task.c ****     // static uint8_t cnt = 0; 设定不同电机的任务频率
+  12:modules/motor/motor_task.c ****     // if(cnt%5==0) //200hz
+  13:modules/motor/motor_task.c ****     // if(cnt%10==0) //100hz
+  14:modules/motor/motor_task.c ****     DJIMotorControl();
+  37              		.loc 1 14 5 view .LVU1
+  38 0002 FFF7FEFF 		bl	DJIMotorControl
+  39              	.LVL0:
+  15:modules/motor/motor_task.c **** 
+  16:modules/motor/motor_task.c ****     // 灵足电机: 没注册实例时idx为0,空转直接返回,不影响其他电机
+  17:modules/motor/motor_task.c ****     RSMotorControl();
+  40              		.loc 1 17 5 view .LVU2
+  41 0006 FFF7FEFF 		bl	RSMotorControl
+ARM GAS  C:\WINDOWS\cc1nuQ9k.s 			page 2
+
+
+  42              	.LVL1:
+  18:modules/motor/motor_task.c **** 
+  19:modules/motor/motor_task.c ****     /* 如果有对应的电机则取消注释,可以加入条件编译或者register对应的idx�
+  20:modules/motor/motor_task.c ****     // LKMotorControl();
+  21:modules/motor/motor_task.c **** 
+  22:modules/motor/motor_task.c ****     // legacy support
+  23:modules/motor/motor_task.c ****     // 由于ht04电机的反馈方式为接收到一帧消息后立刻回传,以此方式连续发
+  24:modules/motor/motor_task.c ****     // 为了保证高频率控制,HTMotor中提供了以任务方式启动控制的接口,可通�
+  25:modules/motor/motor_task.c ****     // HTMotorControl();
+  26:modules/motor/motor_task.c ****     // 将所有的CAN设备集中在一处发送,最高反馈频率仅能达到500Hz,为了更好�
+  27:modules/motor/motor_task.c **** 
+  28:modules/motor/motor_task.c ****     // StepMotorControl();
+  29:modules/motor/motor_task.c **** }
+  43              		.loc 1 29 1 is_stmt 0 view .LVU3
+  44 000a 08BD     		pop	{r3, pc}
+  45              		.cfi_endproc
+  46              	.LFE397:
+  48              		.text
+  49              	.Letext0:
+  50              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+  51              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+  52              		.file 4 "bsp/can/bsp_can.h"
+  53              		.file 5 "modules/motor/RSmotor/rsmotor.h"
+  54              		.file 6 "modules/motor/DJImotor/dji_motor.h"
+ARM GAS  C:\WINDOWS\cc1nuQ9k.s 			page 3
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 motor_task.c
+C:\WINDOWS\cc1nuQ9k.s:20     .text.MotorControlTask:00000000 $t
+C:\WINDOWS\cc1nuQ9k.s:26     .text.MotorControlTask:00000000 MotorControlTask
+
+UNDEFINED SYMBOLS
+DJIMotorControl
+RSMotorControl

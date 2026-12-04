@@ -1,0 +1,1970 @@
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"dji_motor.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/motor/DJImotor/dji_motor.c"
+  19              		.section	.text.MotorSenderGrouping,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	MotorSenderGrouping:
+  26              	.LVL0:
+  27              	.LFB397:
+   1:modules/motor/DJImotor/dji_motor.c **** #include "dji_motor.h"
+   2:modules/motor/DJImotor/dji_motor.c **** #include "general_def.h"
+   3:modules/motor/DJImotor/dji_motor.c **** #include "bsp_dwt.h"
+   4:modules/motor/DJImotor/dji_motor.c **** #include "bsp_log.h"
+   5:modules/motor/DJImotor/dji_motor.c **** 
+   6:modules/motor/DJImotor/dji_motor.c **** static uint8_t idx = 0; // register idx,是该文件的全局电机索引,在注册时使用
+   7:modules/motor/DJImotor/dji_motor.c **** /* DJI电机的实例,此处仅保存指针,内存的分配将通过电机实例初始化时通过m
+   8:modules/motor/DJImotor/dji_motor.c **** static DJIMotorInstance *dji_motor_instance[DJI_MOTOR_CNT] = {NULL}; // 会在control任务中遍�
+   9:modules/motor/DJImotor/dji_motor.c **** 
+  10:modules/motor/DJImotor/dji_motor.c **** 
+  11:modules/motor/DJImotor/dji_motor.c **** #ifdef FDCAN
+  12:modules/motor/DJImotor/dji_motor.c **** static CANInstance sender_assignment[9] = {
+  13:modules/motor/DJImotor/dji_motor.c ****     [0] = {.can_handle = &hfdcan1, .txconf.Identifier = 0x1ff, .txconf.IdType = FDCAN_STANDARD_ID, 
+  14:modules/motor/DJImotor/dji_motor.c ****     [1] = {.can_handle = &hfdcan1, .txconf.Identifier = 0x200, .txconf.IdType = FDCAN_STANDARD_ID, 
+  15:modules/motor/DJImotor/dji_motor.c ****     [2] = {.can_handle = &hfdcan1, .txconf.Identifier = 0x2ff, .txconf.IdType = FDCAN_STANDARD_ID, 
+  16:modules/motor/DJImotor/dji_motor.c ****     [3] = {.can_handle = &hfdcan2, .txconf.Identifier = 0x1ff, .txconf.IdType = FDCAN_STANDARD_ID, 
+  17:modules/motor/DJImotor/dji_motor.c ****     [4] = {.can_handle = &hfdcan2, .txconf.Identifier = 0x200, .txconf.IdType = FDCAN_STANDARD_ID, 
+  18:modules/motor/DJImotor/dji_motor.c ****     [5] = {.can_handle = &hfdcan2, .txconf.Identifier = 0x2ff, .txconf.IdType = FDCAN_STANDARD_ID, 
+  19:modules/motor/DJImotor/dji_motor.c ****     [6] = {.can_handle = &hfdcan3, .txconf.Identifier = 0x1ff, .txconf.IdType = FDCAN_STANDARD_ID, 
+  20:modules/motor/DJImotor/dji_motor.c ****     [7] = {.can_handle = &hfdcan3, .txconf.Identifier = 0x200, .txconf.IdType = FDCAN_STANDARD_ID, 
+  21:modules/motor/DJImotor/dji_motor.c ****     [8] = {.can_handle = &hfdcan3, .txconf.Identifier = 0x2ff, .txconf.IdType = FDCAN_STANDARD_ID, 
+  22:modules/motor/DJImotor/dji_motor.c **** };
+  23:modules/motor/DJImotor/dji_motor.c **** 
+  24:modules/motor/DJImotor/dji_motor.c **** #else
+  25:modules/motor/DJImotor/dji_motor.c **** 
+  26:modules/motor/DJImotor/dji_motor.c **** /**
+  27:modules/motor/DJImotor/dji_motor.c ****  * @brief 由于DJI电机发送以四个一组的形式进行,故对其进行特殊处理,用6个(2
+  28:modules/motor/DJImotor/dji_motor.c ****  *        该变量将在 DJIMotorControl() 中使用,分组在 MotorSenderGrouping()中进行
+  29:modules/motor/DJImotor/dji_motor.c ****  *
+  30:modules/motor/DJImotor/dji_motor.c ****  * @note  因为只用于发送,所以不需要在bsp_can中注册
+  31:modules/motor/DJImotor/dji_motor.c ****  *
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 2
+
+
+  32:modules/motor/DJImotor/dji_motor.c ****  * C610(m2006)/C620(m3508):0x1ff,0x200;
+  33:modules/motor/DJImotor/dji_motor.c ****  * GM6020:0x1ff,0x2ff
+  34:modules/motor/DJImotor/dji_motor.c ****  * 反馈(rx_id): GM6020: 0x204+id ; C610/C620: 0x200+id
+  35:modules/motor/DJImotor/dji_motor.c ****  * can1: [0]:0x1FF,[1]:0x200,[2]:0x2FF
+  36:modules/motor/DJImotor/dji_motor.c ****  * can2: [3]:0x1FF,[4]:0x200,[5]:0x2FF
+  37:modules/motor/DJImotor/dji_motor.c ****  */
+  38:modules/motor/DJImotor/dji_motor.c **** static CANInstance sender_assignment[6] = {
+  39:modules/motor/DJImotor/dji_motor.c ****     [0] = {.can_handle = &hcan1, .txconf.StdId = 0x1ff, .txconf.IDE = CAN_ID_STD, .txconf.RTR = CAN
+  40:modules/motor/DJImotor/dji_motor.c ****     [1] = {.can_handle = &hcan1, .txconf.StdId = 0x200, .txconf.IDE = CAN_ID_STD, .txconf.RTR = CAN
+  41:modules/motor/DJImotor/dji_motor.c ****     [2] = {.can_handle = &hcan1, .txconf.StdId = 0x2ff, .txconf.IDE = CAN_ID_STD, .txconf.RTR = CAN
+  42:modules/motor/DJImotor/dji_motor.c ****     [3] = {.can_handle = &hcan2, .txconf.StdId = 0x1ff, .txconf.IDE = CAN_ID_STD, .txconf.RTR = CAN
+  43:modules/motor/DJImotor/dji_motor.c ****     [4] = {.can_handle = &hcan2, .txconf.StdId = 0x200, .txconf.IDE = CAN_ID_STD, .txconf.RTR = CAN
+  44:modules/motor/DJImotor/dji_motor.c ****     [5] = {.can_handle = &hcan2, .txconf.StdId = 0x2ff, .txconf.IDE = CAN_ID_STD, .txconf.RTR = CAN
+  45:modules/motor/DJImotor/dji_motor.c **** };
+  46:modules/motor/DJImotor/dji_motor.c **** 
+  47:modules/motor/DJImotor/dji_motor.c **** #endif
+  48:modules/motor/DJImotor/dji_motor.c **** 
+  49:modules/motor/DJImotor/dji_motor.c **** /**
+  50:modules/motor/DJImotor/dji_motor.c ****  * @brief 6个用于确认是否有电机注册到sender_assignment中的标志位,防止发送空�
+  51:modules/motor/DJImotor/dji_motor.c ****  *        flag的初始化在 MotorSenderGrouping()中进行
+  52:modules/motor/DJImotor/dji_motor.c ****  */
+  53:modules/motor/DJImotor/dji_motor.c **** static uint8_t sender_enable_flag[9] = {0};
+  54:modules/motor/DJImotor/dji_motor.c **** 
+  55:modules/motor/DJImotor/dji_motor.c **** /**
+  56:modules/motor/DJImotor/dji_motor.c ****  * @brief 根据电调/拨码开关上的ID,根据说明书的默认id分配方式计算发送ID和
+  57:modules/motor/DJImotor/dji_motor.c ****  *        并对电机进行分组以便处理多电机控制命令
+  58:modules/motor/DJImotor/dji_motor.c ****  */
+  59:modules/motor/DJImotor/dji_motor.c **** static void MotorSenderGrouping(DJIMotorInstance *motor, CAN_Init_Config_s *config)
+  60:modules/motor/DJImotor/dji_motor.c **** {
+  28              		.loc 1 60 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 60 1 is_stmt 0 view .LVU1
+  33 0000 10B5     		push	{r4, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 4, -8
+  37              		.cfi_offset 14, -4
+  61:modules/motor/DJImotor/dji_motor.c ****     uint8_t motor_id = config->tx_id - 1; // 下标从零开始,先减一方便赋值
+  38              		.loc 1 61 5 is_stmt 1 view .LVU2
+  39              		.loc 1 61 38 is_stmt 0 view .LVU3
+  40 0002 91F804C0 		ldrb	ip, [r1, #4]	@ zero_extendqisi2
+  41              		.loc 1 61 13 view .LVU4
+  42 0006 0CF1FF33 		add	r3, ip, #-1
+  43 000a DBB2     		uxtb	r3, r3
+  44              	.LVL1:
+  62:modules/motor/DJImotor/dji_motor.c ****     uint8_t motor_send_num;
+  45              		.loc 1 62 5 is_stmt 1 view .LVU5
+  63:modules/motor/DJImotor/dji_motor.c ****     uint8_t motor_grouping;
+  46              		.loc 1 63 5 view .LVU6
+  64:modules/motor/DJImotor/dji_motor.c **** 
+  65:modules/motor/DJImotor/dji_motor.c ****     uint8_t grouping_offset;
+  47              		.loc 1 65 5 view .LVU7
+  66:modules/motor/DJImotor/dji_motor.c ****     //通过CAN计算分组偏移量
+  67:modules/motor/DJImotor/dji_motor.c ****     if(config->can_handle == &hcan1)
+  48              		.loc 1 67 5 view .LVU8
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 3
+
+
+  49              		.loc 1 67 14 is_stmt 0 view .LVU9
+  50 000c 0A68     		ldr	r2, [r1]
+  51              		.loc 1 67 7 view .LVU10
+  52 000e 394C     		ldr	r4, .L22
+  53 0010 A242     		cmp	r2, r4
+  54 0012 26D0     		beq	.L17
+  68:modules/motor/DJImotor/dji_motor.c ****     {
+  69:modules/motor/DJImotor/dji_motor.c ****         grouping_offset=0;
+  70:modules/motor/DJImotor/dji_motor.c ****     }
+  71:modules/motor/DJImotor/dji_motor.c ****     else if(config->can_handle == &hcan2)
+  55              		.loc 1 71 10 is_stmt 1 view .LVU11
+  56              		.loc 1 71 12 is_stmt 0 view .LVU12
+  57 0014 384C     		ldr	r4, .L22+4
+  58 0016 A242     		cmp	r2, r4
+  59 0018 20D0     		beq	.L21
+  72:modules/motor/DJImotor/dji_motor.c ****     {
+  73:modules/motor/DJImotor/dji_motor.c ****         grouping_offset=3;
+  74:modules/motor/DJImotor/dji_motor.c ****     }
+  75:modules/motor/DJImotor/dji_motor.c ****     else
+  76:modules/motor/DJImotor/dji_motor.c ****     {
+  77:modules/motor/DJImotor/dji_motor.c ****         grouping_offset=6;
+  60              		.loc 1 77 24 view .LVU13
+  61 001a 4FF0060E 		mov	lr, #6
+  62              	.L2:
+  63              	.LVL2:
+  78:modules/motor/DJImotor/dji_motor.c ****     }
+  79:modules/motor/DJImotor/dji_motor.c **** 
+  80:modules/motor/DJImotor/dji_motor.c ****     switch (motor->motor_type)
+  64              		.loc 1 80 5 is_stmt 1 view .LVU14
+  65              		.loc 1 80 18 is_stmt 0 view .LVU15
+  66 001e 90F8AE21 		ldrb	r2, [r0, #430]	@ zero_extendqisi2
+  67              		.loc 1 80 5 view .LVU16
+  68 0022 012A     		cmp	r2, #1
+  69 0024 38D0     		beq	.L3
+  70 0026 54B2     		sxtb	r4, r2
+  71 0028 002C     		cmp	r4, #0
+  72 002a 61D0     		beq	.L4
+  73 002c 023A     		subs	r2, r2, #2
+  74 002e D2B2     		uxtb	r2, r2
+  75 0030 012A     		cmp	r2, #1
+  76 0032 5DD8     		bhi	.L4
+  81:modules/motor/DJImotor/dji_motor.c ****     {
+  82:modules/motor/DJImotor/dji_motor.c ****     case M2006:
+  83:modules/motor/DJImotor/dji_motor.c ****     case M3508:
+  84:modules/motor/DJImotor/dji_motor.c ****         if (motor_id < 4) // 根据ID分组
+  77              		.loc 1 84 9 is_stmt 1 view .LVU17
+  78              		.loc 1 84 12 is_stmt 0 view .LVU18
+  79 0034 032B     		cmp	r3, #3
+  80 0036 17D8     		bhi	.L5
+  85:modules/motor/DJImotor/dji_motor.c ****         {
+  86:modules/motor/DJImotor/dji_motor.c ****             motor_send_num = motor_id;
+  81              		.loc 1 86 13 is_stmt 1 view .LVU19
+  82              	.LVL3:
+  87:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = grouping_offset + 1;
+  83              		.loc 1 87 13 view .LVU20
+  84              		.loc 1 87 28 is_stmt 0 view .LVU21
+  85 0038 0EF1010E 		add	lr, lr, #1
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 4
+
+
+  86              	.LVL4:
+  87              		.loc 1 87 28 view .LVU22
+  88 003c 5FFA8EFE 		uxtb	lr, lr
+  89              	.LVL5:
+  86:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = grouping_offset + 1;
+  90              		.loc 1 86 28 view .LVU23
+  91 0040 1A46     		mov	r2, r3
+  92              	.LVL6:
+  93              	.L6:
+  88:modules/motor/DJImotor/dji_motor.c ****             
+  89:modules/motor/DJImotor/dji_motor.c ****         }
+  90:modules/motor/DJImotor/dji_motor.c ****         else
+  91:modules/motor/DJImotor/dji_motor.c ****         {
+  92:modules/motor/DJImotor/dji_motor.c ****             motor_send_num = motor_id - 4;
+  93:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = grouping_offset + 0;
+  94:modules/motor/DJImotor/dji_motor.c ****         }
+  95:modules/motor/DJImotor/dji_motor.c **** 
+  96:modules/motor/DJImotor/dji_motor.c ****         // 计算接收id并设置分组发送id
+  97:modules/motor/DJImotor/dji_motor.c ****         config->rx_id = 0x200 + motor_id + 1;   // 把ID+1,进行分组设置
+  94              		.loc 1 97 9 is_stmt 1 view .LVU24
+  95              		.loc 1 97 42 is_stmt 0 view .LVU25
+  96 0042 03F20123 		addw	r3, r3, #513
+  97              	.LVL7:
+  98              		.loc 1 97 23 view .LVU26
+  99 0046 8B60     		str	r3, [r1, #8]
+  98:modules/motor/DJImotor/dji_motor.c ****         sender_enable_flag[motor_grouping] = 1; // 设置发送标志位,防止发送空帧
+ 100              		.loc 1 98 9 is_stmt 1 view .LVU27
+ 101              		.loc 1 98 44 is_stmt 0 view .LVU28
+ 102 0048 2C4B     		ldr	r3, .L22+8
+ 103              	.LVL8:
+ 104              		.loc 1 98 44 view .LVU29
+ 105 004a 0124     		movs	r4, #1
+ 106 004c 03F80E40 		strb	r4, [r3, lr]
+  99:modules/motor/DJImotor/dji_motor.c ****         motor->message_num = motor_send_num;
+ 107              		.loc 1 99 9 is_stmt 1 view .LVU30
+ 108              		.loc 1 99 28 is_stmt 0 view .LVU31
+ 109 0050 80F8AD21 		strb	r2, [r0, #429]
+ 110              	.LVL9:
+ 100:modules/motor/DJImotor/dji_motor.c ****         motor->sender_group = motor_grouping;
+ 111              		.loc 1 100 9 is_stmt 1 view .LVU32
+ 112              		.loc 1 100 29 is_stmt 0 view .LVU33
+ 113 0054 80F8ACE1 		strb	lr, [r0, #428]
+ 101:modules/motor/DJImotor/dji_motor.c **** 
+ 102:modules/motor/DJImotor/dji_motor.c ****         // 检查是否发生id冲突
+ 103:modules/motor/DJImotor/dji_motor.c ****         for (size_t i = 0; i < idx; ++i)
+ 114              		.loc 1 103 9 is_stmt 1 view .LVU34
+ 115              	.LBB2:
+ 116              		.loc 1 103 14 view .LVU35
+ 117              	.LVL10:
+ 118              		.loc 1 103 21 is_stmt 0 view .LVU36
+ 119 0058 0023     		movs	r3, #0
+ 120              		.loc 1 103 9 view .LVU37
+ 121 005a 0AE0     		b	.L7
+ 122              	.LVL11:
+ 123              	.L21:
+ 124              		.loc 1 103 9 view .LVU38
+ 125              	.LBE2:
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 5
+
+
+  73:modules/motor/DJImotor/dji_motor.c ****     }
+ 126              		.loc 1 73 24 view .LVU39
+ 127 005c 4FF0030E 		mov	lr, #3
+ 128 0060 DDE7     		b	.L2
+ 129              	.L17:
+  69:modules/motor/DJImotor/dji_motor.c ****     }
+ 130              		.loc 1 69 24 view .LVU40
+ 131 0062 4FF0000E 		mov	lr, #0
+ 132 0066 DAE7     		b	.L2
+ 133              	.LVL12:
+ 134              	.L5:
+  92:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = grouping_offset + 0;
+ 135              		.loc 1 92 13 is_stmt 1 view .LVU41
+  92:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = grouping_offset + 0;
+ 136              		.loc 1 92 28 is_stmt 0 view .LVU42
+ 137 0068 ACF10502 		sub	r2, ip, #5
+ 138 006c D2B2     		uxtb	r2, r2
+ 139              	.LVL13:
+  93:modules/motor/DJImotor/dji_motor.c ****         }
+ 140              		.loc 1 93 13 is_stmt 1 view .LVU43
+  93:modules/motor/DJImotor/dji_motor.c ****         }
+ 141              		.loc 1 93 13 is_stmt 0 view .LVU44
+ 142 006e E8E7     		b	.L6
+ 143              	.LVL14:
+ 144              	.L8:
+ 145              	.LBB3:
+ 146              		.loc 1 103 37 is_stmt 1 discriminator 2 view .LVU45
+ 147 0070 0133     		adds	r3, r3, #1
+ 148              	.LVL15:
+ 149              	.L7:
+ 150              		.loc 1 103 30 discriminator 1 view .LVU46
+ 151 0072 234A     		ldr	r2, .L22+12
+ 152 0074 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 153 0076 9A42     		cmp	r2, r3
+ 154 0078 3BD9     		bls	.L1
+ 104:modules/motor/DJImotor/dji_motor.c ****         {
+ 105:modules/motor/DJImotor/dji_motor.c ****             if (dji_motor_instance[i]->motor_can_instance->can_handle == config->can_handle && dji_
+ 155              		.loc 1 105 13 view .LVU47
+ 156              		.loc 1 105 35 is_stmt 0 view .LVU48
+ 157 007a 224A     		ldr	r2, .L22+16
+ 158 007c 52F82320 		ldr	r2, [r2, r3, lsl #2]
+ 159              		.loc 1 105 38 view .LVU49
+ 160 0080 D2F8A821 		ldr	r2, [r2, #424]
+ 161              		.loc 1 105 58 view .LVU50
+ 162 0084 D2F800C0 		ldr	ip, [r2]	@ unaligned
+ 163              		.loc 1 105 80 view .LVU51
+ 164 0088 0868     		ldr	r0, [r1]
+ 165              		.loc 1 105 16 view .LVU52
+ 166 008a 8445     		cmp	ip, r0
+ 167 008c F0D1     		bne	.L8
+ 168              		.loc 1 105 137 discriminator 1 view .LVU53
+ 169 008e 106C     		ldr	r0, [r2, #64]	@ unaligned
+ 170              		.loc 1 105 154 discriminator 1 view .LVU54
+ 171 0090 8A68     		ldr	r2, [r1, #8]
+ 172              		.loc 1 105 93 discriminator 1 view .LVU55
+ 173 0092 9042     		cmp	r0, r2
+ 174 0094 ECD1     		bne	.L8
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 6
+
+
+ 175              	.L9:
+ 176              	.LBE3:
+ 106:modules/motor/DJImotor/dji_motor.c ****             {
+ 107:modules/motor/DJImotor/dji_motor.c ****                 LOGERROR("[dji_motor] ID crash. Check in debug mode, add dji_motor_instance to watc
+ 108:modules/motor/DJImotor/dji_motor.c ****                 uint16_t can_bus = config->can_handle == &hcan1 ? 1 : 2;
+ 109:modules/motor/DJImotor/dji_motor.c ****                 while (1) // 6020的id 1-4和2006/3508的id 5-8会发生冲突(若有注册,即1!5,
+ 177              		.loc 1 109 17 is_stmt 1 view .LVU56
+ 178              		.loc 1 109 23 view .LVU57
+ 179 0096 FEE7     		b	.L9
+ 180              	.LVL16:
+ 181              	.L3:
+ 110:modules/motor/DJImotor/dji_motor.c ****                     LOGERROR("[dji_motor] id [%d], can_bus [%d]", config->rx_id, can_bus);
+ 111:modules/motor/DJImotor/dji_motor.c ****             }
+ 112:modules/motor/DJImotor/dji_motor.c ****         }
+ 113:modules/motor/DJImotor/dji_motor.c ****         break;
+ 114:modules/motor/DJImotor/dji_motor.c **** 
+ 115:modules/motor/DJImotor/dji_motor.c ****     case GM6020:
+ 116:modules/motor/DJImotor/dji_motor.c ****         if (motor_id < 4)
+ 182              		.loc 1 116 9 view .LVU58
+ 183              		.loc 1 116 12 is_stmt 0 view .LVU59
+ 184 0098 032B     		cmp	r3, #3
+ 185 009a 13D9     		bls	.L19
+ 117:modules/motor/DJImotor/dji_motor.c ****         {
+ 118:modules/motor/DJImotor/dji_motor.c ****             motor_send_num = motor_id;
+ 119:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = grouping_offset + 0;
+ 120:modules/motor/DJImotor/dji_motor.c ****         }
+ 121:modules/motor/DJImotor/dji_motor.c ****         else
+ 122:modules/motor/DJImotor/dji_motor.c ****         {
+ 123:modules/motor/DJImotor/dji_motor.c ****             motor_send_num = motor_id - 4;
+ 186              		.loc 1 123 13 is_stmt 1 view .LVU60
+ 187              		.loc 1 123 28 is_stmt 0 view .LVU61
+ 188 009c ACF10502 		sub	r2, ip, #5
+ 189 00a0 D2B2     		uxtb	r2, r2
+ 190              	.LVL17:
+ 124:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = grouping_offset + 2;
+ 191              		.loc 1 124 13 is_stmt 1 view .LVU62
+ 192              		.loc 1 124 28 is_stmt 0 view .LVU63
+ 193 00a2 0EF1020E 		add	lr, lr, #2
+ 194              	.LVL18:
+ 195              		.loc 1 124 28 view .LVU64
+ 196 00a6 5FFA8EFE 		uxtb	lr, lr
+ 197              	.LVL19:
+ 198              	.L12:
+ 125:modules/motor/DJImotor/dji_motor.c ****         }
+ 126:modules/motor/DJImotor/dji_motor.c **** 
+ 127:modules/motor/DJImotor/dji_motor.c ****         config->rx_id = 0x204 + motor_id + 1;   // 把ID+1,进行分组设置
+ 199              		.loc 1 127 9 is_stmt 1 view .LVU65
+ 200              		.loc 1 127 42 is_stmt 0 view .LVU66
+ 201 00aa 03F20523 		addw	r3, r3, #517
+ 202              	.LVL20:
+ 203              		.loc 1 127 23 view .LVU67
+ 204 00ae 8B60     		str	r3, [r1, #8]
+ 128:modules/motor/DJImotor/dji_motor.c ****         sender_enable_flag[motor_grouping] = 1; // 只要有电机注册到这个分组,置为1;在
+ 205              		.loc 1 128 9 is_stmt 1 view .LVU68
+ 206              		.loc 1 128 44 is_stmt 0 view .LVU69
+ 207 00b0 124B     		ldr	r3, .L22+8
+ 208              	.LVL21:
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 7
+
+
+ 209              		.loc 1 128 44 view .LVU70
+ 210 00b2 0124     		movs	r4, #1
+ 211 00b4 03F80E40 		strb	r4, [r3, lr]
+ 129:modules/motor/DJImotor/dji_motor.c ****         motor->message_num = motor_send_num;
+ 212              		.loc 1 129 9 is_stmt 1 view .LVU71
+ 213              		.loc 1 129 28 is_stmt 0 view .LVU72
+ 214 00b8 80F8AD21 		strb	r2, [r0, #429]
+ 215              	.LVL22:
+ 130:modules/motor/DJImotor/dji_motor.c ****         motor->sender_group = motor_grouping;
+ 216              		.loc 1 130 9 is_stmt 1 view .LVU73
+ 217              		.loc 1 130 29 is_stmt 0 view .LVU74
+ 218 00bc 80F8ACE1 		strb	lr, [r0, #428]
+ 131:modules/motor/DJImotor/dji_motor.c **** 
+ 132:modules/motor/DJImotor/dji_motor.c ****         for (size_t i = 0; i < idx; ++i)
+ 219              		.loc 1 132 9 is_stmt 1 view .LVU75
+ 220              	.LBB4:
+ 221              		.loc 1 132 14 view .LVU76
+ 222              	.LVL23:
+ 223              		.loc 1 132 21 is_stmt 0 view .LVU77
+ 224 00c0 0023     		movs	r3, #0
+ 225              		.loc 1 132 9 view .LVU78
+ 226 00c2 02E0     		b	.L13
+ 227              	.LVL24:
+ 228              	.L19:
+ 229              		.loc 1 132 9 view .LVU79
+ 230              	.LBE4:
+ 118:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = grouping_offset + 0;
+ 231              		.loc 1 118 28 view .LVU80
+ 232 00c4 1A46     		mov	r2, r3
+ 233 00c6 F0E7     		b	.L12
+ 234              	.LVL25:
+ 235              	.L14:
+ 236              	.LBB5:
+ 237              		.loc 1 132 37 is_stmt 1 discriminator 2 view .LVU81
+ 238 00c8 0133     		adds	r3, r3, #1
+ 239              	.LVL26:
+ 240              	.L13:
+ 241              		.loc 1 132 30 discriminator 1 view .LVU82
+ 242 00ca 0D4A     		ldr	r2, .L22+12
+ 243 00cc 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 244 00ce 9A42     		cmp	r2, r3
+ 245 00d0 0FD9     		bls	.L1
+ 133:modules/motor/DJImotor/dji_motor.c ****         {
+ 134:modules/motor/DJImotor/dji_motor.c ****             if (dji_motor_instance[i]->motor_can_instance->can_handle == config->can_handle && dji_
+ 246              		.loc 1 134 13 view .LVU83
+ 247              		.loc 1 134 35 is_stmt 0 view .LVU84
+ 248 00d2 0C4A     		ldr	r2, .L22+16
+ 249 00d4 52F82320 		ldr	r2, [r2, r3, lsl #2]
+ 250              		.loc 1 134 38 view .LVU85
+ 251 00d8 D2F8A821 		ldr	r2, [r2, #424]
+ 252              		.loc 1 134 58 view .LVU86
+ 253 00dc D2F800C0 		ldr	ip, [r2]	@ unaligned
+ 254              		.loc 1 134 80 view .LVU87
+ 255 00e0 0868     		ldr	r0, [r1]
+ 256              		.loc 1 134 16 view .LVU88
+ 257 00e2 8445     		cmp	ip, r0
+ 258 00e4 F0D1     		bne	.L14
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 8
+
+
+ 259              		.loc 1 134 137 discriminator 1 view .LVU89
+ 260 00e6 106C     		ldr	r0, [r2, #64]	@ unaligned
+ 261              		.loc 1 134 154 discriminator 1 view .LVU90
+ 262 00e8 8A68     		ldr	r2, [r1, #8]
+ 263              		.loc 1 134 93 discriminator 1 view .LVU91
+ 264 00ea 9042     		cmp	r0, r2
+ 265 00ec ECD1     		bne	.L14
+ 266              	.L15:
+ 267              	.LBE5:
+ 135:modules/motor/DJImotor/dji_motor.c ****             {
+ 136:modules/motor/DJImotor/dji_motor.c ****                 LOGERROR("[dji_motor] ID crash. Check in debug mode, add dji_motor_instance to watc
+ 137:modules/motor/DJImotor/dji_motor.c ****                 uint16_t can_bus = config->can_handle == &hcan1 ? 1 : 2;
+ 138:modules/motor/DJImotor/dji_motor.c ****                 while (1) // 6020的id 1-4和2006/3508的id 5-8会发生冲突(若有注册,即1!5,
+ 268              		.loc 1 138 17 is_stmt 1 view .LVU92
+ 269              		.loc 1 138 23 view .LVU93
+ 270 00ee FEE7     		b	.L15
+ 271              	.LVL27:
+ 272              	.L4:
+ 139:modules/motor/DJImotor/dji_motor.c ****                     LOGERROR("[dji_motor] id [%d], can_bus [%d]", config->rx_id, can_bus);
+ 140:modules/motor/DJImotor/dji_motor.c ****             }
+ 141:modules/motor/DJImotor/dji_motor.c ****         }
+ 142:modules/motor/DJImotor/dji_motor.c ****         break;
+ 143:modules/motor/DJImotor/dji_motor.c **** 
+ 144:modules/motor/DJImotor/dji_motor.c ****     default: // other motors should not be registered here
+ 145:modules/motor/DJImotor/dji_motor.c ****         while (1)
+ 273              		.loc 1 145 9 view .LVU94
+ 274              		.loc 1 145 15 view .LVU95
+ 275 00f0 FEE7     		b	.L4
+ 276              	.LVL28:
+ 277              	.L1:
+ 146:modules/motor/DJImotor/dji_motor.c ****             LOGERROR("[dji_motor]You must not register other motors using the API of DJI motor."); 
+ 147:modules/motor/DJImotor/dji_motor.c ****     }
+ 148:modules/motor/DJImotor/dji_motor.c **** }
+ 278              		.loc 1 148 1 is_stmt 0 view .LVU96
+ 279 00f2 10BD     		pop	{r4, pc}
+ 280              	.L23:
+ 281              		.align	2
+ 282              	.L22:
+ 283 00f4 00000000 		.word	hfdcan1
+ 284 00f8 00000000 		.word	hfdcan2
+ 285 00fc 00000000 		.word	sender_enable_flag
+ 286 0100 00000000 		.word	idx
+ 287 0104 00000000 		.word	dji_motor_instance
+ 288              		.cfi_endproc
+ 289              	.LFE397:
+ 291              		.section	.text.DJIMotorLostCallback,"ax",%progbits
+ 292              		.align	1
+ 293              		.syntax unified
+ 294              		.thumb
+ 295              		.thumb_func
+ 297              	DJIMotorLostCallback:
+ 298              	.LVL29:
+ 299              	.LFB399:
+ 149:modules/motor/DJImotor/dji_motor.c **** 
+ 150:modules/motor/DJImotor/dji_motor.c **** /**
+ 151:modules/motor/DJImotor/dji_motor.c ****  * @todo  是否可以简化多圈角度的计算？
+ 152:modules/motor/DJImotor/dji_motor.c ****  * @brief 根据返回的can_instance对反馈报文进行解析
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 9
+
+
+ 153:modules/motor/DJImotor/dji_motor.c ****  *
+ 154:modules/motor/DJImotor/dji_motor.c ****  * @param _instance 收到数据的instance,通过遍历与所有电机进行对比以选择正确�
+ 155:modules/motor/DJImotor/dji_motor.c ****  */
+ 156:modules/motor/DJImotor/dji_motor.c **** static void DecodeDJIMotor(CANInstance *_instance)
+ 157:modules/motor/DJImotor/dji_motor.c **** {
+ 158:modules/motor/DJImotor/dji_motor.c ****     // 这里对can instance的id进行了强制转换,从而获得电机的instance实例地址
+ 159:modules/motor/DJImotor/dji_motor.c ****     // _instance指针指向的id是对应电机instance的地址,通过强制转换为电机instan
+ 160:modules/motor/DJImotor/dji_motor.c ****     uint8_t *rxbuff = _instance->rx_buff;
+ 161:modules/motor/DJImotor/dji_motor.c ****     DJIMotorInstance *motor = (DJIMotorInstance *)_instance->id;
+ 162:modules/motor/DJImotor/dji_motor.c ****     DJI_Motor_Measure_s *measure = &motor->measure; // measure要多次使用,保存指针减小访
+ 163:modules/motor/DJImotor/dji_motor.c **** 
+ 164:modules/motor/DJImotor/dji_motor.c ****     DaemonReload(motor->daemon);
+ 165:modules/motor/DJImotor/dji_motor.c ****     motor->dt = DWT_GetDeltaT(&motor->feed_cnt);
+ 166:modules/motor/DJImotor/dji_motor.c **** 
+ 167:modules/motor/DJImotor/dji_motor.c ****     // 解析数据并对电流和速度进行滤波,电机的反馈报文具体格式见电机说�
+ 168:modules/motor/DJImotor/dji_motor.c ****     measure->last_ecd = measure->ecd;
+ 169:modules/motor/DJImotor/dji_motor.c ****     measure->ecd = ((uint16_t)rxbuff[0]) << 8 | rxbuff[1];
+ 170:modules/motor/DJImotor/dji_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_DJI * (float)measure->ecd;
+ 171:modules/motor/DJImotor/dji_motor.c ****     measure->speed_aps = (1.0f - SPEED_SMOOTH_COEF) * measure->speed_aps +
+ 172:modules/motor/DJImotor/dji_motor.c ****                          RPM_2_ANGLE_PER_SEC * SPEED_SMOOTH_COEF * (float)((int16_t)(rxbuff[2] << 8
+ 173:modules/motor/DJImotor/dji_motor.c ****     measure->real_current = (1.0f - CURRENT_SMOOTH_COEF) * measure->real_current +
+ 174:modules/motor/DJImotor/dji_motor.c ****                             CURRENT_SMOOTH_COEF * (float)((int16_t)(rxbuff[4] << 8 | rxbuff[5]));
+ 175:modules/motor/DJImotor/dji_motor.c ****     measure->temperature = rxbuff[6];
+ 176:modules/motor/DJImotor/dji_motor.c **** 
+ 177:modules/motor/DJImotor/dji_motor.c ****     // 多圈角度计算,前提是假设两次采样间电机转过的角度小于180°,自己画�
+ 178:modules/motor/DJImotor/dji_motor.c ****     if (measure->ecd - measure->last_ecd > 4096)
+ 179:modules/motor/DJImotor/dji_motor.c ****         measure->total_round--;
+ 180:modules/motor/DJImotor/dji_motor.c ****     else if (measure->ecd - measure->last_ecd < -4096)
+ 181:modules/motor/DJImotor/dji_motor.c ****         measure->total_round++;
+ 182:modules/motor/DJImotor/dji_motor.c ****     measure->total_angle = measure->total_round * 360 + measure->angle_single_round;
+ 183:modules/motor/DJImotor/dji_motor.c **** }
+ 184:modules/motor/DJImotor/dji_motor.c **** 
+ 185:modules/motor/DJImotor/dji_motor.c **** static void DJIMotorLostCallback(void *motor_ptr)
+ 186:modules/motor/DJImotor/dji_motor.c **** {
+ 300              		.loc 1 186 1 is_stmt 1 view -0
+ 301              		.cfi_startproc
+ 302              		@ args = 0, pretend = 0, frame = 0
+ 303              		@ frame_needed = 0, uses_anonymous_args = 0
+ 304              		@ link register save eliminated.
+ 187:modules/motor/DJImotor/dji_motor.c ****     DJIMotorInstance *motor = (DJIMotorInstance *)motor_ptr;
+ 305              		.loc 1 187 5 view .LVU98
+ 188:modules/motor/DJImotor/dji_motor.c ****     uint16_t can_bus = motor->motor_can_instance->can_handle == &hcan1 ? 1 : 2;
+ 306              		.loc 1 188 5 view .LVU99
+ 189:modules/motor/DJImotor/dji_motor.c ****     LOGWARNING("[dji_motor] Motor lost, can bus [%d] , id [%d]", can_bus, motor->motor_can_instance
+ 307              		.loc 1 189 108 view .LVU100
+ 190:modules/motor/DJImotor/dji_motor.c **** }
+ 308              		.loc 1 190 1 is_stmt 0 view .LVU101
+ 309 0000 7047     		bx	lr
+ 310              		.cfi_endproc
+ 311              	.LFE399:
+ 313              		.section	.text.DecodeDJIMotor,"ax",%progbits
+ 314              		.align	1
+ 315              		.syntax unified
+ 316              		.thumb
+ 317              		.thumb_func
+ 319              	DecodeDJIMotor:
+ 320              	.LVL30:
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 10
+
+
+ 321              	.LFB398:
+ 157:modules/motor/DJImotor/dji_motor.c ****     // 这里对can instance的id进行了强制转换,从而获得电机的instance实例地址
+ 322              		.loc 1 157 1 is_stmt 1 view -0
+ 323              		.cfi_startproc
+ 324              		@ args = 0, pretend = 0, frame = 0
+ 325              		@ frame_needed = 0, uses_anonymous_args = 0
+ 157:modules/motor/DJImotor/dji_motor.c ****     // 这里对can instance的id进行了强制转换,从而获得电机的instance实例地址
+ 326              		.loc 1 157 1 is_stmt 0 view .LVU103
+ 327 0000 38B5     		push	{r3, r4, r5, lr}
+ 328              	.LCFI1:
+ 329              		.cfi_def_cfa_offset 16
+ 330              		.cfi_offset 3, -16
+ 331              		.cfi_offset 4, -12
+ 332              		.cfi_offset 5, -8
+ 333              		.cfi_offset 14, -4
+ 334 0002 0546     		mov	r5, r0
+ 160:modules/motor/DJImotor/dji_motor.c ****     DJIMotorInstance *motor = (DJIMotorInstance *)_instance->id;
+ 335              		.loc 1 160 5 is_stmt 1 view .LVU104
+ 336              	.LVL31:
+ 161:modules/motor/DJImotor/dji_motor.c ****     DJI_Motor_Measure_s *measure = &motor->measure; // measure要多次使用,保存指针减小访
+ 337              		.loc 1 161 5 view .LVU105
+ 161:modules/motor/DJImotor/dji_motor.c ****     DJI_Motor_Measure_s *measure = &motor->measure; // measure要多次使用,保存指针减小访
+ 338              		.loc 1 161 23 is_stmt 0 view .LVU106
+ 339 0004 D0F85140 		ldr	r4, [r0, #81]	@ unaligned
+ 340              	.LVL32:
+ 162:modules/motor/DJImotor/dji_motor.c **** 
+ 341              		.loc 1 162 5 is_stmt 1 view .LVU107
+ 164:modules/motor/DJImotor/dji_motor.c ****     motor->dt = DWT_GetDeltaT(&motor->feed_cnt);
+ 342              		.loc 1 164 5 view .LVU108
+ 343 0008 D4F8B001 		ldr	r0, [r4, #432]
+ 344              	.LVL33:
+ 164:modules/motor/DJImotor/dji_motor.c ****     motor->dt = DWT_GetDeltaT(&motor->feed_cnt);
+ 345              		.loc 1 164 5 is_stmt 0 view .LVU109
+ 346 000c FFF7FEFF 		bl	DaemonReload
+ 347              	.LVL34:
+ 165:modules/motor/DJImotor/dji_motor.c **** 
+ 348              		.loc 1 165 5 is_stmt 1 view .LVU110
+ 165:modules/motor/DJImotor/dji_motor.c **** 
+ 349              		.loc 1 165 17 is_stmt 0 view .LVU111
+ 350 0010 04F5DA70 		add	r0, r4, #436
+ 351 0014 FFF7FEFF 		bl	DWT_GetDeltaT
+ 352              	.LVL35:
+ 165:modules/motor/DJImotor/dji_motor.c **** 
+ 353              		.loc 1 165 15 discriminator 1 view .LVU112
+ 354 0018 84ED6E0A 		vstr.32	s0, [r4, #440]
+ 168:modules/motor/DJImotor/dji_motor.c ****     measure->ecd = ((uint16_t)rxbuff[0]) << 8 | rxbuff[1];
+ 355              		.loc 1 168 5 is_stmt 1 view .LVU113
+ 168:modules/motor/DJImotor/dji_motor.c ****     measure->ecd = ((uint16_t)rxbuff[0]) << 8 | rxbuff[1];
+ 356              		.loc 1 168 32 is_stmt 0 view .LVU114
+ 357 001c 6188     		ldrh	r1, [r4, #2]
+ 168:modules/motor/DJImotor/dji_motor.c ****     measure->ecd = ((uint16_t)rxbuff[0]) << 8 | rxbuff[1];
+ 358              		.loc 1 168 23 view .LVU115
+ 359 001e 2180     		strh	r1, [r4]	@ movhi
+ 169:modules/motor/DJImotor/dji_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_DJI * (float)measure->ecd;
+ 360              		.loc 1 169 5 is_stmt 1 view .LVU116
+ 169:modules/motor/DJImotor/dji_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_DJI * (float)measure->ecd;
+ 361              		.loc 1 169 37 is_stmt 0 view .LVU117
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 11
+
+
+ 362 0020 95F83830 		ldrb	r3, [r5, #56]	@ zero_extendqisi2
+ 169:modules/motor/DJImotor/dji_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_DJI * (float)measure->ecd;
+ 363              		.loc 1 169 55 view .LVU118
+ 364 0024 95F83920 		ldrb	r2, [r5, #57]	@ zero_extendqisi2
+ 169:modules/motor/DJImotor/dji_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_DJI * (float)measure->ecd;
+ 365              		.loc 1 169 47 view .LVU119
+ 366 0028 42EA0322 		orr	r2, r2, r3, lsl #8
+ 169:modules/motor/DJImotor/dji_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_DJI * (float)measure->ecd;
+ 367              		.loc 1 169 18 view .LVU120
+ 368 002c 6280     		strh	r2, [r4, #2]	@ movhi
+ 170:modules/motor/DJImotor/dji_motor.c ****     measure->speed_aps = (1.0f - SPEED_SMOOTH_COEF) * measure->speed_aps +
+ 369              		.loc 1 170 5 is_stmt 1 view .LVU121
+ 170:modules/motor/DJImotor/dji_motor.c ****     measure->speed_aps = (1.0f - SPEED_SMOOTH_COEF) * measure->speed_aps +
+ 370              		.loc 1 170 56 is_stmt 0 view .LVU122
+ 371 002e 07EE902A 		vmov	s15, r2	@ int
+ 372 0032 F8EE676A 		vcvt.f32.u32	s13, s15
+ 170:modules/motor/DJImotor/dji_motor.c ****     measure->speed_aps = (1.0f - SPEED_SMOOTH_COEF) * measure->speed_aps +
+ 373              		.loc 1 170 54 view .LVU123
+ 374 0036 DFED2F7A 		vldr.32	s15, .L29
+ 375 003a 66EEA76A 		vmul.f32	s13, s13, s15
+ 170:modules/motor/DJImotor/dji_motor.c ****     measure->speed_aps = (1.0f - SPEED_SMOOTH_COEF) * measure->speed_aps +
+ 376              		.loc 1 170 33 view .LVU124
+ 377 003e C4ED016A 		vstr.32	s13, [r4, #4]
+ 171:modules/motor/DJImotor/dji_motor.c ****                          RPM_2_ANGLE_PER_SEC * SPEED_SMOOTH_COEF * (float)((int16_t)(rxbuff[2] << 8
+ 378              		.loc 1 171 5 is_stmt 1 view .LVU125
+ 171:modules/motor/DJImotor/dji_motor.c ****                          RPM_2_ANGLE_PER_SEC * SPEED_SMOOTH_COEF * (float)((int16_t)(rxbuff[2] << 8
+ 379              		.loc 1 171 62 is_stmt 0 view .LVU126
+ 380 0042 D4ED027A 		vldr.32	s15, [r4, #8]
+ 171:modules/motor/DJImotor/dji_motor.c ****                          RPM_2_ANGLE_PER_SEC * SPEED_SMOOTH_COEF * (float)((int16_t)(rxbuff[2] << 8
+ 381              		.loc 1 171 53 view .LVU127
+ 382 0046 9FED2C7A 		vldr.32	s14, .L29+4
+ 383 004a 27EE877A 		vmul.f32	s14, s15, s14
+ 172:modules/motor/DJImotor/dji_motor.c ****     measure->real_current = (1.0f - CURRENT_SMOOTH_COEF) * measure->real_current +
+ 384              		.loc 1 172 92 view .LVU128
+ 385 004e 95F83A00 		ldrb	r0, [r5, #58]	@ zero_extendqisi2
+ 172:modules/motor/DJImotor/dji_motor.c ****     measure->real_current = (1.0f - CURRENT_SMOOTH_COEF) * measure->real_current +
+ 386              		.loc 1 172 109 view .LVU129
+ 387 0052 95F83B30 		ldrb	r3, [r5, #59]	@ zero_extendqisi2
+ 172:modules/motor/DJImotor/dji_motor.c ****     measure->real_current = (1.0f - CURRENT_SMOOTH_COEF) * measure->real_current +
+ 388              		.loc 1 172 76 view .LVU130
+ 389 0056 43EA0023 		orr	r3, r3, r0, lsl #8
+ 390 005a 1BB2     		sxth	r3, r3
+ 391 005c 07EE903A 		vmov	s15, r3	@ int
+ 172:modules/motor/DJImotor/dji_motor.c ****     measure->real_current = (1.0f - CURRENT_SMOOTH_COEF) * measure->real_current +
+ 392              		.loc 1 172 68 view .LVU131
+ 393 0060 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 172:modules/motor/DJImotor/dji_motor.c ****     measure->real_current = (1.0f - CURRENT_SMOOTH_COEF) * measure->real_current +
+ 394              		.loc 1 172 66 view .LVU132
+ 395 0064 9FED256A 		vldr.32	s12, .L29+8
+ 396 0068 67EE867A 		vmul.f32	s15, s15, s12
+ 171:modules/motor/DJImotor/dji_motor.c ****                          RPM_2_ANGLE_PER_SEC * SPEED_SMOOTH_COEF * (float)((int16_t)(rxbuff[2] << 8
+ 397              		.loc 1 171 74 view .LVU133
+ 398 006c 77EE277A 		vadd.f32	s15, s14, s15
+ 171:modules/motor/DJImotor/dji_motor.c ****                          RPM_2_ANGLE_PER_SEC * SPEED_SMOOTH_COEF * (float)((int16_t)(rxbuff[2] << 8
+ 399              		.loc 1 171 24 view .LVU134
+ 400 0070 C4ED027A 		vstr.32	s15, [r4, #8]
+ 173:modules/motor/DJImotor/dji_motor.c ****                             CURRENT_SMOOTH_COEF * (float)((int16_t)(rxbuff[4] << 8 | rxbuff[5]));
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 12
+
+
+ 401              		.loc 1 173 5 is_stmt 1 view .LVU135
+ 173:modules/motor/DJImotor/dji_motor.c ****                             CURRENT_SMOOTH_COEF * (float)((int16_t)(rxbuff[4] << 8 | rxbuff[5]));
+ 402              		.loc 1 173 67 is_stmt 0 view .LVU136
+ 403 0074 B4F90C30 		ldrsh	r3, [r4, #12]
+ 404 0078 07EE903A 		vmov	s15, r3	@ int
+ 173:modules/motor/DJImotor/dji_motor.c ****                             CURRENT_SMOOTH_COEF * (float)((int16_t)(rxbuff[4] << 8 | rxbuff[5]));
+ 405              		.loc 1 173 58 view .LVU137
+ 406 007c F8EEE77A 		vcvt.f32.s32	s15, s15
+ 407 0080 9FED1F7A 		vldr.32	s14, .L29+12
+ 408 0084 67EE877A 		vmul.f32	s15, s15, s14
+ 174:modules/motor/DJImotor/dji_motor.c ****     measure->temperature = rxbuff[6];
+ 409              		.loc 1 174 75 view .LVU138
+ 410 0088 95F83C00 		ldrb	r0, [r5, #60]	@ zero_extendqisi2
+ 174:modules/motor/DJImotor/dji_motor.c ****     measure->temperature = rxbuff[6];
+ 411              		.loc 1 174 92 view .LVU139
+ 412 008c 95F83D30 		ldrb	r3, [r5, #61]	@ zero_extendqisi2
+ 174:modules/motor/DJImotor/dji_motor.c ****     measure->temperature = rxbuff[6];
+ 413              		.loc 1 174 59 view .LVU140
+ 414 0090 43EA0023 		orr	r3, r3, r0, lsl #8
+ 415 0094 1BB2     		sxth	r3, r3
+ 416 0096 07EE103A 		vmov	s14, r3	@ int
+ 174:modules/motor/DJImotor/dji_motor.c ****     measure->temperature = rxbuff[6];
+ 417              		.loc 1 174 51 view .LVU141
+ 418 009a B8EEC77A 		vcvt.f32.s32	s14, s14
+ 174:modules/motor/DJImotor/dji_motor.c ****     measure->temperature = rxbuff[6];
+ 419              		.loc 1 174 49 view .LVU142
+ 420 009e 9FED196A 		vldr.32	s12, .L29+16
+ 421 00a2 27EE067A 		vmul.f32	s14, s14, s12
+ 173:modules/motor/DJImotor/dji_motor.c ****                             CURRENT_SMOOTH_COEF * (float)((int16_t)(rxbuff[4] << 8 | rxbuff[5]));
+ 422              		.loc 1 173 82 view .LVU143
+ 423 00a6 77EE877A 		vadd.f32	s15, s15, s14
+ 173:modules/motor/DJImotor/dji_motor.c ****                             CURRENT_SMOOTH_COEF * (float)((int16_t)(rxbuff[4] << 8 | rxbuff[5]));
+ 424              		.loc 1 173 27 view .LVU144
+ 425 00aa FDEEE77A 		vcvt.s32.f32	s15, s15
+ 426 00ae 17EE903A 		vmov	r3, s15	@ int
+ 427 00b2 A381     		strh	r3, [r4, #12]	@ movhi
+ 175:modules/motor/DJImotor/dji_motor.c **** 
+ 428              		.loc 1 175 5 is_stmt 1 view .LVU145
+ 175:modules/motor/DJImotor/dji_motor.c **** 
+ 429              		.loc 1 175 26 is_stmt 0 view .LVU146
+ 430 00b4 95F83E30 		ldrb	r3, [r5, #62]	@ zero_extendqisi2
+ 431 00b8 A373     		strb	r3, [r4, #14]
+ 178:modules/motor/DJImotor/dji_motor.c ****         measure->total_round--;
+ 432              		.loc 1 178 5 is_stmt 1 view .LVU147
+ 178:modules/motor/DJImotor/dji_motor.c ****         measure->total_round--;
+ 433              		.loc 1 178 22 is_stmt 0 view .LVU148
+ 434 00ba 521A     		subs	r2, r2, r1
+ 178:modules/motor/DJImotor/dji_motor.c ****         measure->total_round--;
+ 435              		.loc 1 178 8 view .LVU149
+ 436 00bc B2F5805F 		cmp	r2, #4096
+ 437 00c0 10DD     		ble	.L26
+ 179:modules/motor/DJImotor/dji_motor.c ****     else if (measure->ecd - measure->last_ecd < -4096)
+ 438              		.loc 1 179 9 is_stmt 1 view .LVU150
+ 179:modules/motor/DJImotor/dji_motor.c ****     else if (measure->ecd - measure->last_ecd < -4096)
+ 439              		.loc 1 179 16 is_stmt 0 view .LVU151
+ 440 00c2 6369     		ldr	r3, [r4, #20]
+ 179:modules/motor/DJImotor/dji_motor.c ****     else if (measure->ecd - measure->last_ecd < -4096)
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 13
+
+
+ 441              		.loc 1 179 29 view .LVU152
+ 442 00c4 013B     		subs	r3, r3, #1
+ 443 00c6 6361     		str	r3, [r4, #20]
+ 444              	.L27:
+ 182:modules/motor/DJImotor/dji_motor.c **** }
+ 445              		.loc 1 182 5 is_stmt 1 view .LVU153
+ 182:modules/motor/DJImotor/dji_motor.c **** }
+ 446              		.loc 1 182 35 is_stmt 0 view .LVU154
+ 447 00c8 6369     		ldr	r3, [r4, #20]
+ 182:modules/motor/DJImotor/dji_motor.c **** }
+ 448              		.loc 1 182 49 view .LVU155
+ 449 00ca 4FF4B472 		mov	r2, #360
+ 450 00ce 02FB03F3 		mul	r3, r2, r3
+ 451 00d2 07EE903A 		vmov	s15, r3	@ int
+ 182:modules/motor/DJImotor/dji_motor.c **** }
+ 452              		.loc 1 182 55 view .LVU156
+ 453 00d6 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 454 00da 77EEA67A 		vadd.f32	s15, s15, s13
+ 182:modules/motor/DJImotor/dji_motor.c **** }
+ 455              		.loc 1 182 26 view .LVU157
+ 456 00de C4ED047A 		vstr.32	s15, [r4, #16]
+ 183:modules/motor/DJImotor/dji_motor.c **** 
+ 457              		.loc 1 183 1 view .LVU158
+ 458 00e2 38BD     		pop	{r3, r4, r5, pc}
+ 459              	.LVL36:
+ 460              	.L26:
+ 180:modules/motor/DJImotor/dji_motor.c ****         measure->total_round++;
+ 461              		.loc 1 180 10 is_stmt 1 view .LVU159
+ 180:modules/motor/DJImotor/dji_motor.c ****         measure->total_round++;
+ 462              		.loc 1 180 13 is_stmt 0 view .LVU160
+ 463 00e4 12F5805F 		cmn	r2, #4096
+ 464 00e8 EEDA     		bge	.L27
+ 181:modules/motor/DJImotor/dji_motor.c ****     measure->total_angle = measure->total_round * 360 + measure->angle_single_round;
+ 465              		.loc 1 181 9 is_stmt 1 view .LVU161
+ 181:modules/motor/DJImotor/dji_motor.c ****     measure->total_angle = measure->total_round * 360 + measure->angle_single_round;
+ 466              		.loc 1 181 16 is_stmt 0 view .LVU162
+ 467 00ea 6369     		ldr	r3, [r4, #20]
+ 181:modules/motor/DJImotor/dji_motor.c ****     measure->total_angle = measure->total_round * 360 + measure->angle_single_round;
+ 468              		.loc 1 181 29 view .LVU163
+ 469 00ec 0133     		adds	r3, r3, #1
+ 470 00ee 6361     		str	r3, [r4, #20]
+ 471 00f0 EAE7     		b	.L27
+ 472              	.L30:
+ 473 00f2 00BF     		.align	2
+ 474              	.L29:
+ 475 00f4 ACFF333D 		.word	1026817964
+ 476 00f8 9899193E 		.word	1041865112
+ 477 00fc 3433A340 		.word	1084437300
+ 478 0100 D0CCCC3D 		.word	1036831952
+ 479 0104 6666663F 		.word	1063675494
+ 480              		.cfi_endproc
+ 481              	.LFE398:
+ 483              		.section	.text.DJIMotorChangeFeed,"ax",%progbits
+ 484              		.align	1
+ 485              		.global	DJIMotorChangeFeed
+ 486              		.syntax unified
+ 487              		.thumb
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 14
+
+
+ 488              		.thumb_func
+ 490              	DJIMotorChangeFeed:
+ 491              	.LVL37:
+ 492              	.LFB401:
+ 191:modules/motor/DJImotor/dji_motor.c **** 
+ 192:modules/motor/DJImotor/dji_motor.c **** // 电机初始化,返回一个电机实例
+ 193:modules/motor/DJImotor/dji_motor.c **** DJIMotorInstance *DJIMotorInit(Motor_Init_Config_s *config)
+ 194:modules/motor/DJImotor/dji_motor.c **** {
+ 195:modules/motor/DJImotor/dji_motor.c ****     DJIMotorInstance *instance = (DJIMotorInstance *)malloc(sizeof(DJIMotorInstance));
+ 196:modules/motor/DJImotor/dji_motor.c ****     memset(instance, 0, sizeof(DJIMotorInstance));
+ 197:modules/motor/DJImotor/dji_motor.c **** 
+ 198:modules/motor/DJImotor/dji_motor.c ****     // motor basic setting 电机基本设置
+ 199:modules/motor/DJImotor/dji_motor.c ****     instance->motor_type = config->motor_type;                         // 6020 or 2006 or 3508
+ 200:modules/motor/DJImotor/dji_motor.c ****     instance->motor_settings = config->controller_setting_init_config; // 正反转,闭环类型等
+ 201:modules/motor/DJImotor/dji_motor.c **** 
+ 202:modules/motor/DJImotor/dji_motor.c ****     // motor controller init 电机控制器初始化
+ 203:modules/motor/DJImotor/dji_motor.c ****     PIDInit(&instance->motor_controller.current_PID, &config->controller_param_init_config.current_
+ 204:modules/motor/DJImotor/dji_motor.c ****     PIDInit(&instance->motor_controller.speed_PID, &config->controller_param_init_config.speed_PID)
+ 205:modules/motor/DJImotor/dji_motor.c ****     PIDInit(&instance->motor_controller.angle_PID, &config->controller_param_init_config.angle_PID)
+ 206:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.other_angle_feedback_ptr = config->controller_param_init_config.othe
+ 207:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.othe
+ 208:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.current_feedforward_ptr = config->controller_param_init_config.curre
+ 209:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.speed_feedforward_ptr = config->controller_param_init_config.speed_f
+ 210:modules/motor/DJImotor/dji_motor.c ****     // 后续增加电机前馈控制器(速度和电流)
+ 211:modules/motor/DJImotor/dji_motor.c **** 
+ 212:modules/motor/DJImotor/dji_motor.c ****     // 电机分组,因为至多4个电机可以共用一帧CAN控制报文
+ 213:modules/motor/DJImotor/dji_motor.c ****     MotorSenderGrouping(instance, &config->can_init_config);
+ 214:modules/motor/DJImotor/dji_motor.c **** 
+ 215:modules/motor/DJImotor/dji_motor.c ****     // 注册电机到CAN总线
+ 216:modules/motor/DJImotor/dji_motor.c ****     config->can_init_config.can_module_callback = DecodeDJIMotor; // set callback
+ 217:modules/motor/DJImotor/dji_motor.c ****     config->can_init_config.id = instance;                        // set id,eq to address(it is ide
+ 218:modules/motor/DJImotor/dji_motor.c ****     instance->motor_can_instance = CANRegister(&config->can_init_config);
+ 219:modules/motor/DJImotor/dji_motor.c **** 
+ 220:modules/motor/DJImotor/dji_motor.c ****     // 注册守护线程
+ 221:modules/motor/DJImotor/dji_motor.c ****     Daemon_Init_Config_s daemon_config = {
+ 222:modules/motor/DJImotor/dji_motor.c ****         .callback = DJIMotorLostCallback,
+ 223:modules/motor/DJImotor/dji_motor.c ****         .owner_id = instance,
+ 224:modules/motor/DJImotor/dji_motor.c ****         .reload_count = 2, // 20ms未收到数据则丢失
+ 225:modules/motor/DJImotor/dji_motor.c ****     };
+ 226:modules/motor/DJImotor/dji_motor.c ****     instance->daemon = DaemonRegister(&daemon_config);
+ 227:modules/motor/DJImotor/dji_motor.c **** 
+ 228:modules/motor/DJImotor/dji_motor.c ****     DJIMotorEnable(instance);
+ 229:modules/motor/DJImotor/dji_motor.c ****     dji_motor_instance[idx++] = instance;
+ 230:modules/motor/DJImotor/dji_motor.c ****     return instance;
+ 231:modules/motor/DJImotor/dji_motor.c **** }
+ 232:modules/motor/DJImotor/dji_motor.c **** 
+ 233:modules/motor/DJImotor/dji_motor.c **** /* 电流只能通过电机自带传感器监测,后续考虑加入力矩传感器应变片等 */
+ 234:modules/motor/DJImotor/dji_motor.c **** void DJIMotorChangeFeed(DJIMotorInstance *motor, Closeloop_Type_e loop, Feedback_Source_e type)
+ 235:modules/motor/DJImotor/dji_motor.c **** {
+ 493              		.loc 1 235 1 is_stmt 1 view -0
+ 494              		.cfi_startproc
+ 495              		@ args = 0, pretend = 0, frame = 0
+ 496              		@ frame_needed = 0, uses_anonymous_args = 0
+ 497              		@ link register save eliminated.
+ 236:modules/motor/DJImotor/dji_motor.c ****     if (loop == ANGLE_LOOP)
+ 498              		.loc 1 236 5 view .LVU165
+ 499              		.loc 1 236 8 is_stmt 0 view .LVU166
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 15
+
+
+ 500 0000 0429     		cmp	r1, #4
+ 501 0002 02D0     		beq	.L34
+ 237:modules/motor/DJImotor/dji_motor.c ****         motor->motor_settings.angle_feedback_source = type;
+ 238:modules/motor/DJImotor/dji_motor.c ****     else if (loop == SPEED_LOOP)
+ 502              		.loc 1 238 10 is_stmt 1 view .LVU167
+ 503              		.loc 1 238 13 is_stmt 0 view .LVU168
+ 504 0004 0229     		cmp	r1, #2
+ 505 0006 02D0     		beq	.L35
+ 506              	.L31:
+ 239:modules/motor/DJImotor/dji_motor.c ****         motor->motor_settings.speed_feedback_source = type;
+ 240:modules/motor/DJImotor/dji_motor.c ****     else
+ 241:modules/motor/DJImotor/dji_motor.c ****         LOGERROR("[dji_motor] loop type error, check memory access and func param"); // 检查是�
+ 242:modules/motor/DJImotor/dji_motor.c **** }
+ 507              		.loc 1 242 1 view .LVU169
+ 508 0008 7047     		bx	lr
+ 509              	.L34:
+ 237:modules/motor/DJImotor/dji_motor.c ****         motor->motor_settings.angle_feedback_source = type;
+ 510              		.loc 1 237 9 is_stmt 1 view .LVU170
+ 237:modules/motor/DJImotor/dji_motor.c ****         motor->motor_settings.angle_feedback_source = type;
+ 511              		.loc 1 237 53 is_stmt 0 view .LVU171
+ 512 000a 0277     		strb	r2, [r0, #28]
+ 513 000c 7047     		bx	lr
+ 514              	.L35:
+ 239:modules/motor/DJImotor/dji_motor.c ****         motor->motor_settings.speed_feedback_source = type;
+ 515              		.loc 1 239 9 is_stmt 1 view .LVU172
+ 239:modules/motor/DJImotor/dji_motor.c ****         motor->motor_settings.speed_feedback_source = type;
+ 516              		.loc 1 239 53 is_stmt 0 view .LVU173
+ 517 000e 4277     		strb	r2, [r0, #29]
+ 518              		.loc 1 242 1 view .LVU174
+ 519 0010 FAE7     		b	.L31
+ 520              		.cfi_endproc
+ 521              	.LFE401:
+ 523              		.section	.text.DJIMotorStop,"ax",%progbits
+ 524              		.align	1
+ 525              		.global	DJIMotorStop
+ 526              		.syntax unified
+ 527              		.thumb
+ 528              		.thumb_func
+ 530              	DJIMotorStop:
+ 531              	.LVL38:
+ 532              	.LFB402:
+ 243:modules/motor/DJImotor/dji_motor.c **** 
+ 244:modules/motor/DJImotor/dji_motor.c **** void DJIMotorStop(DJIMotorInstance *motor)
+ 245:modules/motor/DJImotor/dji_motor.c **** {
+ 533              		.loc 1 245 1 is_stmt 1 view -0
+ 534              		.cfi_startproc
+ 535              		@ args = 0, pretend = 0, frame = 0
+ 536              		@ frame_needed = 0, uses_anonymous_args = 0
+ 537              		@ link register save eliminated.
+ 246:modules/motor/DJImotor/dji_motor.c ****     motor->stop_flag = MOTOR_STOP;
+ 538              		.loc 1 246 5 view .LVU176
+ 539              		.loc 1 246 22 is_stmt 0 view .LVU177
+ 540 0000 0023     		movs	r3, #0
+ 541 0002 80F8AF31 		strb	r3, [r0, #431]
+ 247:modules/motor/DJImotor/dji_motor.c **** }
+ 542              		.loc 1 247 1 view .LVU178
+ 543 0006 7047     		bx	lr
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 16
+
+
+ 544              		.cfi_endproc
+ 545              	.LFE402:
+ 547              		.section	.text.DJIMotorEnable,"ax",%progbits
+ 548              		.align	1
+ 549              		.global	DJIMotorEnable
+ 550              		.syntax unified
+ 551              		.thumb
+ 552              		.thumb_func
+ 554              	DJIMotorEnable:
+ 555              	.LVL39:
+ 556              	.LFB403:
+ 248:modules/motor/DJImotor/dji_motor.c **** 
+ 249:modules/motor/DJImotor/dji_motor.c **** void DJIMotorEnable(DJIMotorInstance *motor)
+ 250:modules/motor/DJImotor/dji_motor.c **** {
+ 557              		.loc 1 250 1 is_stmt 1 view -0
+ 558              		.cfi_startproc
+ 559              		@ args = 0, pretend = 0, frame = 0
+ 560              		@ frame_needed = 0, uses_anonymous_args = 0
+ 561              		@ link register save eliminated.
+ 251:modules/motor/DJImotor/dji_motor.c ****     motor->stop_flag = MOTOR_ENALBED;
+ 562              		.loc 1 251 5 view .LVU180
+ 563              		.loc 1 251 22 is_stmt 0 view .LVU181
+ 564 0000 0123     		movs	r3, #1
+ 565 0002 80F8AF31 		strb	r3, [r0, #431]
+ 252:modules/motor/DJImotor/dji_motor.c **** }
+ 566              		.loc 1 252 1 view .LVU182
+ 567 0006 7047     		bx	lr
+ 568              		.cfi_endproc
+ 569              	.LFE403:
+ 571              		.section	.text.DJIMotorInit,"ax",%progbits
+ 572              		.align	1
+ 573              		.global	DJIMotorInit
+ 574              		.syntax unified
+ 575              		.thumb
+ 576              		.thumb_func
+ 578              	DJIMotorInit:
+ 579              	.LVL40:
+ 580              	.LFB400:
+ 194:modules/motor/DJImotor/dji_motor.c ****     DJIMotorInstance *instance = (DJIMotorInstance *)malloc(sizeof(DJIMotorInstance));
+ 581              		.loc 1 194 1 is_stmt 1 view -0
+ 582              		.cfi_startproc
+ 583              		@ args = 0, pretend = 0, frame = 16
+ 584              		@ frame_needed = 0, uses_anonymous_args = 0
+ 194:modules/motor/DJImotor/dji_motor.c ****     DJIMotorInstance *instance = (DJIMotorInstance *)malloc(sizeof(DJIMotorInstance));
+ 585              		.loc 1 194 1 is_stmt 0 view .LVU184
+ 586 0000 70B5     		push	{r4, r5, r6, lr}
+ 587              	.LCFI2:
+ 588              		.cfi_def_cfa_offset 16
+ 589              		.cfi_offset 4, -16
+ 590              		.cfi_offset 5, -12
+ 591              		.cfi_offset 6, -8
+ 592              		.cfi_offset 14, -4
+ 593 0002 84B0     		sub	sp, sp, #16
+ 594              	.LCFI3:
+ 595              		.cfi_def_cfa_offset 32
+ 596 0004 0546     		mov	r5, r0
+ 195:modules/motor/DJImotor/dji_motor.c ****     memset(instance, 0, sizeof(DJIMotorInstance));
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 17
+
+
+ 597              		.loc 1 195 5 is_stmt 1 view .LVU185
+ 195:modules/motor/DJImotor/dji_motor.c ****     memset(instance, 0, sizeof(DJIMotorInstance));
+ 598              		.loc 1 195 54 is_stmt 0 view .LVU186
+ 599 0006 4FF4E070 		mov	r0, #448
+ 600              	.LVL41:
+ 195:modules/motor/DJImotor/dji_motor.c ****     memset(instance, 0, sizeof(DJIMotorInstance));
+ 601              		.loc 1 195 54 view .LVU187
+ 602 000a FFF7FEFF 		bl	malloc
+ 603              	.LVL42:
+ 604 000e 0446     		mov	r4, r0
+ 605              	.LVL43:
+ 196:modules/motor/DJImotor/dji_motor.c **** 
+ 606              		.loc 1 196 5 is_stmt 1 view .LVU188
+ 607 0010 4FF4E072 		mov	r2, #448
+ 608 0014 0021     		movs	r1, #0
+ 609 0016 FFF7FEFF 		bl	memset
+ 610              	.LVL44:
+ 199:modules/motor/DJImotor/dji_motor.c ****     instance->motor_settings = config->controller_setting_init_config; // 正反转,闭环类型等
+ 611              		.loc 1 199 5 view .LVU189
+ 199:modules/motor/DJImotor/dji_motor.c ****     instance->motor_settings = config->controller_setting_init_config; // 正反转,闭环类型等
+ 612              		.loc 1 199 34 is_stmt 0 view .LVU190
+ 613 001a 95F8A330 		ldrb	r3, [r5, #163]	@ zero_extendqisi2
+ 199:modules/motor/DJImotor/dji_motor.c ****     instance->motor_settings = config->controller_setting_init_config; // 正反转,闭环类型等
+ 614              		.loc 1 199 26 view .LVU191
+ 615 001e 84F8AE31 		strb	r3, [r4, #430]
+ 200:modules/motor/DJImotor/dji_motor.c **** 
+ 616              		.loc 1 200 5 is_stmt 1 view .LVU192
+ 200:modules/motor/DJImotor/dji_motor.c **** 
+ 617              		.loc 1 200 30 is_stmt 0 view .LVU193
+ 618 0022 05F19C03 		add	r3, r5, #156
+ 619 0026 93E80300 		ldm	r3, {r0, r1}
+ 620 002a A061     		str	r0, [r4, #24]
+ 621 002c A183     		strh	r1, [r4, #28]	@ movhi
+ 622 002e 090C     		lsrs	r1, r1, #16
+ 623 0030 A177     		strb	r1, [r4, #30]
+ 203:modules/motor/DJImotor/dji_motor.c ****     PIDInit(&instance->motor_controller.speed_PID, &config->controller_param_init_config.speed_PID)
+ 624              		.loc 1 203 5 is_stmt 1 view .LVU194
+ 625 0032 05F11001 		add	r1, r5, #16
+ 626 0036 04F13000 		add	r0, r4, #48
+ 627 003a FFF7FEFF 		bl	PIDInit
+ 628              	.LVL45:
+ 204:modules/motor/DJImotor/dji_motor.c ****     PIDInit(&instance->motor_controller.angle_PID, &config->controller_param_init_config.angle_PID)
+ 629              		.loc 1 204 5 view .LVU195
+ 630 003e 05F13C01 		add	r1, r5, #60
+ 631 0042 04F1A800 		add	r0, r4, #168
+ 632 0046 FFF7FEFF 		bl	PIDInit
+ 633              	.LVL46:
+ 205:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.other_angle_feedback_ptr = config->controller_param_init_config.othe
+ 634              		.loc 1 205 5 view .LVU196
+ 635 004a 05F16801 		add	r1, r5, #104
+ 636 004e 04F59070 		add	r0, r4, #288
+ 637 0052 FFF7FEFF 		bl	PIDInit
+ 638              	.LVL47:
+ 206:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.othe
+ 639              		.loc 1 206 5 view .LVU197
+ 206:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.othe
+ 640              		.loc 1 206 95 is_stmt 0 view .LVU198
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 18
+
+
+ 641 0056 2B68     		ldr	r3, [r5]
+ 206:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.othe
+ 642              		.loc 1 206 57 view .LVU199
+ 643 0058 2362     		str	r3, [r4, #32]
+ 207:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.current_feedforward_ptr = config->controller_param_init_config.curre
+ 644              		.loc 1 207 5 is_stmt 1 view .LVU200
+ 207:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.current_feedforward_ptr = config->controller_param_init_config.curre
+ 645              		.loc 1 207 95 is_stmt 0 view .LVU201
+ 646 005a 6B68     		ldr	r3, [r5, #4]
+ 207:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.current_feedforward_ptr = config->controller_param_init_config.curre
+ 647              		.loc 1 207 57 view .LVU202
+ 648 005c 6362     		str	r3, [r4, #36]
+ 208:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.speed_feedforward_ptr = config->controller_param_init_config.speed_f
+ 649              		.loc 1 208 5 is_stmt 1 view .LVU203
+ 208:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.speed_feedforward_ptr = config->controller_param_init_config.speed_f
+ 650              		.loc 1 208 94 is_stmt 0 view .LVU204
+ 651 005e EB68     		ldr	r3, [r5, #12]
+ 208:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.speed_feedforward_ptr = config->controller_param_init_config.speed_f
+ 652              		.loc 1 208 56 view .LVU205
+ 653 0060 E362     		str	r3, [r4, #44]
+ 209:modules/motor/DJImotor/dji_motor.c ****     // 后续增加电机前馈控制器(速度和电流)
+ 654              		.loc 1 209 5 is_stmt 1 view .LVU206
+ 209:modules/motor/DJImotor/dji_motor.c ****     // 后续增加电机前馈控制器(速度和电流)
+ 655              		.loc 1 209 92 is_stmt 0 view .LVU207
+ 656 0062 AB68     		ldr	r3, [r5, #8]
+ 209:modules/motor/DJImotor/dji_motor.c ****     // 后续增加电机前馈控制器(速度和电流)
+ 657              		.loc 1 209 54 view .LVU208
+ 658 0064 A362     		str	r3, [r4, #40]
+ 213:modules/motor/DJImotor/dji_motor.c **** 
+ 659              		.loc 1 213 5 is_stmt 1 view .LVU209
+ 660 0066 05F1A406 		add	r6, r5, #164
+ 661 006a 3146     		mov	r1, r6
+ 662 006c 2046     		mov	r0, r4
+ 663 006e FFF7FEFF 		bl	MotorSenderGrouping
+ 664              	.LVL48:
+ 216:modules/motor/DJImotor/dji_motor.c ****     config->can_init_config.id = instance;                        // set id,eq to address(it is ide
+ 665              		.loc 1 216 5 view .LVU210
+ 216:modules/motor/DJImotor/dji_motor.c ****     config->can_init_config.id = instance;                        // set id,eq to address(it is ide
+ 666              		.loc 1 216 49 is_stmt 0 view .LVU211
+ 667 0072 134B     		ldr	r3, .L40
+ 668 0074 C5F8B830 		str	r3, [r5, #184]
+ 217:modules/motor/DJImotor/dji_motor.c ****     instance->motor_can_instance = CANRegister(&config->can_init_config);
+ 669              		.loc 1 217 5 is_stmt 1 view .LVU212
+ 217:modules/motor/DJImotor/dji_motor.c ****     instance->motor_can_instance = CANRegister(&config->can_init_config);
+ 670              		.loc 1 217 32 is_stmt 0 view .LVU213
+ 671 0078 C5F8BC40 		str	r4, [r5, #188]
+ 218:modules/motor/DJImotor/dji_motor.c **** 
+ 672              		.loc 1 218 5 is_stmt 1 view .LVU214
+ 218:modules/motor/DJImotor/dji_motor.c **** 
+ 673              		.loc 1 218 36 is_stmt 0 view .LVU215
+ 674 007c 3046     		mov	r0, r6
+ 675 007e FFF7FEFF 		bl	CANRegister
+ 676              	.LVL49:
+ 218:modules/motor/DJImotor/dji_motor.c **** 
+ 677              		.loc 1 218 34 discriminator 1 view .LVU216
+ 678 0082 C4F8A801 		str	r0, [r4, #424]
+ 221:modules/motor/DJImotor/dji_motor.c ****         .callback = DJIMotorLostCallback,
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 19
+
+
+ 679              		.loc 1 221 5 is_stmt 1 view .LVU217
+ 221:modules/motor/DJImotor/dji_motor.c ****         .callback = DJIMotorLostCallback,
+ 680              		.loc 1 221 26 is_stmt 0 view .LVU218
+ 681 0086 0023     		movs	r3, #0
+ 682 0088 0193     		str	r3, [sp, #4]
+ 683 008a 0293     		str	r3, [sp, #8]
+ 684 008c 0393     		str	r3, [sp, #12]
+ 685 008e 0223     		movs	r3, #2
+ 686 0090 ADF80430 		strh	r3, [sp, #4]	@ movhi
+ 687 0094 0B4B     		ldr	r3, .L40+4
+ 688 0096 0293     		str	r3, [sp, #8]
+ 689 0098 0394     		str	r4, [sp, #12]
+ 226:modules/motor/DJImotor/dji_motor.c **** 
+ 690              		.loc 1 226 5 is_stmt 1 view .LVU219
+ 226:modules/motor/DJImotor/dji_motor.c **** 
+ 691              		.loc 1 226 24 is_stmt 0 view .LVU220
+ 692 009a 01A8     		add	r0, sp, #4
+ 693 009c FFF7FEFF 		bl	DaemonRegister
+ 694              	.LVL50:
+ 226:modules/motor/DJImotor/dji_motor.c **** 
+ 695              		.loc 1 226 22 discriminator 1 view .LVU221
+ 696 00a0 C4F8B001 		str	r0, [r4, #432]
+ 228:modules/motor/DJImotor/dji_motor.c ****     dji_motor_instance[idx++] = instance;
+ 697              		.loc 1 228 5 is_stmt 1 view .LVU222
+ 698 00a4 2046     		mov	r0, r4
+ 699 00a6 FFF7FEFF 		bl	DJIMotorEnable
+ 700              	.LVL51:
+ 229:modules/motor/DJImotor/dji_motor.c ****     return instance;
+ 701              		.loc 1 229 5 view .LVU223
+ 229:modules/motor/DJImotor/dji_motor.c ****     return instance;
+ 702              		.loc 1 229 27 is_stmt 0 view .LVU224
+ 703 00aa 074A     		ldr	r2, .L40+8
+ 704 00ac 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 705 00ae 591C     		adds	r1, r3, #1
+ 706 00b0 1170     		strb	r1, [r2]
+ 229:modules/motor/DJImotor/dji_motor.c ****     return instance;
+ 707              		.loc 1 229 31 view .LVU225
+ 708 00b2 064A     		ldr	r2, .L40+12
+ 709 00b4 42F82340 		str	r4, [r2, r3, lsl #2]
+ 230:modules/motor/DJImotor/dji_motor.c **** }
+ 710              		.loc 1 230 5 is_stmt 1 view .LVU226
+ 231:modules/motor/DJImotor/dji_motor.c **** 
+ 711              		.loc 1 231 1 is_stmt 0 view .LVU227
+ 712 00b8 2046     		mov	r0, r4
+ 713 00ba 04B0     		add	sp, sp, #16
+ 714              	.LCFI4:
+ 715              		.cfi_def_cfa_offset 16
+ 716              		@ sp needed
+ 717 00bc 70BD     		pop	{r4, r5, r6, pc}
+ 718              	.LVL52:
+ 719              	.L41:
+ 231:modules/motor/DJImotor/dji_motor.c **** 
+ 720              		.loc 1 231 1 view .LVU228
+ 721 00be 00BF     		.align	2
+ 722              	.L40:
+ 723 00c0 00000000 		.word	DecodeDJIMotor
+ 724 00c4 00000000 		.word	DJIMotorLostCallback
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 20
+
+
+ 725 00c8 00000000 		.word	idx
+ 726 00cc 00000000 		.word	dji_motor_instance
+ 727              		.cfi_endproc
+ 728              	.LFE400:
+ 730              		.section	.text.DJIMotorOuterLoop,"ax",%progbits
+ 731              		.align	1
+ 732              		.global	DJIMotorOuterLoop
+ 733              		.syntax unified
+ 734              		.thumb
+ 735              		.thumb_func
+ 737              	DJIMotorOuterLoop:
+ 738              	.LVL53:
+ 739              	.LFB404:
+ 253:modules/motor/DJImotor/dji_motor.c **** 
+ 254:modules/motor/DJImotor/dji_motor.c **** /* 修改电机的实际闭环对象 */
+ 255:modules/motor/DJImotor/dji_motor.c **** void DJIMotorOuterLoop(DJIMotorInstance *motor, Closeloop_Type_e outer_loop)
+ 256:modules/motor/DJImotor/dji_motor.c **** {
+ 740              		.loc 1 256 1 is_stmt 1 view -0
+ 741              		.cfi_startproc
+ 742              		@ args = 0, pretend = 0, frame = 0
+ 743              		@ frame_needed = 0, uses_anonymous_args = 0
+ 744              		@ link register save eliminated.
+ 257:modules/motor/DJImotor/dji_motor.c ****     motor->motor_settings.outer_loop_type = outer_loop;
+ 745              		.loc 1 257 5 view .LVU230
+ 746              		.loc 1 257 43 is_stmt 0 view .LVU231
+ 747 0000 0176     		strb	r1, [r0, #24]
+ 258:modules/motor/DJImotor/dji_motor.c **** }
+ 748              		.loc 1 258 1 view .LVU232
+ 749 0002 7047     		bx	lr
+ 750              		.cfi_endproc
+ 751              	.LFE404:
+ 753              		.section	.text.DJIMotorSetRef,"ax",%progbits
+ 754              		.align	1
+ 755              		.global	DJIMotorSetRef
+ 756              		.syntax unified
+ 757              		.thumb
+ 758              		.thumb_func
+ 760              	DJIMotorSetRef:
+ 761              	.LVL54:
+ 762              	.LFB405:
+ 259:modules/motor/DJImotor/dji_motor.c **** 
+ 260:modules/motor/DJImotor/dji_motor.c **** // 设置参考值
+ 261:modules/motor/DJImotor/dji_motor.c **** void DJIMotorSetRef(DJIMotorInstance *motor, float ref)
+ 262:modules/motor/DJImotor/dji_motor.c **** {
+ 763              		.loc 1 262 1 is_stmt 1 view -0
+ 764              		.cfi_startproc
+ 765              		@ args = 0, pretend = 0, frame = 0
+ 766              		@ frame_needed = 0, uses_anonymous_args = 0
+ 767              		@ link register save eliminated.
+ 263:modules/motor/DJImotor/dji_motor.c ****     motor->motor_controller.pid_ref = ref;
+ 768              		.loc 1 263 5 view .LVU234
+ 769              		.loc 1 263 37 is_stmt 0 view .LVU235
+ 770 0000 80ED680A 		vstr.32	s0, [r0, #416]
+ 264:modules/motor/DJImotor/dji_motor.c **** }
+ 771              		.loc 1 264 1 view .LVU236
+ 772 0004 7047     		bx	lr
+ 773              		.cfi_endproc
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 21
+
+
+ 774              	.LFE405:
+ 776              		.section	.text.DJIMotorControl,"ax",%progbits
+ 777              		.align	1
+ 778              		.global	DJIMotorControl
+ 779              		.syntax unified
+ 780              		.thumb
+ 781              		.thumb_func
+ 783              	DJIMotorControl:
+ 784              	.LFB406:
+ 265:modules/motor/DJImotor/dji_motor.c **** 
+ 266:modules/motor/DJImotor/dji_motor.c **** // 为所有电机实例计算三环PID,发送控制报文
+ 267:modules/motor/DJImotor/dji_motor.c **** void DJIMotorControl()
+ 268:modules/motor/DJImotor/dji_motor.c **** {
+ 785              		.loc 1 268 1 is_stmt 1 view -0
+ 786              		.cfi_startproc
+ 787              		@ args = 0, pretend = 0, frame = 0
+ 788              		@ frame_needed = 0, uses_anonymous_args = 0
+ 789 0000 70B5     		push	{r4, r5, r6, lr}
+ 790              	.LCFI5:
+ 791              		.cfi_def_cfa_offset 16
+ 792              		.cfi_offset 4, -16
+ 793              		.cfi_offset 5, -12
+ 794              		.cfi_offset 6, -8
+ 795              		.cfi_offset 14, -4
+ 269:modules/motor/DJImotor/dji_motor.c ****     // 直接保存一次指针引用从而减小访存的开销,同样可以提高可读性
+ 270:modules/motor/DJImotor/dji_motor.c ****     uint8_t group, num; // 电机组号和组内编号
+ 796              		.loc 1 270 5 view .LVU238
+ 271:modules/motor/DJImotor/dji_motor.c ****     int16_t set;        // 电机控制CAN发送设定值
+ 797              		.loc 1 271 5 view .LVU239
+ 272:modules/motor/DJImotor/dji_motor.c ****     DJIMotorInstance *motor;
+ 798              		.loc 1 272 5 view .LVU240
+ 273:modules/motor/DJImotor/dji_motor.c ****     Motor_Control_Setting_s *motor_setting; // 电机控制参数
+ 799              		.loc 1 273 5 view .LVU241
+ 274:modules/motor/DJImotor/dji_motor.c ****     Motor_Controller_s *motor_controller;   // 电机控制器
+ 800              		.loc 1 274 5 view .LVU242
+ 275:modules/motor/DJImotor/dji_motor.c ****     DJI_Motor_Measure_s *measure;           // 电机测量值
+ 801              		.loc 1 275 5 view .LVU243
+ 276:modules/motor/DJImotor/dji_motor.c ****     float pid_measure, pid_ref;             // 电机PID测量值和设定值
+ 802              		.loc 1 276 5 view .LVU244
+ 277:modules/motor/DJImotor/dji_motor.c **** 
+ 278:modules/motor/DJImotor/dji_motor.c ****     // 遍历所有电机实例,进行串级PID的计算并设置发送报文的值
+ 279:modules/motor/DJImotor/dji_motor.c ****     for (size_t i = 0; i < idx; ++i)
+ 803              		.loc 1 279 5 view .LVU245
+ 804              	.LBB6:
+ 805              		.loc 1 279 10 view .LVU246
+ 806              	.LVL55:
+ 807              		.loc 1 279 17 is_stmt 0 view .LVU247
+ 808 0002 0025     		movs	r5, #0
+ 809              		.loc 1 279 5 view .LVU248
+ 810 0004 4DE0     		b	.L45
+ 811              	.LVL56:
+ 812              	.L69:
+ 280:modules/motor/DJImotor/dji_motor.c ****     { // 减小访存开销,先保存指针引用
+ 281:modules/motor/DJImotor/dji_motor.c ****         motor = dji_motor_instance[i];
+ 282:modules/motor/DJImotor/dji_motor.c ****         motor_setting = &motor->motor_settings;
+ 283:modules/motor/DJImotor/dji_motor.c ****         motor_controller = &motor->motor_controller;
+ 284:modules/motor/DJImotor/dji_motor.c ****         measure = &motor->measure;
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 22
+
+
+ 285:modules/motor/DJImotor/dji_motor.c ****         pid_ref = motor_controller->pid_ref; // 保存设定值,防止motor_controller->pid_ref在�
+ 286:modules/motor/DJImotor/dji_motor.c ****         if (motor_setting->motor_reverse_flag == MOTOR_DIRECTION_REVERSE)
+ 287:modules/motor/DJImotor/dji_motor.c ****             pid_ref *= -1; // 设置反转
+ 813              		.loc 1 287 13 is_stmt 1 view .LVU249
+ 814              		.loc 1 287 21 is_stmt 0 view .LVU250
+ 815 0006 F1EE600A 		vneg.f32	s1, s1
+ 816              	.LVL57:
+ 817              		.loc 1 287 21 view .LVU251
+ 818 000a 56E0     		b	.L46
+ 819              	.L70:
+ 288:modules/motor/DJImotor/dji_motor.c **** 
+ 289:modules/motor/DJImotor/dji_motor.c ****         // pid_ref会顺次通过被启用的闭环充当数据的载体
+ 290:modules/motor/DJImotor/dji_motor.c ****         // 计算位置环,只有启用位置环且外层闭环为位置时会计算速度环输出
+ 291:modules/motor/DJImotor/dji_motor.c ****         if ((motor_setting->close_loop_type & ANGLE_LOOP) && motor_setting->outer_loop_type == ANGL
+ 292:modules/motor/DJImotor/dji_motor.c ****         {
+ 293:modules/motor/DJImotor/dji_motor.c ****             if (motor_setting->angle_feedback_source == OTHER_FEED)
+ 820              		.loc 1 293 13 is_stmt 1 view .LVU252
+ 821              		.loc 1 293 30 is_stmt 0 view .LVU253
+ 822 000c 237F     		ldrb	r3, [r4, #28]	@ zero_extendqisi2
+ 823              		.loc 1 293 16 view .LVU254
+ 824 000e 012B     		cmp	r3, #1
+ 825 0010 08D0     		beq	.L63
+ 294:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = *motor_controller->other_angle_feedback_ptr;
+ 295:modules/motor/DJImotor/dji_motor.c ****             else
+ 296:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = measure->total_angle; // MOTOR_FEED,对total angle闭环,防止在边
+ 826              		.loc 1 296 17 is_stmt 1 view .LVU255
+ 827              		.loc 1 296 29 is_stmt 0 view .LVU256
+ 828 0012 94ED040A 		vldr.32	s0, [r4, #16]
+ 829              	.LVL58:
+ 830              	.L49:
+ 297:modules/motor/DJImotor/dji_motor.c ****             // 更新pid_ref进入下一个环
+ 298:modules/motor/DJImotor/dji_motor.c ****             pid_ref = PIDCalculate(&motor_controller->angle_PID, pid_measure, pid_ref);
+ 831              		.loc 1 298 13 is_stmt 1 view .LVU257
+ 832              		.loc 1 298 23 is_stmt 0 view .LVU258
+ 833 0016 04F59070 		add	r0, r4, #288
+ 834 001a FFF7FEFF 		bl	PIDCalculate
+ 835              	.LVL59:
+ 836              		.loc 1 298 23 view .LVU259
+ 837 001e F0EE400A 		vmov.f32	s1, s0
+ 838              	.LVL60:
+ 839              		.loc 1 298 23 view .LVU260
+ 840 0022 51E0     		b	.L47
+ 841              	.LVL61:
+ 842              	.L63:
+ 294:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = *motor_controller->other_angle_feedback_ptr;
+ 843              		.loc 1 294 17 is_stmt 1 view .LVU261
+ 294:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = *motor_controller->other_angle_feedback_ptr;
+ 844              		.loc 1 294 48 is_stmt 0 view .LVU262
+ 845 0024 236A     		ldr	r3, [r4, #32]
+ 294:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = *motor_controller->other_angle_feedback_ptr;
+ 846              		.loc 1 294 29 view .LVU263
+ 847 0026 93ED000A 		vldr.32	s0, [r3]
+ 848              	.LVL62:
+ 294:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = *motor_controller->other_angle_feedback_ptr;
+ 849              		.loc 1 294 29 view .LVU264
+ 850 002a F4E7     		b	.L49
+ 851              	.LVL63:
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 23
+
+
+ 852              	.L51:
+ 299:modules/motor/DJImotor/dji_motor.c ****         }
+ 300:modules/motor/DJImotor/dji_motor.c **** 
+ 301:modules/motor/DJImotor/dji_motor.c ****         // 计算速度环,(外层闭环为速度或位置)且(启用速度环)时会计算速度�
+ 302:modules/motor/DJImotor/dji_motor.c ****         if ((motor_setting->close_loop_type & SPEED_LOOP) && (motor_setting->outer_loop_type & (ANG
+ 303:modules/motor/DJImotor/dji_motor.c ****         {
+ 304:modules/motor/DJImotor/dji_motor.c ****             if (motor_setting->feedforward_flag & SPEED_FEEDFORWARD)
+ 305:modules/motor/DJImotor/dji_motor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
+ 306:modules/motor/DJImotor/dji_motor.c **** 
+ 307:modules/motor/DJImotor/dji_motor.c ****             if (motor_setting->speed_feedback_source == OTHER_FEED)
+ 853              		.loc 1 307 13 is_stmt 1 view .LVU265
+ 854              		.loc 1 307 30 is_stmt 0 view .LVU266
+ 855 002c 637F     		ldrb	r3, [r4, #29]	@ zero_extendqisi2
+ 856              		.loc 1 307 16 view .LVU267
+ 857 002e 012B     		cmp	r3, #1
+ 858 0030 5CD0     		beq	.L64
+ 308:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = *motor_controller->other_speed_feedback_ptr;
+ 309:modules/motor/DJImotor/dji_motor.c ****             else // MOTOR_FEED
+ 310:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = measure->speed_aps;
+ 859              		.loc 1 310 17 is_stmt 1 view .LVU268
+ 860              		.loc 1 310 29 is_stmt 0 view .LVU269
+ 861 0032 94ED020A 		vldr.32	s0, [r4, #8]
+ 862              	.LVL64:
+ 863              	.L53:
+ 311:modules/motor/DJImotor/dji_motor.c ****             // 更新pid_ref进入下一个环
+ 312:modules/motor/DJImotor/dji_motor.c ****             pid_ref = PIDCalculate(&motor_controller->speed_PID, pid_measure, pid_ref);
+ 864              		.loc 1 312 13 is_stmt 1 view .LVU270
+ 865              		.loc 1 312 23 is_stmt 0 view .LVU271
+ 866 0036 04F1A800 		add	r0, r4, #168
+ 867 003a FFF7FEFF 		bl	PIDCalculate
+ 868              	.LVL65:
+ 869              		.loc 1 312 23 view .LVU272
+ 870 003e F0EE400A 		vmov.f32	s1, s0
+ 871              	.LVL66:
+ 872              	.L50:
+ 313:modules/motor/DJImotor/dji_motor.c ****         }
+ 314:modules/motor/DJImotor/dji_motor.c **** 
+ 315:modules/motor/DJImotor/dji_motor.c ****         // 计算电流环,目前只要启用了电流环就计算,不管外层闭环是什么,并�
+ 316:modules/motor/DJImotor/dji_motor.c ****         if (motor_setting->feedforward_flag & CURRENT_FEEDFORWARD)
+ 873              		.loc 1 316 9 is_stmt 1 view .LVU273
+ 874              		.loc 1 316 26 is_stmt 0 view .LVU274
+ 875 0042 A37F     		ldrb	r3, [r4, #30]	@ zero_extendqisi2
+ 876              		.loc 1 316 12 view .LVU275
+ 877 0044 13F0010F 		tst	r3, #1
+ 878 0048 04D0     		beq	.L54
+ 317:modules/motor/DJImotor/dji_motor.c ****             pid_ref += *motor_controller->current_feedforward_ptr;
+ 879              		.loc 1 317 13 is_stmt 1 view .LVU276
+ 880              		.loc 1 317 41 is_stmt 0 view .LVU277
+ 881 004a E36A     		ldr	r3, [r4, #44]
+ 882              		.loc 1 317 24 view .LVU278
+ 883 004c D3ED007A 		vldr.32	s15, [r3]
+ 884              		.loc 1 317 21 view .LVU279
+ 885 0050 70EEA70A 		vadd.f32	s1, s1, s15
+ 886              	.LVL67:
+ 887              	.L54:
+ 318:modules/motor/DJImotor/dji_motor.c ****         if (motor_setting->close_loop_type & CURRENT_LOOP)
+ 888              		.loc 1 318 9 is_stmt 1 view .LVU280
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 24
+
+
+ 889              		.loc 1 318 26 is_stmt 0 view .LVU281
+ 890 0054 637E     		ldrb	r3, [r4, #25]	@ zero_extendqisi2
+ 891              		.loc 1 318 12 view .LVU282
+ 892 0056 13F0010F 		tst	r3, #1
+ 893 005a 4BD1     		bne	.L65
+ 894              	.L55:
+ 319:modules/motor/DJImotor/dji_motor.c ****         {
+ 320:modules/motor/DJImotor/dji_motor.c ****             pid_ref = PIDCalculate(&motor_controller->current_PID, measure->real_current, pid_ref);
+ 321:modules/motor/DJImotor/dji_motor.c ****         }
+ 322:modules/motor/DJImotor/dji_motor.c **** 
+ 323:modules/motor/DJImotor/dji_motor.c ****         if (motor_setting->feedback_reverse_flag == FEEDBACK_DIRECTION_REVERSE)
+ 895              		.loc 1 323 9 is_stmt 1 view .LVU283
+ 896              		.loc 1 323 26 is_stmt 0 view .LVU284
+ 897 005c E37E     		ldrb	r3, [r4, #27]	@ zero_extendqisi2
+ 898              		.loc 1 323 12 view .LVU285
+ 899 005e 012B     		cmp	r3, #1
+ 900 0060 55D0     		beq	.L66
+ 901              	.L56:
+ 324:modules/motor/DJImotor/dji_motor.c ****             pid_ref *= -1;
+ 325:modules/motor/DJImotor/dji_motor.c **** 
+ 326:modules/motor/DJImotor/dji_motor.c ****         // 获取最终输出
+ 327:modules/motor/DJImotor/dji_motor.c ****         set = (int16_t)pid_ref;
+ 902              		.loc 1 327 9 is_stmt 1 view .LVU286
+ 903              		.loc 1 327 13 is_stmt 0 view .LVU287
+ 904 0062 FDEEE07A 		vcvt.s32.f32	s15, s1
+ 905 0066 17EE903A 		vmov	r3, s15	@ int
+ 906              	.LVL68:
+ 328:modules/motor/DJImotor/dji_motor.c **** 
+ 329:modules/motor/DJImotor/dji_motor.c ****         // 分组填入发送数据
+ 330:modules/motor/DJImotor/dji_motor.c ****         group = motor->sender_group;
+ 907              		.loc 1 330 9 is_stmt 1 view .LVU288
+ 908              		.loc 1 330 15 is_stmt 0 view .LVU289
+ 909 006a 94F8AC11 		ldrb	r1, [r4, #428]	@ zero_extendqisi2
+ 910              	.LVL69:
+ 331:modules/motor/DJImotor/dji_motor.c ****         num = motor->message_num;
+ 911              		.loc 1 331 9 is_stmt 1 view .LVU290
+ 912              		.loc 1 331 13 is_stmt 0 view .LVU291
+ 913 006e 94F8ADC1 		ldrb	ip, [r4, #429]	@ zero_extendqisi2
+ 914              	.LVL70:
+ 332:modules/motor/DJImotor/dji_motor.c ****         sender_assignment[group].tx_buff[2 * num] = (uint8_t)(set >> 8);         // 低八位
+ 915              		.loc 1 332 9 is_stmt 1 view .LVU292
+ 916              		.loc 1 332 44 is_stmt 0 view .LVU293
+ 917 0072 4FEA4C0E 		lsl	lr, ip, #1
+ 918              		.loc 1 332 53 view .LVU294
+ 919 0076 C3F30726 		ubfx	r6, r3, #8, #8
+ 920              		.loc 1 332 51 view .LVU295
+ 921 007a 01EB8102 		add	r2, r1, r1, lsl #2
+ 922 007e 02EB0210 		add	r0, r2, r2, lsl #4
+ 923 0082 344A     		ldr	r2, .L72
+ 924 0084 0244     		add	r2, r2, r0
+ 925 0086 02EB4C00 		add	r0, r2, ip, lsl #1
+ 926 008a 80F83060 		strb	r6, [r0, #48]
+ 927              	.LVL71:
+ 333:modules/motor/DJImotor/dji_motor.c ****         sender_assignment[group].tx_buff[2 * num + 1] = (uint8_t)(set & 0x00ff); // 高八位
+ 928              		.loc 1 333 9 is_stmt 1 view .LVU296
+ 929              		.loc 1 333 50 is_stmt 0 view .LVU297
+ 930 008e 0EF10100 		add	r0, lr, #1
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 25
+
+
+ 931              		.loc 1 333 55 view .LVU298
+ 932 0092 0244     		add	r2, r2, r0
+ 933 0094 82F83030 		strb	r3, [r2, #48]
+ 334:modules/motor/DJImotor/dji_motor.c **** 
+ 335:modules/motor/DJImotor/dji_motor.c ****         // 若该电机处于停止状态,直接将buff置零
+ 336:modules/motor/DJImotor/dji_motor.c ****         if (motor->stop_flag == MOTOR_STOP)
+ 934              		.loc 1 336 9 is_stmt 1 view .LVU299
+ 935              		.loc 1 336 18 is_stmt 0 view .LVU300
+ 936 0098 94F8AF31 		ldrb	r3, [r4, #431]	@ zero_extendqisi2
+ 937              	.LVL72:
+ 938              		.loc 1 336 12 view .LVU301
+ 939 009c 002B     		cmp	r3, #0
+ 940 009e 39D0     		beq	.L67
+ 941              	.LVL73:
+ 942              	.L57:
+ 279:modules/motor/DJImotor/dji_motor.c ****     { // 减小访存开销,先保存指针引用
+ 943              		.loc 1 279 33 is_stmt 1 discriminator 2 view .LVU302
+ 944 00a0 0135     		adds	r5, r5, #1
+ 945              	.LVL74:
+ 946              	.L45:
+ 279:modules/motor/DJImotor/dji_motor.c ****     { // 减小访存开销,先保存指针引用
+ 947              		.loc 1 279 26 discriminator 1 view .LVU303
+ 948 00a2 2D4B     		ldr	r3, .L72+4
+ 949 00a4 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 950 00a6 AB42     		cmp	r3, r5
+ 951 00a8 3FD9     		bls	.L68
+ 281:modules/motor/DJImotor/dji_motor.c ****         motor_setting = &motor->motor_settings;
+ 952              		.loc 1 281 9 view .LVU304
+ 281:modules/motor/DJImotor/dji_motor.c ****         motor_setting = &motor->motor_settings;
+ 953              		.loc 1 281 15 is_stmt 0 view .LVU305
+ 954 00aa 2C4B     		ldr	r3, .L72+8
+ 955 00ac 53F82540 		ldr	r4, [r3, r5, lsl #2]
+ 956              	.LVL75:
+ 282:modules/motor/DJImotor/dji_motor.c ****         motor_controller = &motor->motor_controller;
+ 957              		.loc 1 282 9 is_stmt 1 view .LVU306
+ 283:modules/motor/DJImotor/dji_motor.c ****         measure = &motor->measure;
+ 958              		.loc 1 283 9 view .LVU307
+ 284:modules/motor/DJImotor/dji_motor.c ****         pid_ref = motor_controller->pid_ref; // 保存设定值,防止motor_controller->pid_ref在�
+ 959              		.loc 1 284 9 view .LVU308
+ 285:modules/motor/DJImotor/dji_motor.c ****         if (motor_setting->motor_reverse_flag == MOTOR_DIRECTION_REVERSE)
+ 960              		.loc 1 285 9 view .LVU309
+ 285:modules/motor/DJImotor/dji_motor.c ****         if (motor_setting->motor_reverse_flag == MOTOR_DIRECTION_REVERSE)
+ 961              		.loc 1 285 17 is_stmt 0 view .LVU310
+ 962 00b0 D4ED680A 		vldr.32	s1, [r4, #416]
+ 963              	.LVL76:
+ 286:modules/motor/DJImotor/dji_motor.c ****             pid_ref *= -1; // 设置反转
+ 964              		.loc 1 286 9 is_stmt 1 view .LVU311
+ 286:modules/motor/DJImotor/dji_motor.c ****             pid_ref *= -1; // 设置反转
+ 965              		.loc 1 286 26 is_stmt 0 view .LVU312
+ 966 00b4 A37E     		ldrb	r3, [r4, #26]	@ zero_extendqisi2
+ 286:modules/motor/DJImotor/dji_motor.c ****             pid_ref *= -1; // 设置反转
+ 967              		.loc 1 286 12 view .LVU313
+ 968 00b6 012B     		cmp	r3, #1
+ 969 00b8 A5D0     		beq	.L69
+ 970              	.L46:
+ 291:modules/motor/DJImotor/dji_motor.c ****         {
+ 971              		.loc 1 291 9 is_stmt 1 view .LVU314
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 26
+
+
+ 291:modules/motor/DJImotor/dji_motor.c ****         {
+ 972              		.loc 1 291 27 is_stmt 0 view .LVU315
+ 973 00ba 637E     		ldrb	r3, [r4, #25]	@ zero_extendqisi2
+ 291:modules/motor/DJImotor/dji_motor.c ****         {
+ 974              		.loc 1 291 12 view .LVU316
+ 975 00bc 13F0040F 		tst	r3, #4
+ 976 00c0 02D0     		beq	.L47
+ 291:modules/motor/DJImotor/dji_motor.c ****         {
+ 977              		.loc 1 291 75 discriminator 1 view .LVU317
+ 978 00c2 237E     		ldrb	r3, [r4, #24]	@ zero_extendqisi2
+ 291:modules/motor/DJImotor/dji_motor.c ****         {
+ 979              		.loc 1 291 59 discriminator 1 view .LVU318
+ 980 00c4 042B     		cmp	r3, #4
+ 981 00c6 A1D0     		beq	.L70
+ 982              	.L47:
+ 302:modules/motor/DJImotor/dji_motor.c ****         {
+ 983              		.loc 1 302 9 is_stmt 1 view .LVU319
+ 302:modules/motor/DJImotor/dji_motor.c ****         {
+ 984              		.loc 1 302 27 is_stmt 0 view .LVU320
+ 985 00c8 637E     		ldrb	r3, [r4, #25]	@ zero_extendqisi2
+ 302:modules/motor/DJImotor/dji_motor.c ****         {
+ 986              		.loc 1 302 12 view .LVU321
+ 987 00ca 13F0020F 		tst	r3, #2
+ 988 00ce B8D0     		beq	.L50
+ 302:modules/motor/DJImotor/dji_motor.c ****         {
+ 989              		.loc 1 302 76 discriminator 1 view .LVU322
+ 990 00d0 237E     		ldrb	r3, [r4, #24]	@ zero_extendqisi2
+ 302:modules/motor/DJImotor/dji_motor.c ****         {
+ 991              		.loc 1 302 59 discriminator 1 view .LVU323
+ 992 00d2 13F0060F 		tst	r3, #6
+ 993 00d6 B4D0     		beq	.L50
+ 304:modules/motor/DJImotor/dji_motor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
+ 994              		.loc 1 304 13 is_stmt 1 view .LVU324
+ 304:modules/motor/DJImotor/dji_motor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
+ 995              		.loc 1 304 30 is_stmt 0 view .LVU325
+ 996 00d8 A37F     		ldrb	r3, [r4, #30]	@ zero_extendqisi2
+ 304:modules/motor/DJImotor/dji_motor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
+ 997              		.loc 1 304 16 view .LVU326
+ 998 00da 13F0020F 		tst	r3, #2
+ 999 00de A5D0     		beq	.L51
+ 305:modules/motor/DJImotor/dji_motor.c **** 
+ 1000              		.loc 1 305 17 is_stmt 1 view .LVU327
+ 305:modules/motor/DJImotor/dji_motor.c **** 
+ 1001              		.loc 1 305 45 is_stmt 0 view .LVU328
+ 1002 00e0 A36A     		ldr	r3, [r4, #40]
+ 305:modules/motor/DJImotor/dji_motor.c **** 
+ 1003              		.loc 1 305 28 view .LVU329
+ 1004 00e2 D3ED007A 		vldr.32	s15, [r3]
+ 305:modules/motor/DJImotor/dji_motor.c **** 
+ 1005              		.loc 1 305 25 view .LVU330
+ 1006 00e6 70EEA70A 		vadd.f32	s1, s1, s15
+ 1007              	.LVL77:
+ 305:modules/motor/DJImotor/dji_motor.c **** 
+ 1008              		.loc 1 305 25 view .LVU331
+ 1009 00ea 9FE7     		b	.L51
+ 1010              	.L64:
+ 308:modules/motor/DJImotor/dji_motor.c ****             else // MOTOR_FEED
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 27
+
+
+ 1011              		.loc 1 308 17 is_stmt 1 view .LVU332
+ 308:modules/motor/DJImotor/dji_motor.c ****             else // MOTOR_FEED
+ 1012              		.loc 1 308 48 is_stmt 0 view .LVU333
+ 1013 00ec 636A     		ldr	r3, [r4, #36]
+ 308:modules/motor/DJImotor/dji_motor.c ****             else // MOTOR_FEED
+ 1014              		.loc 1 308 29 view .LVU334
+ 1015 00ee 93ED000A 		vldr.32	s0, [r3]
+ 1016              	.LVL78:
+ 308:modules/motor/DJImotor/dji_motor.c ****             else // MOTOR_FEED
+ 1017              		.loc 1 308 29 view .LVU335
+ 1018 00f2 A0E7     		b	.L53
+ 1019              	.LVL79:
+ 1020              	.L65:
+ 320:modules/motor/DJImotor/dji_motor.c ****         }
+ 1021              		.loc 1 320 13 is_stmt 1 view .LVU336
+ 320:modules/motor/DJImotor/dji_motor.c ****         }
+ 1022              		.loc 1 320 75 is_stmt 0 view .LVU337
+ 1023 00f4 B4F90C30 		ldrsh	r3, [r4, #12]
+ 1024 00f8 00EE103A 		vmov	s0, r3	@ int
+ 320:modules/motor/DJImotor/dji_motor.c ****         }
+ 1025              		.loc 1 320 23 view .LVU338
+ 1026 00fc B8EEC00A 		vcvt.f32.s32	s0, s0
+ 1027 0100 04F13000 		add	r0, r4, #48
+ 1028 0104 FFF7FEFF 		bl	PIDCalculate
+ 1029              	.LVL80:
+ 320:modules/motor/DJImotor/dji_motor.c ****         }
+ 1030              		.loc 1 320 23 view .LVU339
+ 1031 0108 F0EE400A 		vmov.f32	s1, s0
+ 1032              	.LVL81:
+ 320:modules/motor/DJImotor/dji_motor.c ****         }
+ 1033              		.loc 1 320 23 view .LVU340
+ 1034 010c A6E7     		b	.L55
+ 1035              	.LVL82:
+ 1036              	.L66:
+ 324:modules/motor/DJImotor/dji_motor.c **** 
+ 1037              		.loc 1 324 13 is_stmt 1 view .LVU341
+ 324:modules/motor/DJImotor/dji_motor.c **** 
+ 1038              		.loc 1 324 21 is_stmt 0 view .LVU342
+ 1039 010e F1EE600A 		vneg.f32	s1, s1
+ 1040              	.LVL83:
+ 324:modules/motor/DJImotor/dji_motor.c **** 
+ 1041              		.loc 1 324 21 view .LVU343
+ 1042 0112 A6E7     		b	.L56
+ 1043              	.LVL84:
+ 1044              	.L67:
+ 337:modules/motor/DJImotor/dji_motor.c ****             memset(sender_assignment[group].tx_buff + 2 * num, 0, sizeof(uint16_t));
+ 1045              		.loc 1 337 13 is_stmt 1 view .LVU344
+ 1046              		.loc 1 337 20 is_stmt 0 view .LVU345
+ 1047 0114 01EB8101 		add	r1, r1, r1, lsl #2
+ 1048              	.LVL85:
+ 1049              		.loc 1 337 20 view .LVU346
+ 1050 0118 01EB0111 		add	r1, r1, r1, lsl #4
+ 1051 011c 3031     		adds	r1, r1, #48
+ 1052 011e 0D4B     		ldr	r3, .L72
+ 1053 0120 1944     		add	r1, r1, r3
+ 1054              		.loc 1 337 13 view .LVU347
+ 1055 0122 0023     		movs	r3, #0
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 28
+
+
+ 1056 0124 21F81C30 		strh	r3, [r1, ip, lsl #1]	@ unaligned
+ 1057 0128 BAE7     		b	.L57
+ 1058              	.LVL86:
+ 1059              	.L68:
+ 1060              		.loc 1 337 13 view .LVU348
+ 1061              	.LBE6:
+ 1062              	.LBB7:
+ 338:modules/motor/DJImotor/dji_motor.c ****     }
+ 339:modules/motor/DJImotor/dji_motor.c **** 
+ 340:modules/motor/DJImotor/dji_motor.c ****     // 遍历flag,检查是否要发送这一帧报文
+ 341:modules/motor/DJImotor/dji_motor.c **** #ifdef FDCAN
+ 342:modules/motor/DJImotor/dji_motor.c ****     for (size_t i = 0; i < 9; ++i)
+ 1063              		.loc 1 342 17 view .LVU349
+ 1064 012a 0024     		movs	r4, #0
+ 1065 012c 00E0     		b	.L59
+ 1066              	.LVL87:
+ 1067              	.L60:
+ 1068              		.loc 1 342 31 is_stmt 1 discriminator 2 view .LVU350
+ 1069 012e 0134     		adds	r4, r4, #1
+ 1070              	.LVL88:
+ 1071              	.L59:
+ 1072              		.loc 1 342 26 discriminator 1 view .LVU351
+ 1073 0130 082C     		cmp	r4, #8
+ 1074 0132 0ED8     		bhi	.L71
+ 343:modules/motor/DJImotor/dji_motor.c **** #else
+ 344:modules/motor/DJImotor/dji_motor.c ****     for (size_t i = 0; i < 6; ++i)
+ 345:modules/motor/DJImotor/dji_motor.c **** #endif
+ 346:modules/motor/DJImotor/dji_motor.c ****     {
+ 347:modules/motor/DJImotor/dji_motor.c ****         if (sender_enable_flag[i])
+ 1075              		.loc 1 347 9 view .LVU352
+ 1076              		.loc 1 347 31 is_stmt 0 view .LVU353
+ 1077 0134 0A4B     		ldr	r3, .L72+12
+ 1078 0136 1B5D     		ldrb	r3, [r3, r4]	@ zero_extendqisi2
+ 1079              		.loc 1 347 12 view .LVU354
+ 1080 0138 002B     		cmp	r3, #0
+ 1081 013a F8D0     		beq	.L60
+ 348:modules/motor/DJImotor/dji_motor.c ****         {
+ 349:modules/motor/DJImotor/dji_motor.c ****             CANTransmit(&sender_assignment[i], 1);
+ 1082              		.loc 1 349 13 is_stmt 1 view .LVU355
+ 1083 013c 04EB8400 		add	r0, r4, r4, lsl #2
+ 1084 0140 00EB0010 		add	r0, r0, r0, lsl #4
+ 1085 0144 B7EE000A 		vmov.f32	s0, #1.0e+0
+ 1086 0148 024B     		ldr	r3, .L72
+ 1087 014a 1844     		add	r0, r0, r3
+ 1088 014c FFF7FEFF 		bl	CANTransmit
+ 1089              	.LVL89:
+ 1090 0150 EDE7     		b	.L60
+ 1091              	.L71:
+ 1092              	.LBE7:
+ 350:modules/motor/DJImotor/dji_motor.c ****         }
+ 351:modules/motor/DJImotor/dji_motor.c ****     }
+ 352:modules/motor/DJImotor/dji_motor.c **** }
+ 1093              		.loc 1 352 1 is_stmt 0 view .LVU356
+ 1094 0152 70BD     		pop	{r4, r5, r6, pc}
+ 1095              	.LVL90:
+ 1096              	.L73:
+ 1097              		.loc 1 352 1 view .LVU357
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 29
+
+
+ 1098              		.align	2
+ 1099              	.L72:
+ 1100 0154 00000000 		.word	sender_assignment
+ 1101 0158 00000000 		.word	idx
+ 1102 015c 00000000 		.word	dji_motor_instance
+ 1103 0160 00000000 		.word	sender_enable_flag
+ 1104              		.cfi_endproc
+ 1105              	.LFE406:
+ 1107              		.section	.bss.sender_enable_flag,"aw",%nobits
+ 1108              		.align	2
+ 1111              	sender_enable_flag:
+ 1112 0000 00000000 		.space	9
+ 1112      00000000 
+ 1112      00
+ 1113              		.section	.data.sender_assignment,"aw"
+ 1114              		.align	2
+ 1117              	sender_assignment:
+ 1118 0000 00000000 		.word	hfdcan1
+ 1119 0004 FF010000 		.word	511
+ 1120 0008 00000000 		.word	0
+ 1121 000c 00000000 		.word	0
+ 1122 0010 00000800 		.word	524288
+ 1123 0014 00000000 		.space	4
+ 1124 0018 00000000 		.word	0
+ 1125 001c 00000000 		.word	0
+ 1126 0020 00000000 		.space	8
+ 1126      00000000 
+ 1127 0028 00000000 		.space	8
+ 1127      00000000 
+ 1128 0030 0000     		.ascii	"\000\000"
+ 1129 0032 00000000 		.space	6
+ 1129      0000
+ 1130 0038 00000000 		.space	29
+ 1130      00000000 
+ 1130      00000000 
+ 1130      00000000 
+ 1130      00000000 
+ 1131 0055 00000000 		.4byte	hfdcan1
+ 1132 0059 00020000 		.4byte	512
+ 1133 005d 00000000 		.4byte	0
+ 1134 0061 00000000 		.4byte	0
+ 1135 0065 00000800 		.4byte	524288
+ 1136 0069 00000000 		.space	4
+ 1137 006d 00000000 		.4byte	0
+ 1138 0071 00000000 		.4byte	0
+ 1139 0075 00000000 		.space	8
+ 1139      00000000 
+ 1140 007d 00000000 		.space	8
+ 1140      00000000 
+ 1141 0085 0000     		.ascii	"\000\000"
+ 1142 0087 00000000 		.space	6
+ 1142      0000
+ 1143 008d 00000000 		.space	29
+ 1143      00000000 
+ 1143      00000000 
+ 1143      00000000 
+ 1143      00000000 
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 30
+
+
+ 1144 00aa 00000000 		.4byte	hfdcan1
+ 1145 00ae FF020000 		.4byte	767
+ 1146 00b2 00000000 		.4byte	0
+ 1147 00b6 00000000 		.4byte	0
+ 1148 00ba 00000800 		.4byte	524288
+ 1149 00be 00000000 		.space	4
+ 1150 00c2 00000000 		.4byte	0
+ 1151 00c6 00000000 		.4byte	0
+ 1152 00ca 00000000 		.space	8
+ 1152      00000000 
+ 1153 00d2 00000000 		.space	8
+ 1153      00000000 
+ 1154 00da 0000     		.ascii	"\000\000"
+ 1155 00dc 00000000 		.space	6
+ 1155      0000
+ 1156 00e2 00000000 		.space	29
+ 1156      00000000 
+ 1156      00000000 
+ 1156      00000000 
+ 1156      00000000 
+ 1157 00ff 00000000 		.4byte	hfdcan2
+ 1158 0103 FF010000 		.4byte	511
+ 1159 0107 00000000 		.4byte	0
+ 1160 010b 00000000 		.4byte	0
+ 1161 010f 00000800 		.4byte	524288
+ 1162 0113 00000000 		.space	4
+ 1163 0117 00000000 		.4byte	0
+ 1164 011b 00000000 		.4byte	0
+ 1165 011f 00000000 		.space	8
+ 1165      00000000 
+ 1166 0127 00000000 		.space	8
+ 1166      00000000 
+ 1167 012f 0000     		.ascii	"\000\000"
+ 1168 0131 00000000 		.space	6
+ 1168      0000
+ 1169 0137 00000000 		.space	29
+ 1169      00000000 
+ 1169      00000000 
+ 1169      00000000 
+ 1169      00000000 
+ 1170 0154 00000000 		.word	hfdcan2
+ 1171 0158 00020000 		.word	512
+ 1172 015c 00000000 		.word	0
+ 1173 0160 00000000 		.word	0
+ 1174 0164 00000800 		.word	524288
+ 1175 0168 00000000 		.space	4
+ 1176 016c 00000000 		.word	0
+ 1177 0170 00000000 		.word	0
+ 1178 0174 00000000 		.space	8
+ 1178      00000000 
+ 1179 017c 00000000 		.space	8
+ 1179      00000000 
+ 1180 0184 0000     		.ascii	"\000\000"
+ 1181 0186 00000000 		.space	6
+ 1181      0000
+ 1182 018c 00000000 		.space	29
+ 1182      00000000 
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 31
+
+
+ 1182      00000000 
+ 1182      00000000 
+ 1182      00000000 
+ 1183 01a9 00000000 		.4byte	hfdcan2
+ 1184 01ad FF020000 		.4byte	767
+ 1185 01b1 00000000 		.4byte	0
+ 1186 01b5 00000000 		.4byte	0
+ 1187 01b9 00000800 		.4byte	524288
+ 1188 01bd 00000000 		.space	4
+ 1189 01c1 00000000 		.4byte	0
+ 1190 01c5 00000000 		.4byte	0
+ 1191 01c9 00000000 		.space	8
+ 1191      00000000 
+ 1192 01d1 00000000 		.space	8
+ 1192      00000000 
+ 1193 01d9 0000     		.ascii	"\000\000"
+ 1194 01db 00000000 		.space	6
+ 1194      0000
+ 1195 01e1 00000000 		.space	29
+ 1195      00000000 
+ 1195      00000000 
+ 1195      00000000 
+ 1195      00000000 
+ 1196 01fe 00000000 		.4byte	hfdcan3
+ 1197 0202 FF010000 		.4byte	511
+ 1198 0206 00000000 		.4byte	0
+ 1199 020a 00000000 		.4byte	0
+ 1200 020e 00000800 		.4byte	524288
+ 1201 0212 00000000 		.space	4
+ 1202 0216 00000000 		.4byte	0
+ 1203 021a 00000000 		.4byte	0
+ 1204 021e 00000000 		.space	8
+ 1204      00000000 
+ 1205 0226 00000000 		.space	8
+ 1205      00000000 
+ 1206 022e 0000     		.ascii	"\000\000"
+ 1207 0230 00000000 		.space	6
+ 1207      0000
+ 1208 0236 00000000 		.space	29
+ 1208      00000000 
+ 1208      00000000 
+ 1208      00000000 
+ 1208      00000000 
+ 1209 0253 00000000 		.4byte	hfdcan3
+ 1210 0257 00020000 		.4byte	512
+ 1211 025b 00000000 		.4byte	0
+ 1212 025f 00000000 		.4byte	0
+ 1213 0263 00000800 		.4byte	524288
+ 1214 0267 00000000 		.space	4
+ 1215 026b 00000000 		.4byte	0
+ 1216 026f 00000000 		.4byte	0
+ 1217 0273 00000000 		.space	8
+ 1217      00000000 
+ 1218 027b 00000000 		.space	8
+ 1218      00000000 
+ 1219 0283 0000     		.ascii	"\000\000"
+ 1220 0285 00000000 		.space	6
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 32
+
+
+ 1220      0000
+ 1221 028b 00000000 		.space	29
+ 1221      00000000 
+ 1221      00000000 
+ 1221      00000000 
+ 1221      00000000 
+ 1222 02a8 00000000 		.word	hfdcan3
+ 1223 02ac FF020000 		.word	767
+ 1224 02b0 00000000 		.word	0
+ 1225 02b4 00000000 		.word	0
+ 1226 02b8 00000800 		.word	524288
+ 1227 02bc 00000000 		.space	4
+ 1228 02c0 00000000 		.word	0
+ 1229 02c4 00000000 		.word	0
+ 1230 02c8 00000000 		.space	8
+ 1230      00000000 
+ 1231 02d0 00000000 		.space	8
+ 1231      00000000 
+ 1232 02d8 0000     		.ascii	"\000\000"
+ 1233 02da 00000000 		.space	6
+ 1233      0000
+ 1234 02e0 00000000 		.space	29
+ 1234      00000000 
+ 1234      00000000 
+ 1234      00000000 
+ 1234      00000000 
+ 1235              		.section	.bss.dji_motor_instance,"aw",%nobits
+ 1236              		.align	2
+ 1239              	dji_motor_instance:
+ 1240 0000 00000000 		.space	48
+ 1240      00000000 
+ 1240      00000000 
+ 1240      00000000 
+ 1240      00000000 
+ 1241              		.section	.bss.idx,"aw",%nobits
+ 1244              	idx:
+ 1245 0000 00       		.space	1
+ 1246              		.text
+ 1247              	.Letext0:
+ 1248              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 1249              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 1250              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 1251              		.file 5 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h7xx.h"
+ 1252              		.file 6 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 1253              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 1254              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_fdcan.h"
+ 1255              		.file 9 "Core/Inc/fdcan.h"
+ 1256              		.file 10 "bsp/can/bsp_can.h"
+ 1257              		.file 11 "modules/algorithm/controller.h"
+ 1258              		.file 12 "modules/motor/motor_def.h"
+ 1259              		.file 13 "modules/daemon/daemon.h"
+ 1260              		.file 14 "modules/motor/DJImotor/dji_motor.h"
+ 1261              		.file 15 "bsp/dwt/bsp_dwt.h"
+ 1262              		.file 16 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ 1263              		.file 17 "D:/msys2/mingw64/arm-none-eabi/include/stdlib.h"
+ 1264              		.file 18 "<built-in>"
+ARM GAS  C:\WINDOWS\ccynNzvQ.s 			page 33
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 dji_motor.c
+C:\WINDOWS\ccynNzvQ.s:20     .text.MotorSenderGrouping:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:25     .text.MotorSenderGrouping:00000000 MotorSenderGrouping
+C:\WINDOWS\ccynNzvQ.s:283    .text.MotorSenderGrouping:000000f4 $d
+C:\WINDOWS\ccynNzvQ.s:1111   .bss.sender_enable_flag:00000000 sender_enable_flag
+C:\WINDOWS\ccynNzvQ.s:1244   .bss.idx:00000000 idx
+C:\WINDOWS\ccynNzvQ.s:1239   .bss.dji_motor_instance:00000000 dji_motor_instance
+C:\WINDOWS\ccynNzvQ.s:292    .text.DJIMotorLostCallback:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:297    .text.DJIMotorLostCallback:00000000 DJIMotorLostCallback
+C:\WINDOWS\ccynNzvQ.s:314    .text.DecodeDJIMotor:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:319    .text.DecodeDJIMotor:00000000 DecodeDJIMotor
+C:\WINDOWS\ccynNzvQ.s:475    .text.DecodeDJIMotor:000000f4 $d
+C:\WINDOWS\ccynNzvQ.s:484    .text.DJIMotorChangeFeed:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:490    .text.DJIMotorChangeFeed:00000000 DJIMotorChangeFeed
+C:\WINDOWS\ccynNzvQ.s:524    .text.DJIMotorStop:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:530    .text.DJIMotorStop:00000000 DJIMotorStop
+C:\WINDOWS\ccynNzvQ.s:548    .text.DJIMotorEnable:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:554    .text.DJIMotorEnable:00000000 DJIMotorEnable
+C:\WINDOWS\ccynNzvQ.s:572    .text.DJIMotorInit:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:578    .text.DJIMotorInit:00000000 DJIMotorInit
+C:\WINDOWS\ccynNzvQ.s:723    .text.DJIMotorInit:000000c0 $d
+C:\WINDOWS\ccynNzvQ.s:731    .text.DJIMotorOuterLoop:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:737    .text.DJIMotorOuterLoop:00000000 DJIMotorOuterLoop
+C:\WINDOWS\ccynNzvQ.s:754    .text.DJIMotorSetRef:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:760    .text.DJIMotorSetRef:00000000 DJIMotorSetRef
+C:\WINDOWS\ccynNzvQ.s:777    .text.DJIMotorControl:00000000 $t
+C:\WINDOWS\ccynNzvQ.s:783    .text.DJIMotorControl:00000000 DJIMotorControl
+C:\WINDOWS\ccynNzvQ.s:1100   .text.DJIMotorControl:00000154 $d
+C:\WINDOWS\ccynNzvQ.s:1117   .data.sender_assignment:00000000 sender_assignment
+C:\WINDOWS\ccynNzvQ.s:1108   .bss.sender_enable_flag:00000000 $d
+C:\WINDOWS\ccynNzvQ.s:1114   .data.sender_assignment:00000000 $d
+C:\WINDOWS\ccynNzvQ.s:1236   .bss.dji_motor_instance:00000000 $d
+C:\WINDOWS\ccynNzvQ.s:1245   .bss.idx:00000000 $d
+
+UNDEFINED SYMBOLS
+hfdcan1
+hfdcan2
+DaemonReload
+DWT_GetDeltaT
+malloc
+memset
+PIDInit
+CANRegister
+DaemonRegister
+PIDCalculate
+CANTransmit
+hfdcan3

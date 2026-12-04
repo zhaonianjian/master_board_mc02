@@ -1,0 +1,9 @@
+{
+    // 原配置指向 D:\MSYS64\MINGW64\BIN, 但那个目录下没有 openocd.exe(只有 ucrt64 里有),
+    // 而且两套工具链版本不同(MINGW64 是 GCC 13.3.0 / UCRT64 是 GCC 16.1.0)。
+    // 本工程按 ucrt64 构建, 这里统一改过来。
+    "cortex-debug.armToolchainPath": "D:\\msys2\\ucrt64\\bin",
+    "cortex-debug.openocdPath": "D:\\msys2\\ucrt64\\bin\\openocd.exe",
+    // cortex-debug 用 servertype: "jlink" 调试时需要指定 GDB Server
+    "cortex-debug.JLinkGDBServerPath": "D:\\JLink_V722b\\JLinkGDBServerCL.exe"
+}

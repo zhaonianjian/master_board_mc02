@@ -1,0 +1,375 @@
+ARM GAS  C:\WINDOWS\ccfIoiDY.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"dma.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "Core/Src/dma.c"
+  19              		.section	.text.MX_DMA_Init,"ax",%progbits
+  20              		.align	1
+  21              		.global	MX_DMA_Init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	MX_DMA_Init:
+  27              	.LFB350:
+   1:Core/Src/dma.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/dma.c **** /**
+   3:Core/Src/dma.c ****   ******************************************************************************
+   4:Core/Src/dma.c ****   * @file    dma.c
+   5:Core/Src/dma.c ****   * @brief   This file provides code for the configuration
+   6:Core/Src/dma.c ****   *          of all the requested memory to memory DMA transfers.
+   7:Core/Src/dma.c ****   ******************************************************************************
+   8:Core/Src/dma.c ****   * @attention
+   9:Core/Src/dma.c ****   *
+  10:Core/Src/dma.c ****   * Copyright (c) 2024 STMicroelectronics.
+  11:Core/Src/dma.c ****   * All rights reserved.
+  12:Core/Src/dma.c ****   *
+  13:Core/Src/dma.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:Core/Src/dma.c ****   * in the root directory of this software component.
+  15:Core/Src/dma.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:Core/Src/dma.c ****   *
+  17:Core/Src/dma.c ****   ******************************************************************************
+  18:Core/Src/dma.c ****   */
+  19:Core/Src/dma.c **** /* USER CODE END Header */
+  20:Core/Src/dma.c **** 
+  21:Core/Src/dma.c **** /* Includes ------------------------------------------------------------------*/
+  22:Core/Src/dma.c **** #include "dma.h"
+  23:Core/Src/dma.c **** 
+  24:Core/Src/dma.c **** /* USER CODE BEGIN 0 */
+  25:Core/Src/dma.c **** 
+  26:Core/Src/dma.c **** /* USER CODE END 0 */
+  27:Core/Src/dma.c **** 
+  28:Core/Src/dma.c **** /*----------------------------------------------------------------------------*/
+  29:Core/Src/dma.c **** /* Configure DMA                                                              */
+  30:Core/Src/dma.c **** /*----------------------------------------------------------------------------*/
+  31:Core/Src/dma.c **** 
+ARM GAS  C:\WINDOWS\ccfIoiDY.s 			page 2
+
+
+  32:Core/Src/dma.c **** /* USER CODE BEGIN 1 */
+  33:Core/Src/dma.c **** 
+  34:Core/Src/dma.c **** /* USER CODE END 1 */
+  35:Core/Src/dma.c **** 
+  36:Core/Src/dma.c **** /**
+  37:Core/Src/dma.c ****   * Enable DMA controller clock
+  38:Core/Src/dma.c ****   */
+  39:Core/Src/dma.c **** void MX_DMA_Init(void)
+  40:Core/Src/dma.c **** {
+  28              		.loc 1 40 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 8
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 00B5     		push	{lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 4
+  35              		.cfi_offset 14, -4
+  36 0002 83B0     		sub	sp, sp, #12
+  37              	.LCFI1:
+  38              		.cfi_def_cfa_offset 16
+  41:Core/Src/dma.c **** 
+  42:Core/Src/dma.c ****   /* DMA controller clock enable */
+  43:Core/Src/dma.c ****   __HAL_RCC_DMA1_CLK_ENABLE();
+  39              		.loc 1 43 3 view .LVU1
+  40              	.LBB2:
+  41              		.loc 1 43 3 view .LVU2
+  42              		.loc 1 43 3 view .LVU3
+  43 0004 4D4B     		ldr	r3, .L3
+  44 0006 D3F8D820 		ldr	r2, [r3, #216]
+  45 000a 42F00102 		orr	r2, r2, #1
+  46 000e C3F8D820 		str	r2, [r3, #216]
+  47              		.loc 1 43 3 view .LVU4
+  48 0012 D3F8D820 		ldr	r2, [r3, #216]
+  49 0016 02F00102 		and	r2, r2, #1
+  50 001a 0092     		str	r2, [sp]
+  51              		.loc 1 43 3 view .LVU5
+  52 001c 009A     		ldr	r2, [sp]
+  53              	.LBE2:
+  54              		.loc 1 43 3 view .LVU6
+  44:Core/Src/dma.c ****   __HAL_RCC_DMA2_CLK_ENABLE();
+  55              		.loc 1 44 3 view .LVU7
+  56              	.LBB3:
+  57              		.loc 1 44 3 view .LVU8
+  58              		.loc 1 44 3 view .LVU9
+  59 001e D3F8D820 		ldr	r2, [r3, #216]
+  60 0022 42F00202 		orr	r2, r2, #2
+  61 0026 C3F8D820 		str	r2, [r3, #216]
+  62              		.loc 1 44 3 view .LVU10
+  63 002a D3F8D830 		ldr	r3, [r3, #216]
+  64 002e 03F00203 		and	r3, r3, #2
+  65 0032 0193     		str	r3, [sp, #4]
+  66              		.loc 1 44 3 view .LVU11
+  67 0034 019B     		ldr	r3, [sp, #4]
+  68              	.LBE3:
+  69              		.loc 1 44 3 view .LVU12
+  45:Core/Src/dma.c **** 
+  46:Core/Src/dma.c ****   /* DMA interrupt init */
+ARM GAS  C:\WINDOWS\ccfIoiDY.s 			page 3
+
+
+  47:Core/Src/dma.c ****   /* DMA1_Stream0_IRQn interrupt configuration */
+  48:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 5, 0);
+  70              		.loc 1 48 3 view .LVU13
+  71 0036 0022     		movs	r2, #0
+  72 0038 0521     		movs	r1, #5
+  73 003a 0B20     		movs	r0, #11
+  74 003c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+  75              	.LVL0:
+  49:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
+  76              		.loc 1 49 3 view .LVU14
+  77 0040 0B20     		movs	r0, #11
+  78 0042 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+  79              	.LVL1:
+  50:Core/Src/dma.c ****   /* DMA1_Stream1_IRQn interrupt configuration */
+  51:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 5, 0);
+  80              		.loc 1 51 3 view .LVU15
+  81 0046 0022     		movs	r2, #0
+  82 0048 0521     		movs	r1, #5
+  83 004a 0C20     		movs	r0, #12
+  84 004c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+  85              	.LVL2:
+  52:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
+  86              		.loc 1 52 3 view .LVU16
+  87 0050 0C20     		movs	r0, #12
+  88 0052 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+  89              	.LVL3:
+  53:Core/Src/dma.c ****   /* DMA1_Stream2_IRQn interrupt configuration */
+  54:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA1_Stream2_IRQn, 5, 0);
+  90              		.loc 1 54 3 view .LVU17
+  91 0056 0022     		movs	r2, #0
+  92 0058 0521     		movs	r1, #5
+  93 005a 0D20     		movs	r0, #13
+  94 005c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+  95              	.LVL4:
+  55:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA1_Stream2_IRQn);
+  96              		.loc 1 55 3 view .LVU18
+  97 0060 0D20     		movs	r0, #13
+  98 0062 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+  99              	.LVL5:
+  56:Core/Src/dma.c ****   /* DMA1_Stream3_IRQn interrupt configuration */
+  57:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA1_Stream3_IRQn, 5, 0);
+ 100              		.loc 1 57 3 view .LVU19
+ 101 0066 0022     		movs	r2, #0
+ 102 0068 0521     		movs	r1, #5
+ 103 006a 0E20     		movs	r0, #14
+ 104 006c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 105              	.LVL6:
+  58:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA1_Stream3_IRQn);
+ 106              		.loc 1 58 3 view .LVU20
+ 107 0070 0E20     		movs	r0, #14
+ 108 0072 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 109              	.LVL7:
+  59:Core/Src/dma.c ****   /* DMA1_Stream4_IRQn interrupt configuration */
+  60:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA1_Stream4_IRQn, 5, 0);
+ 110              		.loc 1 60 3 view .LVU21
+ 111 0076 0022     		movs	r2, #0
+ 112 0078 0521     		movs	r1, #5
+ARM GAS  C:\WINDOWS\ccfIoiDY.s 			page 4
+
+
+ 113 007a 0F20     		movs	r0, #15
+ 114 007c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 115              	.LVL8:
+  61:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA1_Stream4_IRQn);
+ 116              		.loc 1 61 3 view .LVU22
+ 117 0080 0F20     		movs	r0, #15
+ 118 0082 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 119              	.LVL9:
+  62:Core/Src/dma.c ****   /* DMA1_Stream5_IRQn interrupt configuration */
+  63:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA1_Stream5_IRQn, 5, 0);
+ 120              		.loc 1 63 3 view .LVU23
+ 121 0086 0022     		movs	r2, #0
+ 122 0088 0521     		movs	r1, #5
+ 123 008a 1020     		movs	r0, #16
+ 124 008c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 125              	.LVL10:
+  64:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA1_Stream5_IRQn);
+ 126              		.loc 1 64 3 view .LVU24
+ 127 0090 1020     		movs	r0, #16
+ 128 0092 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 129              	.LVL11:
+  65:Core/Src/dma.c ****   /* DMA1_Stream6_IRQn interrupt configuration */
+  66:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA1_Stream6_IRQn, 5, 0);
+ 130              		.loc 1 66 3 view .LVU25
+ 131 0096 0022     		movs	r2, #0
+ 132 0098 0521     		movs	r1, #5
+ 133 009a 1120     		movs	r0, #17
+ 134 009c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 135              	.LVL12:
+  67:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA1_Stream6_IRQn);
+ 136              		.loc 1 67 3 view .LVU26
+ 137 00a0 1120     		movs	r0, #17
+ 138 00a2 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 139              	.LVL13:
+  68:Core/Src/dma.c ****   /* DMA1_Stream7_IRQn interrupt configuration */
+  69:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA1_Stream7_IRQn, 5, 0);
+ 140              		.loc 1 69 3 view .LVU27
+ 141 00a6 0022     		movs	r2, #0
+ 142 00a8 0521     		movs	r1, #5
+ 143 00aa 2F20     		movs	r0, #47
+ 144 00ac FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 145              	.LVL14:
+  70:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA1_Stream7_IRQn);
+ 146              		.loc 1 70 3 view .LVU28
+ 147 00b0 2F20     		movs	r0, #47
+ 148 00b2 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 149              	.LVL15:
+  71:Core/Src/dma.c ****   /* DMA2_Stream0_IRQn interrupt configuration */
+  72:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 5, 0);
+ 150              		.loc 1 72 3 view .LVU29
+ 151 00b6 0022     		movs	r2, #0
+ 152 00b8 0521     		movs	r1, #5
+ 153 00ba 3820     		movs	r0, #56
+ 154 00bc FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 155              	.LVL16:
+  73:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn);
+ 156              		.loc 1 73 3 view .LVU30
+ARM GAS  C:\WINDOWS\ccfIoiDY.s 			page 5
+
+
+ 157 00c0 3820     		movs	r0, #56
+ 158 00c2 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 159              	.LVL17:
+  74:Core/Src/dma.c ****   /* DMA2_Stream1_IRQn interrupt configuration */
+  75:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA2_Stream1_IRQn, 5, 0);
+ 160              		.loc 1 75 3 view .LVU31
+ 161 00c6 0022     		movs	r2, #0
+ 162 00c8 0521     		movs	r1, #5
+ 163 00ca 3920     		movs	r0, #57
+ 164 00cc FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 165              	.LVL18:
+  76:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA2_Stream1_IRQn);
+ 166              		.loc 1 76 3 view .LVU32
+ 167 00d0 3920     		movs	r0, #57
+ 168 00d2 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 169              	.LVL19:
+  77:Core/Src/dma.c ****   /* DMA2_Stream2_IRQn interrupt configuration */
+  78:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA2_Stream2_IRQn, 5, 0);
+ 170              		.loc 1 78 3 view .LVU33
+ 171 00d6 0022     		movs	r2, #0
+ 172 00d8 0521     		movs	r1, #5
+ 173 00da 3A20     		movs	r0, #58
+ 174 00dc FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 175              	.LVL20:
+  79:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA2_Stream2_IRQn);
+ 176              		.loc 1 79 3 view .LVU34
+ 177 00e0 3A20     		movs	r0, #58
+ 178 00e2 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 179              	.LVL21:
+  80:Core/Src/dma.c ****   /* DMA2_Stream3_IRQn interrupt configuration */
+  81:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA2_Stream3_IRQn, 5, 0);
+ 180              		.loc 1 81 3 view .LVU35
+ 181 00e6 0022     		movs	r2, #0
+ 182 00e8 0521     		movs	r1, #5
+ 183 00ea 3B20     		movs	r0, #59
+ 184 00ec FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 185              	.LVL22:
+  82:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA2_Stream3_IRQn);
+ 186              		.loc 1 82 3 view .LVU36
+ 187 00f0 3B20     		movs	r0, #59
+ 188 00f2 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 189              	.LVL23:
+  83:Core/Src/dma.c ****   /* DMA2_Stream4_IRQn interrupt configuration */
+  84:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA2_Stream4_IRQn, 5, 0);
+ 190              		.loc 1 84 3 view .LVU37
+ 191 00f6 0022     		movs	r2, #0
+ 192 00f8 0521     		movs	r1, #5
+ 193 00fa 3C20     		movs	r0, #60
+ 194 00fc FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 195              	.LVL24:
+  85:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA2_Stream4_IRQn);
+ 196              		.loc 1 85 3 view .LVU38
+ 197 0100 3C20     		movs	r0, #60
+ 198 0102 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 199              	.LVL25:
+  86:Core/Src/dma.c ****   /* DMA2_Stream5_IRQn interrupt configuration */
+  87:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA2_Stream5_IRQn, 5, 0);
+ARM GAS  C:\WINDOWS\ccfIoiDY.s 			page 6
+
+
+ 200              		.loc 1 87 3 view .LVU39
+ 201 0106 0022     		movs	r2, #0
+ 202 0108 0521     		movs	r1, #5
+ 203 010a 4420     		movs	r0, #68
+ 204 010c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 205              	.LVL26:
+  88:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA2_Stream5_IRQn);
+ 206              		.loc 1 88 3 view .LVU40
+ 207 0110 4420     		movs	r0, #68
+ 208 0112 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 209              	.LVL27:
+  89:Core/Src/dma.c ****   /* DMA2_Stream6_IRQn interrupt configuration */
+  90:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA2_Stream6_IRQn, 5, 0);
+ 210              		.loc 1 90 3 view .LVU41
+ 211 0116 0022     		movs	r2, #0
+ 212 0118 0521     		movs	r1, #5
+ 213 011a 4520     		movs	r0, #69
+ 214 011c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 215              	.LVL28:
+  91:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA2_Stream6_IRQn);
+ 216              		.loc 1 91 3 view .LVU42
+ 217 0120 4520     		movs	r0, #69
+ 218 0122 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 219              	.LVL29:
+  92:Core/Src/dma.c ****   /* DMA2_Stream7_IRQn interrupt configuration */
+  93:Core/Src/dma.c ****   HAL_NVIC_SetPriority(DMA2_Stream7_IRQn, 5, 0);
+ 220              		.loc 1 93 3 view .LVU43
+ 221 0126 0022     		movs	r2, #0
+ 222 0128 0521     		movs	r1, #5
+ 223 012a 4620     		movs	r0, #70
+ 224 012c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 225              	.LVL30:
+  94:Core/Src/dma.c ****   HAL_NVIC_EnableIRQ(DMA2_Stream7_IRQn);
+ 226              		.loc 1 94 3 view .LVU44
+ 227 0130 4620     		movs	r0, #70
+ 228 0132 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 229              	.LVL31:
+  95:Core/Src/dma.c **** 
+  96:Core/Src/dma.c **** }
+ 230              		.loc 1 96 1 is_stmt 0 view .LVU45
+ 231 0136 03B0     		add	sp, sp, #12
+ 232              	.LCFI2:
+ 233              		.cfi_def_cfa_offset 4
+ 234              		@ sp needed
+ 235 0138 5DF804FB 		ldr	pc, [sp], #4
+ 236              	.L4:
+ 237              		.align	2
+ 238              	.L3:
+ 239 013c 00440258 		.word	1476543488
+ 240              		.cfi_endproc
+ 241              	.LFE350:
+ 243              		.text
+ 244              	.Letext0:
+ 245              		.file 2 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 246              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 247              		.file 4 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 248              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_cortex.h"
+ARM GAS  C:\WINDOWS\ccfIoiDY.s 			page 7
+
+
+ARM GAS  C:\WINDOWS\ccfIoiDY.s 			page 8
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 dma.c
+C:\WINDOWS\ccfIoiDY.s:20     .text.MX_DMA_Init:00000000 $t
+C:\WINDOWS\ccfIoiDY.s:26     .text.MX_DMA_Init:00000000 MX_DMA_Init
+C:\WINDOWS\ccfIoiDY.s:239    .text.MX_DMA_Init:0000013c $d
+
+UNDEFINED SYMBOLS
+HAL_NVIC_SetPriority
+HAL_NVIC_EnableIRQ

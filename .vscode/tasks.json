@@ -1,0 +1,44 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // 仿照 D:\spr\moulde_test_motor\2026-engineer\Engineer_arm\.vscode\tasks.json
+    // 本工程用 J-Link, 所以去掉了 download dap; 对应的 Makefile 目标只有 download_jlink。
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "make -j16",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            // 机器上装了两套 ARM 工具链, 必须让 ucrt64(GCC 16)排在前面。
+            // 否则按系统 PATH 顺序可能命中另一套, 编译器会静默失败(只报 Error 1/127, 没有具体信息)。
+            // 命令行里手动构建时, 也建议用 MSYS2 UCRT64 的终端。
+            "options": {
+                "env": {
+                    "PATH": "D:\\msys2\\ucrt64\\bin;D:\\msys2\\usr\\bin;${env:PATH}"
+                }
+            }
+        },
+        {
+            "label": "download jlink",
+            "type": "shell",
+            "command": "make -j16 ; make download_jlink",
+            "problemMatcher": [],
+            "options": {
+                "env": {
+                    "PATH": "D:\\msys2\\ucrt64\\bin;D:\\msys2\\usr\\bin;${env:PATH}"
+                }
+            }
+        },
+        {
+            "label": "log",
+            "type": "shell",
+            "command": "JLinkRTTClient.exe",
+            "args": [],
+            "problemMatcher": []
+        }
+    ]
+}

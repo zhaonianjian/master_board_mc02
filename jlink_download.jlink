@@ -1,0 +1,17 @@
+// 一键烧录脚本 (供 make download_jlink 使用)
+// 目标: J-Link + STM32H723VGTx, 通过 SWD 下载
+// 仿照 Engineer_arm 的 jlink_download.jlink, device 与 hex 文件名已改成本工程的
+device STM32H723VG
+si SWD
+speed 4000
+connect
+// 先复位并停机:J-Link 会用 DEMCR.VC_CORERESET 在复位向量处就停住内核。
+// ! 少了这句,当 flash 为空或内容损坏时,内核复位后取到全 0xFF 的向量表会立刻
+//   lockup(PC=0xFFFFFFFE),J-Link 的 flash 算法(RAMCode)没有可执行状态,于是报
+//   "Failed to execute RAMCode for chip erase" / "Programming failed"。
+//   板子上本来有正常程序时不会触发,只有空片或刷坏过才会暴露。
+r
+loadfile build/Basic_Framework_MC02.hex
+r
+g
+q

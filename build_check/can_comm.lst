@@ -1,0 +1,831 @@
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"can_comm.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/can_comm/can_comm.c"
+  19              		.section	.text.CANCommResetRx,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	CANCommResetRx:
+  26              	.LVL0:
+  27              	.LFB353:
+   1:modules/can_comm/can_comm.c **** #include "can_comm.h"
+   2:modules/can_comm/can_comm.c **** #include "memory.h"
+   3:modules/can_comm/can_comm.c **** #include "stdlib.h"
+   4:modules/can_comm/can_comm.c **** #include "crc8.h"
+   5:modules/can_comm/can_comm.c **** #include "bsp_dwt.h"
+   6:modules/can_comm/can_comm.c **** #include "bsp_log.h"
+   7:modules/can_comm/can_comm.c **** 
+   8:modules/can_comm/can_comm.c **** /**
+   9:modules/can_comm/can_comm.c ****  * @brief 重置CAN comm的接收状态和buffer
+  10:modules/can_comm/can_comm.c ****  *
+  11:modules/can_comm/can_comm.c ****  * @param ins 需要重置的实例
+  12:modules/can_comm/can_comm.c ****  */
+  13:modules/can_comm/can_comm.c **** static void CANCommResetRx(CANCommInstance *ins)
+  14:modules/can_comm/can_comm.c **** {
+  28              		.loc 1 14 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 14 1 is_stmt 0 view .LVU1
+  33 0000 10B5     		push	{r4, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 4, -8
+  37              		.cfi_offset 14, -4
+  38 0002 0446     		mov	r4, r0
+  15:modules/can_comm/can_comm.c ****     // 当前已经收到的buffer清零
+  16:modules/can_comm/can_comm.c ****     memset(ins->raw_recvbuf, 0, ins->cur_recv_len);
+  39              		.loc 1 16 5 is_stmt 1 view .LVU2
+  40 0004 90F83121 		ldrb	r2, [r0, #305]	@ zero_extendqisi2
+  41 0008 0021     		movs	r1, #0
+  42 000a 6C30     		adds	r0, r0, #108
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 2
+
+
+  43              	.LVL1:
+  44              		.loc 1 16 5 is_stmt 0 view .LVU3
+  45 000c FFF7FEFF 		bl	memset
+  46              	.LVL2:
+  17:modules/can_comm/can_comm.c ****     ins->recv_state = 0;   // 接收状态重置
+  47              		.loc 1 17 5 is_stmt 1 view .LVU4
+  48              		.loc 1 17 21 is_stmt 0 view .LVU5
+  49 0010 0023     		movs	r3, #0
+  50 0012 84F83031 		strb	r3, [r4, #304]
+  18:modules/can_comm/can_comm.c ****     ins->cur_recv_len = 0; // 当前已经收到的长度重置
+  51              		.loc 1 18 5 is_stmt 1 view .LVU6
+  52              		.loc 1 18 23 is_stmt 0 view .LVU7
+  53 0016 84F83131 		strb	r3, [r4, #305]
+  19:modules/can_comm/can_comm.c **** }
+  54              		.loc 1 19 1 view .LVU8
+  55 001a 10BD     		pop	{r4, pc}
+  56              		.loc 1 19 1 view .LVU9
+  57              		.cfi_endproc
+  58              	.LFE353:
+  60              		.section	.text.CANCommLostCallback,"ax",%progbits
+  61              		.align	1
+  62              		.syntax unified
+  63              		.thumb
+  64              		.thumb_func
+  66              	CANCommLostCallback:
+  67              	.LVL3:
+  68              	.LFB355:
+  20:modules/can_comm/can_comm.c **** 
+  21:modules/can_comm/can_comm.c **** /**
+  22:modules/can_comm/can_comm.c ****  * @brief cancomm的接收回调函数
+  23:modules/can_comm/can_comm.c ****  *
+  24:modules/can_comm/can_comm.c ****  * @param _instance
+  25:modules/can_comm/can_comm.c ****  */
+  26:modules/can_comm/can_comm.c **** static void CANCommRxCallback(CANInstance *_instance)
+  27:modules/can_comm/can_comm.c **** {
+  28:modules/can_comm/can_comm.c ****     CANCommInstance *comm = (CANCommInstance *)_instance->id; // 注意写法,将can instance的id�
+  29:modules/can_comm/can_comm.c **** 
+  30:modules/can_comm/can_comm.c ****     /* 当前接收状态判断 */
+  31:modules/can_comm/can_comm.c ****     if (_instance->rx_buff[0] == CAN_COMM_HEADER && comm->recv_state == 0) // 之前尚未开始接
+  32:modules/can_comm/can_comm.c ****     {
+  33:modules/can_comm/can_comm.c ****         if (_instance->rx_buff[1] == comm->recv_data_len) // 如果这一包里的datalen也等于�
+  34:modules/can_comm/can_comm.c ****         {
+  35:modules/can_comm/can_comm.c ****             comm->recv_state = 1; // 设置接收状态为1,说明已经开始接收
+  36:modules/can_comm/can_comm.c ****         }
+  37:modules/can_comm/can_comm.c ****         else
+  38:modules/can_comm/can_comm.c ****             return; // 直接跳过即可
+  39:modules/can_comm/can_comm.c ****     }
+  40:modules/can_comm/can_comm.c **** 
+  41:modules/can_comm/can_comm.c ****     if (comm->recv_state) // 已经收到过帧头
+  42:modules/can_comm/can_comm.c ****     {
+  43:modules/can_comm/can_comm.c ****         // 如果已经接收到的长度加上当前一包的长度大于总buf len,说明接收�
+  44:modules/can_comm/can_comm.c ****         if (comm->cur_recv_len + _instance->rx_len > comm->recv_buf_len)
+  45:modules/can_comm/can_comm.c ****         {
+  46:modules/can_comm/can_comm.c ****             CANCommResetRx(comm);
+  47:modules/can_comm/can_comm.c ****             return; // 重置状态然后返回
+  48:modules/can_comm/can_comm.c ****         }
+  49:modules/can_comm/can_comm.c **** 
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 3
+
+
+  50:modules/can_comm/can_comm.c ****         // 直接把当前接收到的数据接到buffer后面
+  51:modules/can_comm/can_comm.c ****         memcpy(comm->raw_recvbuf + comm->cur_recv_len, _instance->rx_buff, _instance->rx_len);
+  52:modules/can_comm/can_comm.c ****         comm->cur_recv_len += _instance->rx_len;
+  53:modules/can_comm/can_comm.c **** 
+  54:modules/can_comm/can_comm.c ****         // 收完这一包以后刚好等于总buf len,说明已经收完了
+  55:modules/can_comm/can_comm.c ****         if (comm->cur_recv_len == comm->recv_buf_len)
+  56:modules/can_comm/can_comm.c ****         {
+  57:modules/can_comm/can_comm.c ****             // 如果buff里本tail的位置等于CAN_COMM_TAIL
+  58:modules/can_comm/can_comm.c ****             if (comm->raw_recvbuf[comm->recv_buf_len - 1] == CAN_COMM_TAIL)
+  59:modules/can_comm/can_comm.c ****             { // 通过校验,复制数据到unpack_data中
+  60:modules/can_comm/can_comm.c ****                 if (comm->raw_recvbuf[comm->recv_buf_len - 2] == crc_8(comm->raw_recvbuf + 2, comm-
+  61:modules/can_comm/can_comm.c ****                 { // 数据量大的话考虑使用DMA
+  62:modules/can_comm/can_comm.c ****                     memcpy(comm->unpacked_recv_data, comm->raw_recvbuf + 2, comm->recv_data_len);
+  63:modules/can_comm/can_comm.c ****                     comm->update_flag = 1;           // 数据更新flag置为1
+  64:modules/can_comm/can_comm.c ****                     DaemonReload(comm->comm_daemon); // 重载daemon,避免数据更新后一直不
+  65:modules/can_comm/can_comm.c ****                 }
+  66:modules/can_comm/can_comm.c ****             }
+  67:modules/can_comm/can_comm.c ****             CANCommResetRx(comm);
+  68:modules/can_comm/can_comm.c ****             return; // 重置状态然后返回
+  69:modules/can_comm/can_comm.c ****         }
+  70:modules/can_comm/can_comm.c ****     }
+  71:modules/can_comm/can_comm.c **** }
+  72:modules/can_comm/can_comm.c **** 
+  73:modules/can_comm/can_comm.c **** static void CANCommLostCallback(void *cancomm)
+  74:modules/can_comm/can_comm.c **** {
+  69              		.loc 1 74 1 is_stmt 1 view -0
+  70              		.cfi_startproc
+  71              		@ args = 0, pretend = 0, frame = 0
+  72              		@ frame_needed = 0, uses_anonymous_args = 0
+  73              		.loc 1 74 1 is_stmt 0 view .LVU11
+  74 0000 08B5     		push	{r3, lr}
+  75              	.LCFI1:
+  76              		.cfi_def_cfa_offset 8
+  77              		.cfi_offset 3, -8
+  78              		.cfi_offset 14, -4
+  75:modules/can_comm/can_comm.c ****     CANCommInstance *comm = (CANCommInstance *)cancomm;
+  79              		.loc 1 75 5 is_stmt 1 view .LVU12
+  80              	.LVL4:
+  76:modules/can_comm/can_comm.c ****     CANCommResetRx(comm);
+  81              		.loc 1 76 5 view .LVU13
+  82 0002 FFF7FEFF 		bl	CANCommResetRx
+  83              	.LVL5:
+  77:modules/can_comm/can_comm.c ****     LOGWARNING("[can_comm] can comm rx[%d] lost, reset rx state.", &comm->can_ins->rx_id);
+  84              		.loc 1 77 90 view .LVU14
+  78:modules/can_comm/can_comm.c **** }
+  85              		.loc 1 78 1 is_stmt 0 view .LVU15
+  86 0006 08BD     		pop	{r3, pc}
+  87              		.cfi_endproc
+  88              	.LFE355:
+  90              		.section	.text.CANCommRxCallback,"ax",%progbits
+  91              		.align	1
+  92              		.syntax unified
+  93              		.thumb
+  94              		.thumb_func
+  96              	CANCommRxCallback:
+  97              	.LVL6:
+  98              	.LFB354:
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 4
+
+
+  27:modules/can_comm/can_comm.c ****     CANCommInstance *comm = (CANCommInstance *)_instance->id; // 注意写法,将can instance的id�
+  99              		.loc 1 27 1 is_stmt 1 view -0
+ 100              		.cfi_startproc
+ 101              		@ args = 0, pretend = 0, frame = 0
+ 102              		@ frame_needed = 0, uses_anonymous_args = 0
+  27:modules/can_comm/can_comm.c ****     CANCommInstance *comm = (CANCommInstance *)_instance->id; // 注意写法,将can instance的id�
+ 103              		.loc 1 27 1 is_stmt 0 view .LVU17
+ 104 0000 70B5     		push	{r4, r5, r6, lr}
+ 105              	.LCFI2:
+ 106              		.cfi_def_cfa_offset 16
+ 107              		.cfi_offset 4, -16
+ 108              		.cfi_offset 5, -12
+ 109              		.cfi_offset 6, -8
+ 110              		.cfi_offset 14, -4
+ 111 0002 0446     		mov	r4, r0
+  28:modules/can_comm/can_comm.c **** 
+ 112              		.loc 1 28 5 is_stmt 1 view .LVU18
+  28:modules/can_comm/can_comm.c **** 
+ 113              		.loc 1 28 22 is_stmt 0 view .LVU19
+ 114 0004 D0F85150 		ldr	r5, [r0, #81]	@ unaligned
+ 115              	.LVL7:
+  31:modules/can_comm/can_comm.c ****     {
+ 116              		.loc 1 31 5 is_stmt 1 view .LVU20
+  31:modules/can_comm/can_comm.c ****     {
+ 117              		.loc 1 31 27 is_stmt 0 view .LVU21
+ 118 0008 90F83830 		ldrb	r3, [r0, #56]	@ zero_extendqisi2
+  31:modules/can_comm/can_comm.c ****     {
+ 119              		.loc 1 31 8 view .LVU22
+ 120 000c 732B     		cmp	r3, #115
+ 121 000e 1FD0     		beq	.L11
+ 122              	.L6:
+  41:modules/can_comm/can_comm.c ****     {
+ 123              		.loc 1 41 5 is_stmt 1 view .LVU23
+  41:modules/can_comm/can_comm.c ****     {
+ 124              		.loc 1 41 13 is_stmt 0 view .LVU24
+ 125 0010 95F83031 		ldrb	r3, [r5, #304]	@ zero_extendqisi2
+  41:modules/can_comm/can_comm.c ****     {
+ 126              		.loc 1 41 8 view .LVU25
+ 127 0014 DBB1     		cbz	r3, .L5
+  44:modules/can_comm/can_comm.c ****         {
+ 128              		.loc 1 44 9 is_stmt 1 view .LVU26
+  44:modules/can_comm/can_comm.c ****         {
+ 129              		.loc 1 44 17 is_stmt 0 view .LVU27
+ 130 0016 95F83131 		ldrb	r3, [r5, #305]	@ zero_extendqisi2
+  44:modules/can_comm/can_comm.c ****         {
+ 131              		.loc 1 44 43 view .LVU28
+ 132 001a 94F84820 		ldrb	r2, [r4, #72]	@ zero_extendqisi2
+  44:modules/can_comm/can_comm.c ****         {
+ 133              		.loc 1 44 32 view .LVU29
+ 134 001e 9818     		adds	r0, r3, r2
+ 135              	.LVL8:
+  44:modules/can_comm/can_comm.c ****         {
+ 136              		.loc 1 44 58 view .LVU30
+ 137 0020 95F86B10 		ldrb	r1, [r5, #107]	@ zero_extendqisi2
+  44:modules/can_comm/can_comm.c ****         {
+ 138              		.loc 1 44 12 view .LVU31
+ 139 0024 8842     		cmp	r0, r1
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 5
+
+
+ 140 0026 21DC     		bgt	.L12
+  51:modules/can_comm/can_comm.c ****         comm->cur_recv_len += _instance->rx_len;
+ 141              		.loc 1 51 9 is_stmt 1 view .LVU32
+  51:modules/can_comm/can_comm.c ****         comm->cur_recv_len += _instance->rx_len;
+ 142              		.loc 1 51 16 is_stmt 0 view .LVU33
+ 143 0028 05F16C00 		add	r0, r5, #108
+  51:modules/can_comm/can_comm.c ****         comm->cur_recv_len += _instance->rx_len;
+ 144              		.loc 1 51 9 view .LVU34
+ 145 002c 04F13801 		add	r1, r4, #56
+ 146 0030 1844     		add	r0, r0, r3
+ 147 0032 FFF7FEFF 		bl	memcpy
+ 148              	.LVL9:
+  52:modules/can_comm/can_comm.c **** 
+ 149              		.loc 1 52 9 is_stmt 1 view .LVU35
+  52:modules/can_comm/can_comm.c **** 
+ 150              		.loc 1 52 13 is_stmt 0 view .LVU36
+ 151 0036 95F83131 		ldrb	r3, [r5, #305]	@ zero_extendqisi2
+  52:modules/can_comm/can_comm.c **** 
+ 152              		.loc 1 52 40 view .LVU37
+ 153 003a 94F84820 		ldrb	r2, [r4, #72]	@ zero_extendqisi2
+  52:modules/can_comm/can_comm.c **** 
+ 154              		.loc 1 52 28 view .LVU38
+ 155 003e 1344     		add	r3, r3, r2
+ 156 0040 DBB2     		uxtb	r3, r3
+ 157 0042 85F83131 		strb	r3, [r5, #305]
+  55:modules/can_comm/can_comm.c ****         {
+ 158              		.loc 1 55 9 is_stmt 1 view .LVU39
+  55:modules/can_comm/can_comm.c ****         {
+ 159              		.loc 1 55 39 is_stmt 0 view .LVU40
+ 160 0046 95F86B20 		ldrb	r2, [r5, #107]	@ zero_extendqisi2
+  55:modules/can_comm/can_comm.c ****         {
+ 161              		.loc 1 55 12 view .LVU41
+ 162 004a 9342     		cmp	r3, r2
+ 163 004c 12D0     		beq	.L13
+ 164              	.LVL10:
+ 165              	.L5:
+  71:modules/can_comm/can_comm.c **** 
+ 166              		.loc 1 71 1 view .LVU42
+ 167 004e 70BD     		pop	{r4, r5, r6, pc}
+ 168              	.LVL11:
+ 169              	.L11:
+  31:modules/can_comm/can_comm.c ****     {
+ 170              		.loc 1 31 57 discriminator 1 view .LVU43
+ 171 0050 95F83031 		ldrb	r3, [r5, #304]	@ zero_extendqisi2
+  31:modules/can_comm/can_comm.c ****     {
+ 172              		.loc 1 31 50 discriminator 1 view .LVU44
+ 173 0054 002B     		cmp	r3, #0
+ 174 0056 DBD1     		bne	.L6
+  33:modules/can_comm/can_comm.c ****         {
+ 175              		.loc 1 33 9 is_stmt 1 view .LVU45
+  33:modules/can_comm/can_comm.c ****         {
+ 176              		.loc 1 33 31 is_stmt 0 view .LVU46
+ 177 0058 90F83920 		ldrb	r2, [r0, #57]	@ zero_extendqisi2
+  33:modules/can_comm/can_comm.c ****         {
+ 178              		.loc 1 33 42 view .LVU47
+ 179 005c 95F86A30 		ldrb	r3, [r5, #106]	@ zero_extendqisi2
+  33:modules/can_comm/can_comm.c ****         {
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 6
+
+
+ 180              		.loc 1 33 12 view .LVU48
+ 181 0060 9A42     		cmp	r2, r3
+ 182 0062 F4D1     		bne	.L5
+  35:modules/can_comm/can_comm.c ****         }
+ 183              		.loc 1 35 13 is_stmt 1 view .LVU49
+  35:modules/can_comm/can_comm.c ****         }
+ 184              		.loc 1 35 30 is_stmt 0 view .LVU50
+ 185 0064 0123     		movs	r3, #1
+ 186 0066 85F83031 		strb	r3, [r5, #304]
+ 187 006a D1E7     		b	.L6
+ 188              	.LVL12:
+ 189              	.L12:
+  46:modules/can_comm/can_comm.c ****             return; // 重置状态然后返回
+ 190              		.loc 1 46 13 is_stmt 1 view .LVU51
+ 191 006c 2846     		mov	r0, r5
+ 192 006e FFF7FEFF 		bl	CANCommResetRx
+ 193              	.LVL13:
+  47:modules/can_comm/can_comm.c ****         }
+ 194              		.loc 1 47 13 view .LVU52
+ 195 0072 ECE7     		b	.L5
+ 196              	.L13:
+  58:modules/can_comm/can_comm.c ****             { // 通过校验,复制数据到unpack_data中
+ 197              		.loc 1 58 13 view .LVU53
+  58:modules/can_comm/can_comm.c ****             { // 通过校验,复制数据到unpack_data中
+ 198              		.loc 1 58 54 is_stmt 0 view .LVU54
+ 199 0074 531E     		subs	r3, r2, #1
+  58:modules/can_comm/can_comm.c ****             { // 通过校验,复制数据到unpack_data中
+ 200              		.loc 1 58 34 view .LVU55
+ 201 0076 2B44     		add	r3, r3, r5
+ 202 0078 93F86C30 		ldrb	r3, [r3, #108]	@ zero_extendqisi2
+  58:modules/can_comm/can_comm.c ****             { // 通过校验,复制数据到unpack_data中
+ 203              		.loc 1 58 16 view .LVU56
+ 204 007c 652B     		cmp	r3, #101
+ 205 007e 03D0     		beq	.L14
+ 206              	.LVL14:
+ 207              	.L9:
+  67:modules/can_comm/can_comm.c ****             return; // 重置状态然后返回
+ 208              		.loc 1 67 13 is_stmt 1 view .LVU57
+ 209 0080 2846     		mov	r0, r5
+ 210 0082 FFF7FEFF 		bl	CANCommResetRx
+ 211              	.LVL15:
+  68:modules/can_comm/can_comm.c ****         }
+ 212              		.loc 1 68 13 view .LVU58
+ 213 0086 E2E7     		b	.L5
+ 214              	.LVL16:
+ 215              	.L14:
+  60:modules/can_comm/can_comm.c ****                 { // 数据量大的话考虑使用DMA
+ 216              		.loc 1 60 17 view .LVU59
+  60:modules/can_comm/can_comm.c ****                 { // 数据量大的话考虑使用DMA
+ 217              		.loc 1 60 58 is_stmt 0 view .LVU60
+ 218 0088 931E     		subs	r3, r2, #2
+  60:modules/can_comm/can_comm.c ****                 { // 数据量大的话考虑使用DMA
+ 219              		.loc 1 60 38 view .LVU61
+ 220 008a 2B44     		add	r3, r3, r5
+ 221 008c 93F86C60 		ldrb	r6, [r3, #108]	@ zero_extendqisi2
+  60:modules/can_comm/can_comm.c ****                 { // 数据量大的话考虑使用DMA
+ 222              		.loc 1 60 66 view .LVU62
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 7
+
+
+ 223 0090 05F16E04 		add	r4, r5, #110
+ 224              	.LVL17:
+  60:modules/can_comm/can_comm.c ****                 { // 数据量大的话考虑使用DMA
+ 225              		.loc 1 60 66 view .LVU63
+ 226 0094 95F86A10 		ldrb	r1, [r5, #106]	@ zero_extendqisi2
+ 227 0098 2046     		mov	r0, r4
+ 228 009a FFF7FEFF 		bl	crc_8
+ 229              	.LVL18:
+  60:modules/can_comm/can_comm.c ****                 { // 数据量大的话考虑使用DMA
+ 230              		.loc 1 60 20 discriminator 1 view .LVU64
+ 231 009e 8642     		cmp	r6, r0
+ 232 00a0 EED1     		bne	.L9
+  62:modules/can_comm/can_comm.c ****                     comm->update_flag = 1;           // 数据更新flag置为1
+ 233              		.loc 1 62 21 is_stmt 1 view .LVU65
+ 234 00a2 95F86A20 		ldrb	r2, [r5, #106]	@ zero_extendqisi2
+ 235 00a6 2146     		mov	r1, r4
+ 236 00a8 05F1D000 		add	r0, r5, #208
+ 237 00ac FFF7FEFF 		bl	memcpy
+ 238              	.LVL19:
+  63:modules/can_comm/can_comm.c ****                     DaemonReload(comm->comm_daemon); // 重载daemon,避免数据更新后一直不
+ 239              		.loc 1 63 21 view .LVU66
+  63:modules/can_comm/can_comm.c ****                     DaemonReload(comm->comm_daemon); // 重载daemon,避免数据更新后一直不
+ 240              		.loc 1 63 39 is_stmt 0 view .LVU67
+ 241 00b0 0123     		movs	r3, #1
+ 242 00b2 85F83231 		strb	r3, [r5, #306]
+  64:modules/can_comm/can_comm.c ****                 }
+ 243              		.loc 1 64 21 is_stmt 1 view .LVU68
+ 244 00b6 D5F83301 		ldr	r0, [r5, #307]	@ unaligned
+ 245 00ba FFF7FEFF 		bl	DaemonReload
+ 246              	.LVL20:
+ 247 00be DFE7     		b	.L9
+ 248              		.cfi_endproc
+ 249              	.LFE354:
+ 251              		.section	.text.CANCommInit,"ax",%progbits
+ 252              		.align	1
+ 253              		.global	CANCommInit
+ 254              		.syntax unified
+ 255              		.thumb
+ 256              		.thumb_func
+ 258              	CANCommInit:
+ 259              	.LVL21:
+ 260              	.LFB356:
+  79:modules/can_comm/can_comm.c **** 
+  80:modules/can_comm/can_comm.c **** CANCommInstance *CANCommInit(CANComm_Init_Config_s *comm_config)
+  81:modules/can_comm/can_comm.c **** {
+ 261              		.loc 1 81 1 view -0
+ 262              		.cfi_startproc
+ 263              		@ args = 0, pretend = 0, frame = 16
+ 264              		@ frame_needed = 0, uses_anonymous_args = 0
+ 265              		.loc 1 81 1 is_stmt 0 view .LVU70
+ 266 0000 30B5     		push	{r4, r5, lr}
+ 267              	.LCFI3:
+ 268              		.cfi_def_cfa_offset 12
+ 269              		.cfi_offset 4, -12
+ 270              		.cfi_offset 5, -8
+ 271              		.cfi_offset 14, -4
+ 272 0002 85B0     		sub	sp, sp, #20
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 8
+
+
+ 273              	.LCFI4:
+ 274              		.cfi_def_cfa_offset 32
+ 275 0004 0546     		mov	r5, r0
+  82:modules/can_comm/can_comm.c ****     CANCommInstance *ins = (CANCommInstance *)malloc(sizeof(CANCommInstance));
+ 276              		.loc 1 82 5 is_stmt 1 view .LVU71
+ 277              		.loc 1 82 47 is_stmt 0 view .LVU72
+ 278 0006 40F23710 		movw	r0, #311
+ 279              	.LVL22:
+ 280              		.loc 1 82 47 view .LVU73
+ 281 000a FFF7FEFF 		bl	malloc
+ 282              	.LVL23:
+ 283 000e 0446     		mov	r4, r0
+ 284              	.LVL24:
+  83:modules/can_comm/can_comm.c ****     memset(ins, 0, sizeof(CANCommInstance));
+ 285              		.loc 1 83 5 is_stmt 1 view .LVU74
+ 286 0010 40F23712 		movw	r2, #311
+ 287 0014 0021     		movs	r1, #0
+ 288 0016 FFF7FEFF 		bl	memset
+ 289              	.LVL25:
+  84:modules/can_comm/can_comm.c **** 
+  85:modules/can_comm/can_comm.c ****     ins->recv_data_len = comm_config->recv_data_len;
+ 290              		.loc 1 85 5 view .LVU75
+ 291              		.loc 1 85 37 is_stmt 0 view .LVU76
+ 292 001a 6B7F     		ldrb	r3, [r5, #29]	@ zero_extendqisi2
+ 293              		.loc 1 85 24 view .LVU77
+ 294 001c 84F86A30 		strb	r3, [r4, #106]
+  86:modules/can_comm/can_comm.c ****     ins->recv_buf_len = comm_config->recv_data_len + CAN_COMM_OFFSET_BYTES; // head + datalen + crc
+ 295              		.loc 1 86 5 is_stmt 1 view .LVU78
+ 296              		.loc 1 86 52 is_stmt 0 view .LVU79
+ 297 0020 0433     		adds	r3, r3, #4
+ 298              		.loc 1 86 23 view .LVU80
+ 299 0022 84F86B30 		strb	r3, [r4, #107]
+  87:modules/can_comm/can_comm.c ****     ins->send_data_len = comm_config->send_data_len;
+ 300              		.loc 1 87 5 is_stmt 1 view .LVU81
+ 301              		.loc 1 87 37 is_stmt 0 view .LVU82
+ 302 0026 2B7F     		ldrb	r3, [r5, #28]	@ zero_extendqisi2
+ 303              		.loc 1 87 24 view .LVU83
+ 304 0028 2371     		strb	r3, [r4, #4]
+  88:modules/can_comm/can_comm.c ****     ins->send_buf_len = comm_config->send_data_len + CAN_COMM_OFFSET_BYTES;
+ 305              		.loc 1 88 5 is_stmt 1 view .LVU84
+ 306              		.loc 1 88 52 is_stmt 0 view .LVU85
+ 307 002a 1A1D     		adds	r2, r3, #4
+ 308              		.loc 1 88 23 view .LVU86
+ 309 002c 6271     		strb	r2, [r4, #5]
+  89:modules/can_comm/can_comm.c ****     ins->raw_sendbuf[0] = CAN_COMM_HEADER;            // head,直接设置避免每次发送都要�
+ 310              		.loc 1 89 5 is_stmt 1 view .LVU87
+ 311              		.loc 1 89 25 is_stmt 0 view .LVU88
+ 312 002e 7322     		movs	r2, #115
+ 313 0030 A271     		strb	r2, [r4, #6]
+  90:modules/can_comm/can_comm.c ****     ins->raw_sendbuf[1] = comm_config->send_data_len; // datalen
+ 314              		.loc 1 90 5 is_stmt 1 view .LVU89
+ 315              		.loc 1 90 25 is_stmt 0 view .LVU90
+ 316 0032 E371     		strb	r3, [r4, #7]
+  91:modules/can_comm/can_comm.c ****     ins->raw_sendbuf[comm_config->send_data_len + CAN_COMM_OFFSET_BYTES - 1] = CAN_COMM_TAIL;
+ 317              		.loc 1 91 5 is_stmt 1 view .LVU91
+ 318              		.loc 1 91 73 is_stmt 0 view .LVU92
+ 319 0034 0333     		adds	r3, r3, #3
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 9
+
+
+ 320              		.loc 1 91 78 view .LVU93
+ 321 0036 2344     		add	r3, r3, r4
+ 322 0038 6522     		movs	r2, #101
+ 323 003a 9A71     		strb	r2, [r3, #6]
+  92:modules/can_comm/can_comm.c ****     // can instance的设置
+  93:modules/can_comm/can_comm.c ****     comm_config->can_config.id = ins; // CANComm的实例指针作为CANInstance的id,回调函数�
+ 324              		.loc 1 93 5 is_stmt 1 view .LVU94
+ 325              		.loc 1 93 32 is_stmt 0 view .LVU95
+ 326 003c AC61     		str	r4, [r5, #24]
+  94:modules/can_comm/can_comm.c ****     comm_config->can_config.can_module_callback = CANCommRxCallback;
+ 327              		.loc 1 94 5 is_stmt 1 view .LVU96
+ 328              		.loc 1 94 49 is_stmt 0 view .LVU97
+ 329 003e 0C4B     		ldr	r3, .L17
+ 330 0040 6B61     		str	r3, [r5, #20]
+  95:modules/can_comm/can_comm.c ****     ins->can_ins = CANRegister(&comm_config->can_config);
+ 331              		.loc 1 95 5 is_stmt 1 view .LVU98
+ 332              		.loc 1 95 20 is_stmt 0 view .LVU99
+ 333 0042 2846     		mov	r0, r5
+ 334 0044 FFF7FEFF 		bl	CANRegister
+ 335              	.LVL26:
+ 336              		.loc 1 95 18 discriminator 1 view .LVU100
+ 337 0048 2060     		str	r0, [r4]	@ unaligned
+  96:modules/can_comm/can_comm.c **** 
+  97:modules/can_comm/can_comm.c ****     Daemon_Init_Config_s daemon_config = {
+ 338              		.loc 1 97 5 is_stmt 1 view .LVU101
+ 339              		.loc 1 97 26 is_stmt 0 view .LVU102
+ 340 004a 0023     		movs	r3, #0
+ 341 004c 0193     		str	r3, [sp, #4]
+ 342 004e 0293     		str	r3, [sp, #8]
+ 343 0050 0393     		str	r3, [sp, #12]
+  98:modules/can_comm/can_comm.c ****         .callback = CANCommLostCallback,
+  99:modules/can_comm/can_comm.c ****         .owner_id = (void *)ins,
+ 100:modules/can_comm/can_comm.c ****         .reload_count = comm_config->daemon_count,
+ 344              		.loc 1 100 36 view .LVU103
+ 345 0052 EB8B     		ldrh	r3, [r5, #30]
+  97:modules/can_comm/can_comm.c ****         .callback = CANCommLostCallback,
+ 346              		.loc 1 97 26 view .LVU104
+ 347 0054 ADF80430 		strh	r3, [sp, #4]	@ movhi
+ 348 0058 064B     		ldr	r3, .L17+4
+ 349 005a 0293     		str	r3, [sp, #8]
+ 350 005c 0394     		str	r4, [sp, #12]
+ 101:modules/can_comm/can_comm.c ****     };
+ 102:modules/can_comm/can_comm.c ****     ins->comm_daemon = DaemonRegister(&daemon_config);
+ 351              		.loc 1 102 5 is_stmt 1 view .LVU105
+ 352              		.loc 1 102 24 is_stmt 0 view .LVU106
+ 353 005e 01A8     		add	r0, sp, #4
+ 354 0060 FFF7FEFF 		bl	DaemonRegister
+ 355              	.LVL27:
+ 356              		.loc 1 102 22 discriminator 1 view .LVU107
+ 357 0064 C4F83301 		str	r0, [r4, #307]	@ unaligned
+ 103:modules/can_comm/can_comm.c ****     return ins;
+ 358              		.loc 1 103 5 is_stmt 1 view .LVU108
+ 104:modules/can_comm/can_comm.c **** }
+ 359              		.loc 1 104 1 is_stmt 0 view .LVU109
+ 360 0068 2046     		mov	r0, r4
+ 361 006a 05B0     		add	sp, sp, #20
+ 362              	.LCFI5:
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 10
+
+
+ 363              		.cfi_def_cfa_offset 12
+ 364              		@ sp needed
+ 365 006c 30BD     		pop	{r4, r5, pc}
+ 366              	.LVL28:
+ 367              	.L18:
+ 368              		.loc 1 104 1 view .LVU110
+ 369 006e 00BF     		.align	2
+ 370              	.L17:
+ 371 0070 00000000 		.word	CANCommRxCallback
+ 372 0074 00000000 		.word	CANCommLostCallback
+ 373              		.cfi_endproc
+ 374              	.LFE356:
+ 376              		.section	.text.CANCommSend,"ax",%progbits
+ 377              		.align	1
+ 378              		.global	CANCommSend
+ 379              		.syntax unified
+ 380              		.thumb
+ 381              		.thumb_func
+ 383              	CANCommSend:
+ 384              	.LVL29:
+ 385              	.LFB357:
+ 105:modules/can_comm/can_comm.c **** 
+ 106:modules/can_comm/can_comm.c **** void CANCommSend(CANCommInstance *instance, uint8_t *data)
+ 107:modules/can_comm/can_comm.c **** {
+ 386              		.loc 1 107 1 is_stmt 1 view -0
+ 387              		.cfi_startproc
+ 388              		@ args = 0, pretend = 0, frame = 0
+ 389              		@ frame_needed = 0, uses_anonymous_args = 0
+ 390              		.loc 1 107 1 is_stmt 0 view .LVU112
+ 391 0000 70B5     		push	{r4, r5, r6, lr}
+ 392              	.LCFI6:
+ 393              		.cfi_def_cfa_offset 16
+ 394              		.cfi_offset 4, -16
+ 395              		.cfi_offset 5, -12
+ 396              		.cfi_offset 6, -8
+ 397              		.cfi_offset 14, -4
+ 398 0002 0546     		mov	r5, r0
+ 399 0004 0C46     		mov	r4, r1
+ 108:modules/can_comm/can_comm.c ****     static uint8_t crc8;
+ 400              		.loc 1 108 5 is_stmt 1 view .LVU113
+ 109:modules/can_comm/can_comm.c ****     static uint8_t send_len;
+ 401              		.loc 1 109 5 view .LVU114
+ 110:modules/can_comm/can_comm.c ****     // 将data copy到raw_sendbuf中,计算crc8
+ 111:modules/can_comm/can_comm.c ****     memcpy(instance->raw_sendbuf + 2, data, instance->send_data_len);
+ 402              		.loc 1 111 5 view .LVU115
+ 403              		.loc 1 111 53 is_stmt 0 view .LVU116
+ 404 0006 0679     		ldrb	r6, [r0, #4]	@ zero_extendqisi2
+ 405              		.loc 1 111 5 view .LVU117
+ 406 0008 3246     		mov	r2, r6
+ 407 000a 0830     		adds	r0, r0, #8
+ 408              	.LVL30:
+ 409              		.loc 1 111 5 view .LVU118
+ 410 000c FFF7FEFF 		bl	memcpy
+ 411              	.LVL31:
+ 112:modules/can_comm/can_comm.c ****     crc8 = crc_8(data, instance->send_data_len);
+ 412              		.loc 1 112 5 is_stmt 1 view .LVU119
+ 413              		.loc 1 112 12 is_stmt 0 view .LVU120
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 11
+
+
+ 414 0010 3146     		mov	r1, r6
+ 415 0012 2046     		mov	r0, r4
+ 416 0014 FFF7FEFF 		bl	crc_8
+ 417              	.LVL32:
+ 418              		.loc 1 112 10 discriminator 1 view .LVU121
+ 419 0018 114B     		ldr	r3, .L23
+ 420 001a 1870     		strb	r0, [r3]
+ 113:modules/can_comm/can_comm.c ****     instance->raw_sendbuf[2 + instance->send_data_len] = crc8;
+ 421              		.loc 1 113 5 is_stmt 1 view .LVU122
+ 422              		.loc 1 113 39 is_stmt 0 view .LVU123
+ 423 001c 2B79     		ldrb	r3, [r5, #4]	@ zero_extendqisi2
+ 424              		.loc 1 113 29 view .LVU124
+ 425 001e 0233     		adds	r3, r3, #2
+ 426              		.loc 1 113 56 view .LVU125
+ 427 0020 2B44     		add	r3, r3, r5
+ 428 0022 9871     		strb	r0, [r3, #6]
+ 114:modules/can_comm/can_comm.c **** 
+ 115:modules/can_comm/can_comm.c ****     // CAN单次发送最大为8字节,如果超过8字节,需要分包发送
+ 116:modules/can_comm/can_comm.c ****     for (size_t i = 0; i < instance->send_buf_len; i += 8)
+ 429              		.loc 1 116 5 is_stmt 1 view .LVU126
+ 430              	.LBB2:
+ 431              		.loc 1 116 10 view .LVU127
+ 432              	.LVL33:
+ 433              		.loc 1 116 17 is_stmt 0 view .LVU128
+ 434 0024 0024     		movs	r4, #0
+ 435              	.LVL34:
+ 436              		.loc 1 116 5 view .LVU129
+ 437 0026 17E0     		b	.L20
+ 438              	.LVL35:
+ 439              	.L21:
+ 117:modules/can_comm/can_comm.c ****     { // 如果是最后一包,send len将会小于8,要修改CAN的txconf中的DLC位,调用bsp_ca
+ 118:modules/can_comm/can_comm.c ****         send_len = instance->send_buf_len - i >= 8 ? 8 : instance->send_buf_len - i;
+ 440              		.loc 1 118 9 is_stmt 1 view .LVU130
+ 441              		.loc 1 118 43 is_stmt 0 view .LVU131
+ 442 0028 091B     		subs	r1, r1, r4
+ 443              		.loc 1 118 56 view .LVU132
+ 444 002a 0829     		cmp	r1, #8
+ 445 002c 28BF     		it	cs
+ 446 002e 0821     		movcs	r1, #8
+ 447              		.loc 1 118 18 view .LVU133
+ 448 0030 C9B2     		uxtb	r1, r1
+ 449 0032 0C4E     		ldr	r6, .L23+4
+ 450 0034 3170     		strb	r1, [r6]
+ 119:modules/can_comm/can_comm.c ****         CANSetDLC(instance->can_ins, send_len);
+ 451              		.loc 1 119 9 is_stmt 1 view .LVU134
+ 452 0036 2868     		ldr	r0, [r5]	@ unaligned
+ 453 0038 FFF7FEFF 		bl	CANSetDLC
+ 454              	.LVL36:
+ 120:modules/can_comm/can_comm.c ****         memcpy(instance->can_ins->tx_buff, instance->raw_sendbuf + i, send_len);
+ 455              		.loc 1 120 9 view .LVU135
+ 456              		.loc 1 120 24 is_stmt 0 view .LVU136
+ 457 003c 2946     		mov	r1, r5
+ 458 003e 51F8060B 		ldr	r0, [r1], #6	@ unaligned
+ 459              		.loc 1 120 9 view .LVU137
+ 460 0042 3278     		ldrb	r2, [r6]	@ zero_extendqisi2
+ 461 0044 2144     		add	r1, r1, r4
+ 462 0046 3030     		adds	r0, r0, #48
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 12
+
+
+ 463 0048 FFF7FEFF 		bl	memcpy
+ 464              	.LVL37:
+ 121:modules/can_comm/can_comm.c ****         CANTransmit(instance->can_ins, 1);
+ 465              		.loc 1 121 9 is_stmt 1 view .LVU138
+ 466 004c B7EE000A 		vmov.f32	s0, #1.0e+0
+ 467 0050 2868     		ldr	r0, [r5]	@ unaligned
+ 468 0052 FFF7FEFF 		bl	CANTransmit
+ 469              	.LVL38:
+ 116:modules/can_comm/can_comm.c ****     { // 如果是最后一包,send len将会小于8,要修改CAN的txconf中的DLC位,调用bsp_ca
+ 470              		.loc 1 116 54 discriminator 3 view .LVU139
+ 471 0056 0834     		adds	r4, r4, #8
+ 472              	.LVL39:
+ 473              	.L20:
+ 116:modules/can_comm/can_comm.c ****     { // 如果是最后一包,send len将会小于8,要修改CAN的txconf中的DLC位,调用bsp_ca
+ 474              		.loc 1 116 26 discriminator 1 view .LVU140
+ 116:modules/can_comm/can_comm.c ****     { // 如果是最后一包,send len将会小于8,要修改CAN的txconf中的DLC位,调用bsp_ca
+ 475              		.loc 1 116 36 is_stmt 0 discriminator 1 view .LVU141
+ 476 0058 6979     		ldrb	r1, [r5, #5]	@ zero_extendqisi2
+ 116:modules/can_comm/can_comm.c ****     { // 如果是最后一包,send len将会小于8,要修改CAN的txconf中的DLC位,调用bsp_ca
+ 477              		.loc 1 116 26 discriminator 1 view .LVU142
+ 478 005a A142     		cmp	r1, r4
+ 479 005c E4D8     		bhi	.L21
+ 480              	.LBE2:
+ 122:modules/can_comm/can_comm.c ****     }
+ 123:modules/can_comm/can_comm.c **** }
+ 481              		.loc 1 123 1 view .LVU143
+ 482 005e 70BD     		pop	{r4, r5, r6, pc}
+ 483              	.LVL40:
+ 484              	.L24:
+ 485              		.loc 1 123 1 view .LVU144
+ 486              		.align	2
+ 487              	.L23:
+ 488 0060 00000000 		.word	crc8.1
+ 489 0064 00000000 		.word	send_len.0
+ 490              		.cfi_endproc
+ 491              	.LFE357:
+ 493              		.section	.text.CANCommGet,"ax",%progbits
+ 494              		.align	1
+ 495              		.global	CANCommGet
+ 496              		.syntax unified
+ 497              		.thumb
+ 498              		.thumb_func
+ 500              	CANCommGet:
+ 501              	.LVL41:
+ 502              	.LFB358:
+ 124:modules/can_comm/can_comm.c **** 
+ 125:modules/can_comm/can_comm.c **** void *CANCommGet(CANCommInstance *instance)
+ 126:modules/can_comm/can_comm.c **** {
+ 503              		.loc 1 126 1 is_stmt 1 view -0
+ 504              		.cfi_startproc
+ 505              		@ args = 0, pretend = 0, frame = 0
+ 506              		@ frame_needed = 0, uses_anonymous_args = 0
+ 507              		@ link register save eliminated.
+ 127:modules/can_comm/can_comm.c ****     instance->update_flag = 0; // 读取后将更新flag置为0
+ 508              		.loc 1 127 5 view .LVU146
+ 509              		.loc 1 127 27 is_stmt 0 view .LVU147
+ 510 0000 0023     		movs	r3, #0
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 13
+
+
+ 511 0002 80F83231 		strb	r3, [r0, #306]
+ 128:modules/can_comm/can_comm.c ****     return instance->unpacked_recv_data;
+ 512              		.loc 1 128 5 is_stmt 1 view .LVU148
+ 129:modules/can_comm/can_comm.c **** }
+ 513              		.loc 1 129 1 is_stmt 0 view .LVU149
+ 514 0006 D030     		adds	r0, r0, #208
+ 515              	.LVL42:
+ 516              		.loc 1 129 1 view .LVU150
+ 517 0008 7047     		bx	lr
+ 518              		.cfi_endproc
+ 519              	.LFE358:
+ 521              		.section	.text.CANCommIsOnline,"ax",%progbits
+ 522              		.align	1
+ 523              		.global	CANCommIsOnline
+ 524              		.syntax unified
+ 525              		.thumb
+ 526              		.thumb_func
+ 528              	CANCommIsOnline:
+ 529              	.LVL43:
+ 530              	.LFB359:
+ 130:modules/can_comm/can_comm.c **** 
+ 131:modules/can_comm/can_comm.c **** uint8_t CANCommIsOnline(CANCommInstance *instance)
+ 132:modules/can_comm/can_comm.c **** {
+ 531              		.loc 1 132 1 is_stmt 1 view -0
+ 532              		.cfi_startproc
+ 533              		@ args = 0, pretend = 0, frame = 0
+ 534              		@ frame_needed = 0, uses_anonymous_args = 0
+ 535              		.loc 1 132 1 is_stmt 0 view .LVU152
+ 536 0000 08B5     		push	{r3, lr}
+ 537              	.LCFI7:
+ 538              		.cfi_def_cfa_offset 8
+ 539              		.cfi_offset 3, -8
+ 540              		.cfi_offset 14, -4
+ 133:modules/can_comm/can_comm.c ****     return DaemonIsOnline(instance->comm_daemon);
+ 541              		.loc 1 133 5 is_stmt 1 view .LVU153
+ 542              		.loc 1 133 12 is_stmt 0 view .LVU154
+ 543 0002 D0F83301 		ldr	r0, [r0, #307]	@ unaligned
+ 544              	.LVL44:
+ 545              		.loc 1 133 12 view .LVU155
+ 546 0006 FFF7FEFF 		bl	DaemonIsOnline
+ 547              	.LVL45:
+ 134:modules/can_comm/can_comm.c **** }
+ 548              		.loc 1 134 1 view .LVU156
+ 549 000a 08BD     		pop	{r3, pc}
+ 550              		.cfi_endproc
+ 551              	.LFE359:
+ 553              		.section	.bss.send_len.0,"aw",%nobits
+ 556              	send_len.0:
+ 557 0000 00       		.space	1
+ 558              		.section	.bss.crc8.1,"aw",%nobits
+ 561              	crc8.1:
+ 562 0000 00       		.space	1
+ 563              		.text
+ 564              	.Letext0:
+ 565              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 566              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 567              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 14
+
+
+ 568              		.file 5 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h7xx.h"
+ 569              		.file 6 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 570              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 571              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_fdcan.h"
+ 572              		.file 9 "bsp/can/bsp_can.h"
+ 573              		.file 10 "modules/daemon/daemon.h"
+ 574              		.file 11 "modules/can_comm/can_comm.h"
+ 575              		.file 12 "modules/algorithm/crc8.h"
+ 576              		.file 13 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ 577              		.file 14 "D:/msys2/mingw64/arm-none-eabi/include/stdlib.h"
+ 578              		.file 15 "<built-in>"
+ARM GAS  C:\WINDOWS\ccl2AK3N.s 			page 15
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 can_comm.c
+C:\WINDOWS\ccl2AK3N.s:20     .text.CANCommResetRx:00000000 $t
+C:\WINDOWS\ccl2AK3N.s:25     .text.CANCommResetRx:00000000 CANCommResetRx
+C:\WINDOWS\ccl2AK3N.s:61     .text.CANCommLostCallback:00000000 $t
+C:\WINDOWS\ccl2AK3N.s:66     .text.CANCommLostCallback:00000000 CANCommLostCallback
+C:\WINDOWS\ccl2AK3N.s:91     .text.CANCommRxCallback:00000000 $t
+C:\WINDOWS\ccl2AK3N.s:96     .text.CANCommRxCallback:00000000 CANCommRxCallback
+C:\WINDOWS\ccl2AK3N.s:252    .text.CANCommInit:00000000 $t
+C:\WINDOWS\ccl2AK3N.s:258    .text.CANCommInit:00000000 CANCommInit
+C:\WINDOWS\ccl2AK3N.s:371    .text.CANCommInit:00000070 $d
+C:\WINDOWS\ccl2AK3N.s:377    .text.CANCommSend:00000000 $t
+C:\WINDOWS\ccl2AK3N.s:383    .text.CANCommSend:00000000 CANCommSend
+C:\WINDOWS\ccl2AK3N.s:488    .text.CANCommSend:00000060 $d
+C:\WINDOWS\ccl2AK3N.s:561    .bss.crc8.1:00000000 crc8.1
+C:\WINDOWS\ccl2AK3N.s:556    .bss.send_len.0:00000000 send_len.0
+C:\WINDOWS\ccl2AK3N.s:494    .text.CANCommGet:00000000 $t
+C:\WINDOWS\ccl2AK3N.s:500    .text.CANCommGet:00000000 CANCommGet
+C:\WINDOWS\ccl2AK3N.s:522    .text.CANCommIsOnline:00000000 $t
+C:\WINDOWS\ccl2AK3N.s:528    .text.CANCommIsOnline:00000000 CANCommIsOnline
+C:\WINDOWS\ccl2AK3N.s:557    .bss.send_len.0:00000000 $d
+C:\WINDOWS\ccl2AK3N.s:562    .bss.crc8.1:00000000 $d
+
+UNDEFINED SYMBOLS
+memset
+memcpy
+crc_8
+DaemonReload
+malloc
+CANRegister
+DaemonRegister
+CANSetDLC
+CANTransmit
+DaemonIsOnline

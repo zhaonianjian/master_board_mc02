@@ -1,0 +1,1294 @@
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"robot.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "application/robot.c"
+  19              		.section	.text.StartMOTORTASK,"ax",%progbits
+  20              		.align	1
+  21              		.global	StartMOTORTASK
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	StartMOTORTASK:
+  27              	.LFB407:
+  28              		.file 2 "application/robot_task.h"
+   1:application/robot_task.h **** /* 注意该文件应只用于任务初始化,只能被robot.c包含*/
+   2:application/robot_task.h **** #pragma once
+   3:application/robot_task.h **** 
+   4:application/robot_task.h **** #include "FreeRTOS.h"
+   5:application/robot_task.h **** #include "task.h"
+   6:application/robot_task.h **** #include "main.h"
+   7:application/robot_task.h **** #include "cmsis_os.h"
+   8:application/robot_task.h **** 
+   9:application/robot_task.h **** #include "robot.h"
+  10:application/robot_task.h **** #include "ins_task.h"
+  11:application/robot_task.h **** #include "motor_task.h"
+  12:application/robot_task.h **** #include "referee_task.h"
+  13:application/robot_task.h **** #include "master_process.h"
+  14:application/robot_task.h **** #include "daemon.h"
+  15:application/robot_task.h **** #include "HT04.h"
+  16:application/robot_task.h **** #include "buzzer.h"
+  17:application/robot_task.h **** #include "dmmotor.h"
+  18:application/robot_task.h **** #include "bsp_log.h"
+  19:application/robot_task.h **** 
+  20:application/robot_task.h **** osThreadId insTaskHandle;
+  21:application/robot_task.h **** osThreadId robotTaskHandle;
+  22:application/robot_task.h **** osThreadId motorTaskHandle;
+  23:application/robot_task.h **** osThreadId daemonTaskHandle;
+  24:application/robot_task.h **** osThreadId uiTaskHandle;
+  25:application/robot_task.h **** 
+  26:application/robot_task.h **** void StartINSTASK(void const *argument);
+  27:application/robot_task.h **** void StartMOTORTASK(void const *argument);
+  28:application/robot_task.h **** void StartDAEMONTASK(void const *argument);
+  29:application/robot_task.h **** void StartROBOTTASK(void const *argument);
+  30:application/robot_task.h **** void StartUITASK(void const *argument);
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 2
+
+
+  31:application/robot_task.h **** 
+  32:application/robot_task.h **** /**
+  33:application/robot_task.h ****  * @brief 初始化机器人任务,所有持续运行的任务都在这里初始化
+  34:application/robot_task.h ****  *
+  35:application/robot_task.h ****  */
+  36:application/robot_task.h **** void OSTaskInit()
+  37:application/robot_task.h **** {
+  38:application/robot_task.h ****     // osThreadDef(instask, StartINSTASK, osPriorityAboveNormal, 0, 1024);
+  39:application/robot_task.h ****     // insTaskHandle = osThreadCreate(osThread(instask), NULL); // 由于是阻塞读取传感器,�
+  40:application/robot_task.h ****     // // // 后续修改为读取传感器数据准备好的中断处理,
+  41:application/robot_task.h **** 
+  42:application/robot_task.h ****     osThreadDef(motortask, StartMOTORTASK, osPriorityNormal, 0, 256);
+  43:application/robot_task.h ****     motorTaskHandle = osThreadCreate(osThread(motortask), NULL);
+  44:application/robot_task.h **** 
+  45:application/robot_task.h ****     osThreadDef(daemontask, StartDAEMONTASK, osPriorityNormal, 0, 128);
+  46:application/robot_task.h ****     daemonTaskHandle = osThreadCreate(osThread(daemontask), NULL);
+  47:application/robot_task.h **** 
+  48:application/robot_task.h ****     osThreadDef(robottask, StartROBOTTASK, osPriorityNormal, 0, 1024);
+  49:application/robot_task.h ****     robotTaskHandle = osThreadCreate(osThread(robottask), NULL);
+  50:application/robot_task.h **** 
+  51:application/robot_task.h ****     osThreadDef(uitask, StartUITASK, osPriorityNormal, 0, 512);
+  52:application/robot_task.h ****     uiTaskHandle = osThreadCreate(osThread(uitask), NULL);
+  53:application/robot_task.h **** 
+  54:application/robot_task.h ****     DMMotorControlInit();
+  55:application/robot_task.h **** }
+  56:application/robot_task.h **** 
+  57:application/robot_task.h **** __attribute__((noreturn)) void StartINSTASK(void const *argument)
+  58:application/robot_task.h **** {
+  59:application/robot_task.h ****     static float ins_start;
+  60:application/robot_task.h ****     static float ins_dt;
+  61:application/robot_task.h ****     INS_Init(); // 确保BMI088被正确初始化.
+  62:application/robot_task.h ****     LOGINFO("[freeRTOS] INS Task Start");
+  63:application/robot_task.h ****     for (;;)
+  64:application/robot_task.h ****     {
+  65:application/robot_task.h ****         // 1kHz
+  66:application/robot_task.h ****         ins_start = DWT_GetTimeline_ms();
+  67:application/robot_task.h ****         INS_Task();
+  68:application/robot_task.h ****         ins_dt = DWT_GetTimeline_ms() - ins_start;
+  69:application/robot_task.h ****         if (ins_dt > 1)
+  70:application/robot_task.h ****             LOGERROR("[freeRTOS] INS Task is being DELAY! dt = [%f]", &ins_dt);
+  71:application/robot_task.h ****         osDelay(1);
+  72:application/robot_task.h ****     }
+  73:application/robot_task.h **** }
+  74:application/robot_task.h **** 
+  75:application/robot_task.h **** __attribute__((noreturn)) void StartMOTORTASK(void const *argument)
+  76:application/robot_task.h **** {
+  29              		.loc 2 76 1 view -0
+  30              		.cfi_startproc
+  31              		@ Volatile: function does not return.
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              	.LVL0:
+  35              		.loc 2 76 1 is_stmt 0 view .LVU1
+  36 0000 08B5     		push	{r3, lr}
+  37              	.LCFI0:
+  38              		.cfi_def_cfa_offset 8
+  39              		.cfi_offset 3, -8
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 3
+
+
+  40              		.cfi_offset 14, -4
+  41              	.LVL1:
+  42              	.L2:
+  77:application/robot_task.h ****     static float motor_dt;
+  43              		.loc 2 77 5 is_stmt 1 view .LVU2
+  78:application/robot_task.h ****     static float motor_start;
+  44              		.loc 2 78 5 view .LVU3
+  79:application/robot_task.h ****     LOGINFO("[freeRTOS] MOTOR Task Start");
+  45              		.loc 2 79 43 view .LVU4
+  80:application/robot_task.h ****     for (;;)
+  46              		.loc 2 80 5 view .LVU5
+  81:application/robot_task.h ****     {
+  82:application/robot_task.h ****         motor_start = DWT_GetTimeline_ms();
+  47              		.loc 2 82 9 view .LVU6
+  48              		.loc 2 82 23 is_stmt 0 view .LVU7
+  49 0002 FFF7FEFF 		bl	DWT_GetTimeline_ms
+  50              	.LVL2:
+  51              		.loc 2 82 21 discriminator 1 view .LVU8
+  52 0006 094C     		ldr	r4, .L4
+  53 0008 84ED000A 		vstr.32	s0, [r4]
+  83:application/robot_task.h ****         MotorControlTask();
+  54              		.loc 2 83 9 is_stmt 1 view .LVU9
+  55 000c FFF7FEFF 		bl	MotorControlTask
+  56              	.LVL3:
+  84:application/robot_task.h ****         motor_dt = DWT_GetTimeline_ms() - motor_start;
+  57              		.loc 2 84 9 view .LVU10
+  58              		.loc 2 84 20 is_stmt 0 view .LVU11
+  59 0010 FFF7FEFF 		bl	DWT_GetTimeline_ms
+  60              	.LVL4:
+  61              		.loc 2 84 41 discriminator 1 view .LVU12
+  62 0014 D4ED007A 		vldr.32	s15, [r4]
+  63 0018 30EE670A 		vsub.f32	s0, s0, s15
+  64              		.loc 2 84 18 discriminator 1 view .LVU13
+  65 001c 044B     		ldr	r3, .L4+4
+  66 001e 83ED000A 		vstr.32	s0, [r3]
+  85:application/robot_task.h ****         if (motor_dt > 1)
+  67              		.loc 2 85 9 is_stmt 1 view .LVU14
+  86:application/robot_task.h ****             LOGERROR("[freeRTOS] MOTOR Task is being DELAY! dt = [%f]", &motor_dt);
+  87:application/robot_task.h ****         osDelay(1);
+  68              		.loc 2 87 9 view .LVU15
+  69 0022 0120     		movs	r0, #1
+  70 0024 FFF7FEFF 		bl	osDelay
+  71              	.LVL5:
+  80:application/robot_task.h ****     {
+  72              		.loc 2 80 5 view .LVU16
+  73 0028 EBE7     		b	.L2
+  74              	.L5:
+  75 002a 00BF     		.align	2
+  76              	.L4:
+  77 002c 00000000 		.word	motor_start.5
+  78 0030 00000000 		.word	motor_dt.4
+  79              		.cfi_endproc
+  80              	.LFE407:
+  82              		.section	.text.StartDAEMONTASK,"ax",%progbits
+  83              		.align	1
+  84              		.global	StartDAEMONTASK
+  85              		.syntax unified
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 4
+
+
+  86              		.thumb
+  87              		.thumb_func
+  89              	StartDAEMONTASK:
+  90              	.LVL6:
+  91              	.LFB408:
+  88:application/robot_task.h ****     }
+  89:application/robot_task.h **** }
+  90:application/robot_task.h **** 
+  91:application/robot_task.h **** __attribute__((noreturn)) void StartDAEMONTASK(void const *argument)
+  92:application/robot_task.h **** {
+  92              		.loc 2 92 1 view -0
+  93              		.cfi_startproc
+  94              		@ Volatile: function does not return.
+  95              		@ args = 0, pretend = 0, frame = 0
+  96              		@ frame_needed = 0, uses_anonymous_args = 0
+  97              		.loc 2 92 1 is_stmt 0 view .LVU18
+  98 0000 08B5     		push	{r3, lr}
+  99              	.LCFI1:
+ 100              		.cfi_def_cfa_offset 8
+ 101              		.cfi_offset 3, -8
+ 102              		.cfi_offset 14, -4
+  93:application/robot_task.h ****     static float daemon_dt;
+ 103              		.loc 2 93 5 is_stmt 1 view .LVU19
+  94:application/robot_task.h ****     static float daemon_start;
+ 104              		.loc 2 94 5 view .LVU20
+  95:application/robot_task.h ****     BuzzerInit();
+ 105              		.loc 2 95 5 view .LVU21
+ 106 0002 FFF7FEFF 		bl	BuzzerInit
+ 107              	.LVL7:
+ 108              	.L7:
+  96:application/robot_task.h ****     LOGINFO("[freeRTOS] Daemon Task Start");
+ 109              		.loc 2 96 44 view .LVU22
+  97:application/robot_task.h ****     for (;;)
+ 110              		.loc 2 97 5 view .LVU23
+  98:application/robot_task.h ****     {
+  99:application/robot_task.h ****         // 100Hz
+ 100:application/robot_task.h ****         daemon_start = DWT_GetTimeline_ms();
+ 111              		.loc 2 100 9 view .LVU24
+ 112              		.loc 2 100 24 is_stmt 0 view .LVU25
+ 113 0006 FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 114              	.LVL8:
+ 115              		.loc 2 100 22 discriminator 1 view .LVU26
+ 116 000a 0A4C     		ldr	r4, .L9
+ 117 000c 84ED000A 		vstr.32	s0, [r4]
+ 101:application/robot_task.h ****         DaemonTask();
+ 118              		.loc 2 101 9 is_stmt 1 view .LVU27
+ 119 0010 FFF7FEFF 		bl	DaemonTask
+ 120              	.LVL9:
+ 102:application/robot_task.h ****         BuzzerTask();
+ 121              		.loc 2 102 9 view .LVU28
+ 122 0014 FFF7FEFF 		bl	BuzzerTask
+ 123              	.LVL10:
+ 103:application/robot_task.h ****         daemon_dt = DWT_GetTimeline_ms() - daemon_start;
+ 124              		.loc 2 103 9 view .LVU29
+ 125              		.loc 2 103 21 is_stmt 0 view .LVU30
+ 126 0018 FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 127              	.LVL11:
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 5
+
+
+ 128              		.loc 2 103 42 discriminator 1 view .LVU31
+ 129 001c D4ED007A 		vldr.32	s15, [r4]
+ 130 0020 30EE670A 		vsub.f32	s0, s0, s15
+ 131              		.loc 2 103 19 discriminator 1 view .LVU32
+ 132 0024 044B     		ldr	r3, .L9+4
+ 133 0026 83ED000A 		vstr.32	s0, [r3]
+ 104:application/robot_task.h ****         if (daemon_dt > 10)
+ 134              		.loc 2 104 9 is_stmt 1 view .LVU33
+ 105:application/robot_task.h ****             LOGERROR("[freeRTOS] Daemon Task is being DELAY! dt = [%f]", &daemon_dt);
+ 106:application/robot_task.h ****         osDelay(10);
+ 135              		.loc 2 106 9 view .LVU34
+ 136 002a 0A20     		movs	r0, #10
+ 137 002c FFF7FEFF 		bl	osDelay
+ 138              	.LVL12:
+  97:application/robot_task.h ****     {
+ 139              		.loc 2 97 5 view .LVU35
+ 140 0030 E9E7     		b	.L7
+ 141              	.L10:
+ 142 0032 00BF     		.align	2
+ 143              	.L9:
+ 144 0034 00000000 		.word	daemon_start.3
+ 145 0038 00000000 		.word	daemon_dt.2
+ 146              		.cfi_endproc
+ 147              	.LFE408:
+ 149              		.section	.text.StartUITASK,"ax",%progbits
+ 150              		.align	1
+ 151              		.global	StartUITASK
+ 152              		.syntax unified
+ 153              		.thumb
+ 154              		.thumb_func
+ 156              	StartUITASK:
+ 157              	.LVL13:
+ 158              	.LFB410:
+ 107:application/robot_task.h ****     }
+ 108:application/robot_task.h **** }
+ 109:application/robot_task.h **** 
+ 110:application/robot_task.h **** __attribute__((noreturn)) void StartROBOTTASK(void const *argument)
+ 111:application/robot_task.h **** {
+ 112:application/robot_task.h ****     static float robot_dt;
+ 113:application/robot_task.h ****     static float robot_start;
+ 114:application/robot_task.h ****     LOGINFO("[freeRTOS] ROBOT core Task Start");
+ 115:application/robot_task.h ****     // 200Hz-500Hz,若有额外的控制任务如平衡步兵可能需要提升至1kHz
+ 116:application/robot_task.h ****     for (;;)
+ 117:application/robot_task.h ****     {
+ 118:application/robot_task.h ****         robot_start = DWT_GetTimeline_ms();
+ 119:application/robot_task.h ****         RobotTask();
+ 120:application/robot_task.h ****         robot_dt = DWT_GetTimeline_ms() - robot_start;
+ 121:application/robot_task.h ****         if (robot_dt > 5)
+ 122:application/robot_task.h ****             LOGERROR("[freeRTOS] ROBOT core Task is being DELAY! dt = [%f]", &robot_dt);
+ 123:application/robot_task.h ****         osDelay(5);
+ 124:application/robot_task.h ****     }
+ 125:application/robot_task.h **** }
+ 126:application/robot_task.h **** 
+ 127:application/robot_task.h **** __attribute__((noreturn)) void StartUITASK(void const *argument)
+ 128:application/robot_task.h **** {
+ 159              		.loc 2 128 1 view -0
+ 160              		.cfi_startproc
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 6
+
+
+ 161              		@ Volatile: function does not return.
+ 162              		@ args = 0, pretend = 0, frame = 0
+ 163              		@ frame_needed = 0, uses_anonymous_args = 0
+ 164              		.loc 2 128 1 is_stmt 0 view .LVU37
+ 165 0000 08B5     		push	{r3, lr}
+ 166              	.LCFI2:
+ 167              		.cfi_def_cfa_offset 8
+ 168              		.cfi_offset 3, -8
+ 169              		.cfi_offset 14, -4
+ 129:application/robot_task.h ****     LOGINFO("[freeRTOS] UI Task Start");
+ 170              		.loc 2 129 40 is_stmt 1 view .LVU38
+ 130:application/robot_task.h ****     MyUIInit();
+ 171              		.loc 2 130 5 view .LVU39
+ 172 0002 FFF7FEFF 		bl	MyUIInit
+ 173              	.LVL14:
+ 174              	.L12:
+ 131:application/robot_task.h ****     LOGINFO("[freeRTOS] UI Init Done, communication with ref has established");
+ 175              		.loc 2 131 79 view .LVU40
+ 132:application/robot_task.h ****     for (;;)
+ 176              		.loc 2 132 5 view .LVU41
+ 133:application/robot_task.h ****     {
+ 134:application/robot_task.h ****         // 每给裁判系统发送一包数据会挂起一次,详见UITask函数的refereeSend()
+ 135:application/robot_task.h ****         UITask();
+ 177              		.loc 2 135 9 view .LVU42
+ 178 0006 FFF7FEFF 		bl	UITask
+ 179              	.LVL15:
+ 136:application/robot_task.h ****         osDelay(1); // 即使没有任何UI需要刷新,也挂起一次,防止卡在UITask中无法
+ 180              		.loc 2 136 9 discriminator 1 view .LVU43
+ 181 000a 0120     		movs	r0, #1
+ 182 000c FFF7FEFF 		bl	osDelay
+ 183              	.LVL16:
+ 132:application/robot_task.h ****     for (;;)
+ 184              		.loc 2 132 5 view .LVU44
+ 185 0010 F9E7     		b	.L12
+ 186              		.cfi_endproc
+ 187              	.LFE410:
+ 189              		.section	.text.BSPInit,"ax",%progbits
+ 190              		.align	1
+ 191              		.global	BSPInit
+ 192              		.syntax unified
+ 193              		.thumb
+ 194              		.thumb_func
+ 196              	BSPInit:
+ 197              	.LFB353:
+ 198              		.file 3 "bsp/bsp_init.h"
+   1:bsp/bsp_init.h **** #ifndef BSP_INIT_h
+   2:bsp/bsp_init.h **** #define BSP_INIT_h
+   3:bsp/bsp_init.h **** 
+   4:bsp/bsp_init.h **** #include "bsp_init.h"
+   5:bsp/bsp_init.h **** #include "bsp_log.h"
+   6:bsp/bsp_init.h **** #include "bsp_dwt.h"
+   7:bsp/bsp_init.h **** //#include "bsp_usb.h"
+   8:bsp/bsp_init.h **** 
+   9:bsp/bsp_init.h **** /**
+  10:bsp/bsp_init.h ****  * @brief bsp层初始化统一入口,这里仅初始化必须的bsp组件,其他组件的初始化
+  11:bsp/bsp_init.h ****  *        需在实时系统启动前调用,目前由RobotoInit()调用
+  12:bsp/bsp_init.h ****  * 
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 7
+
+
+  13:bsp/bsp_init.h ****  * @note 其他实例型的外设如CAN和串口会在注册实例的时候自动初始化,不注�
+  14:bsp/bsp_init.h ****   */
+  15:bsp/bsp_init.h **** // 
+  16:bsp/bsp_init.h **** void BSPInit()
+  17:bsp/bsp_init.h **** {
+ 199              		.loc 3 17 1 view -0
+ 200              		.cfi_startproc
+ 201              		@ args = 0, pretend = 0, frame = 0
+ 202              		@ frame_needed = 0, uses_anonymous_args = 0
+ 203 0000 08B5     		push	{r3, lr}
+ 204              	.LCFI3:
+ 205              		.cfi_def_cfa_offset 8
+ 206              		.cfi_offset 3, -8
+ 207              		.cfi_offset 14, -4
+  18:bsp/bsp_init.h ****     DWT_Init(480);
+ 208              		.loc 3 18 5 view .LVU46
+ 209 0002 4FF4F070 		mov	r0, #480
+ 210 0006 FFF7FEFF 		bl	DWT_Init
+ 211              	.LVL17:
+  19:bsp/bsp_init.h ****     BSPLogInit();
+ 212              		.loc 3 19 5 view .LVU47
+ 213 000a FFF7FEFF 		bl	BSPLogInit
+ 214              	.LVL18:
+  20:bsp/bsp_init.h **** }
+ 215              		.loc 3 20 1 is_stmt 0 view .LVU48
+ 216 000e 08BD     		pop	{r3, pc}
+ 217              		.cfi_endproc
+ 218              	.LFE353:
+ 220              		.section	.text.OSTaskInit,"ax",%progbits
+ 221              		.align	1
+ 222              		.global	OSTaskInit
+ 223              		.syntax unified
+ 224              		.thumb
+ 225              		.thumb_func
+ 227              	OSTaskInit:
+ 228              	.LFB405:
+  37:application/robot_task.h ****     // osThreadDef(instask, StartINSTASK, osPriorityAboveNormal, 0, 1024);
+ 229              		.loc 2 37 1 is_stmt 1 view -0
+ 230              		.cfi_startproc
+ 231              		@ args = 0, pretend = 0, frame = 112
+ 232              		@ frame_needed = 0, uses_anonymous_args = 0
+ 233 0000 10B5     		push	{r4, lr}
+ 234              	.LCFI4:
+ 235              		.cfi_def_cfa_offset 8
+ 236              		.cfi_offset 4, -8
+ 237              		.cfi_offset 14, -4
+ 238 0002 9CB0     		sub	sp, sp, #112
+ 239              	.LCFI5:
+ 240              		.cfi_def_cfa_offset 120
+  42:application/robot_task.h ****     motorTaskHandle = osThreadCreate(osThread(motortask), NULL);
+ 241              		.loc 2 42 5 view .LVU50
+ 242 0004 254C     		ldr	r4, .L18
+ 243 0006 0DF1540C 		add	ip, sp, #84
+ 244 000a A646     		mov	lr, r4
+ 245 000c BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 246 0010 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 247 0014 9EE80700 		ldm	lr, {r0, r1, r2}
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 8
+
+
+ 248 0018 8CE80700 		stm	ip, {r0, r1, r2}
+  43:application/robot_task.h **** 
+ 249              		.loc 2 43 5 view .LVU51
+  43:application/robot_task.h **** 
+ 250              		.loc 2 43 23 is_stmt 0 view .LVU52
+ 251 001c 0021     		movs	r1, #0
+ 252 001e 15A8     		add	r0, sp, #84
+ 253 0020 FFF7FEFF 		bl	osThreadCreate
+ 254              	.LVL19:
+  43:application/robot_task.h **** 
+ 255              		.loc 2 43 21 discriminator 1 view .LVU53
+ 256 0024 1E4B     		ldr	r3, .L18+4
+ 257 0026 1860     		str	r0, [r3]
+  45:application/robot_task.h ****     daemonTaskHandle = osThreadCreate(osThread(daemontask), NULL);
+ 258              		.loc 2 45 5 is_stmt 1 view .LVU54
+ 259 0028 0DF1380C 		add	ip, sp, #56
+ 260 002c 04F11C0E 		add	lr, r4, #28
+ 261 0030 BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 262 0034 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 263 0038 9EE80700 		ldm	lr, {r0, r1, r2}
+ 264 003c 8CE80700 		stm	ip, {r0, r1, r2}
+  46:application/robot_task.h **** 
+ 265              		.loc 2 46 5 view .LVU55
+  46:application/robot_task.h **** 
+ 266              		.loc 2 46 24 is_stmt 0 view .LVU56
+ 267 0040 0021     		movs	r1, #0
+ 268 0042 0EA8     		add	r0, sp, #56
+ 269 0044 FFF7FEFF 		bl	osThreadCreate
+ 270              	.LVL20:
+  46:application/robot_task.h **** 
+ 271              		.loc 2 46 22 discriminator 1 view .LVU57
+ 272 0048 164B     		ldr	r3, .L18+8
+ 273 004a 1860     		str	r0, [r3]
+  48:application/robot_task.h ****     robotTaskHandle = osThreadCreate(osThread(robottask), NULL);
+ 274              		.loc 2 48 5 is_stmt 1 view .LVU58
+ 275 004c 0DF11C0C 		add	ip, sp, #28
+ 276 0050 04F1380E 		add	lr, r4, #56
+ 277 0054 BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 278 0058 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 279 005c 9EE80700 		ldm	lr, {r0, r1, r2}
+ 280 0060 8CE80700 		stm	ip, {r0, r1, r2}
+  49:application/robot_task.h **** 
+ 281              		.loc 2 49 5 view .LVU59
+  49:application/robot_task.h **** 
+ 282              		.loc 2 49 23 is_stmt 0 view .LVU60
+ 283 0064 0021     		movs	r1, #0
+ 284 0066 07A8     		add	r0, sp, #28
+ 285 0068 FFF7FEFF 		bl	osThreadCreate
+ 286              	.LVL21:
+  49:application/robot_task.h **** 
+ 287              		.loc 2 49 21 discriminator 1 view .LVU61
+ 288 006c 0E4B     		ldr	r3, .L18+12
+ 289 006e 1860     		str	r0, [r3]
+  51:application/robot_task.h ****     uiTaskHandle = osThreadCreate(osThread(uitask), NULL);
+ 290              		.loc 2 51 5 is_stmt 1 view .LVU62
+ 291 0070 EE46     		mov	lr, sp
+ 292 0072 04F1540C 		add	ip, r4, #84
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 9
+
+
+ 293 0076 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 294 007a AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
+ 295 007e 9CE80700 		ldm	ip, {r0, r1, r2}
+ 296 0082 8EE80700 		stm	lr, {r0, r1, r2}
+  52:application/robot_task.h **** 
+ 297              		.loc 2 52 5 view .LVU63
+  52:application/robot_task.h **** 
+ 298              		.loc 2 52 20 is_stmt 0 view .LVU64
+ 299 0086 0021     		movs	r1, #0
+ 300 0088 6846     		mov	r0, sp
+ 301 008a FFF7FEFF 		bl	osThreadCreate
+ 302              	.LVL22:
+  52:application/robot_task.h **** 
+ 303              		.loc 2 52 18 discriminator 1 view .LVU65
+ 304 008e 074B     		ldr	r3, .L18+16
+ 305 0090 1860     		str	r0, [r3]
+  54:application/robot_task.h **** }
+ 306              		.loc 2 54 5 is_stmt 1 view .LVU66
+ 307 0092 FFF7FEFF 		bl	DMMotorControlInit
+ 308              	.LVL23:
+  55:application/robot_task.h **** 
+ 309              		.loc 2 55 1 is_stmt 0 view .LVU67
+ 310 0096 1CB0     		add	sp, sp, #112
+ 311              	.LCFI6:
+ 312              		.cfi_def_cfa_offset 8
+ 313              		@ sp needed
+ 314 0098 10BD     		pop	{r4, pc}
+ 315              	.L19:
+ 316 009a 00BF     		.align	2
+ 317              	.L18:
+ 318 009c 00000000 		.word	.LANCHOR0
+ 319 00a0 00000000 		.word	motorTaskHandle
+ 320 00a4 00000000 		.word	daemonTaskHandle
+ 321 00a8 00000000 		.word	robotTaskHandle
+ 322 00ac 00000000 		.word	uiTaskHandle
+ 323              		.cfi_endproc
+ 324              	.LFE405:
+ 326              		.section	.text.StartINSTASK,"ax",%progbits
+ 327              		.align	1
+ 328              		.global	StartINSTASK
+ 329              		.syntax unified
+ 330              		.thumb
+ 331              		.thumb_func
+ 333              	StartINSTASK:
+ 334              	.LVL24:
+ 335              	.LFB406:
+  58:application/robot_task.h ****     static float ins_start;
+ 336              		.loc 2 58 1 is_stmt 1 view -0
+ 337              		.cfi_startproc
+ 338              		@ Volatile: function does not return.
+ 339              		@ args = 0, pretend = 0, frame = 0
+ 340              		@ frame_needed = 0, uses_anonymous_args = 0
+  58:application/robot_task.h ****     static float ins_start;
+ 341              		.loc 2 58 1 is_stmt 0 view .LVU69
+ 342 0000 08B5     		push	{r3, lr}
+ 343              	.LCFI7:
+ 344              		.cfi_def_cfa_offset 8
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 10
+
+
+ 345              		.cfi_offset 3, -8
+ 346              		.cfi_offset 14, -4
+  59:application/robot_task.h ****     static float ins_dt;
+ 347              		.loc 2 59 5 is_stmt 1 view .LVU70
+  60:application/robot_task.h ****     INS_Init(); // 确保BMI088被正确初始化.
+ 348              		.loc 2 60 5 view .LVU71
+  61:application/robot_task.h ****     LOGINFO("[freeRTOS] INS Task Start");
+ 349              		.loc 2 61 5 view .LVU72
+ 350 0002 FFF7FEFF 		bl	INS_Init
+ 351              	.LVL25:
+ 352              	.L21:
+  62:application/robot_task.h ****     for (;;)
+ 353              		.loc 2 62 41 view .LVU73
+  63:application/robot_task.h ****     {
+ 354              		.loc 2 63 5 view .LVU74
+  66:application/robot_task.h ****         INS_Task();
+ 355              		.loc 2 66 9 view .LVU75
+  66:application/robot_task.h ****         INS_Task();
+ 356              		.loc 2 66 21 is_stmt 0 view .LVU76
+ 357 0006 FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 358              	.LVL26:
+  66:application/robot_task.h ****         INS_Task();
+ 359              		.loc 2 66 19 discriminator 1 view .LVU77
+ 360 000a 094C     		ldr	r4, .L23
+ 361 000c 84ED000A 		vstr.32	s0, [r4]
+  67:application/robot_task.h ****         ins_dt = DWT_GetTimeline_ms() - ins_start;
+ 362              		.loc 2 67 9 is_stmt 1 view .LVU78
+ 363 0010 FFF7FEFF 		bl	INS_Task
+ 364              	.LVL27:
+  68:application/robot_task.h ****         if (ins_dt > 1)
+ 365              		.loc 2 68 9 view .LVU79
+  68:application/robot_task.h ****         if (ins_dt > 1)
+ 366              		.loc 2 68 18 is_stmt 0 view .LVU80
+ 367 0014 FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 368              	.LVL28:
+  68:application/robot_task.h ****         if (ins_dt > 1)
+ 369              		.loc 2 68 39 discriminator 1 view .LVU81
+ 370 0018 D4ED007A 		vldr.32	s15, [r4]
+ 371 001c 30EE670A 		vsub.f32	s0, s0, s15
+  68:application/robot_task.h ****         if (ins_dt > 1)
+ 372              		.loc 2 68 16 discriminator 1 view .LVU82
+ 373 0020 044B     		ldr	r3, .L23+4
+ 374 0022 83ED000A 		vstr.32	s0, [r3]
+  69:application/robot_task.h ****             LOGERROR("[freeRTOS] INS Task is being DELAY! dt = [%f]", &ins_dt);
+ 375              		.loc 2 69 9 is_stmt 1 view .LVU83
+  71:application/robot_task.h ****     }
+ 376              		.loc 2 71 9 view .LVU84
+ 377 0026 0120     		movs	r0, #1
+ 378 0028 FFF7FEFF 		bl	osDelay
+ 379              	.LVL29:
+  63:application/robot_task.h ****     {
+ 380              		.loc 2 63 5 view .LVU85
+ 381 002c EBE7     		b	.L21
+ 382              	.L24:
+ 383 002e 00BF     		.align	2
+ 384              	.L23:
+ 385 0030 00000000 		.word	ins_start.7
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 11
+
+
+ 386 0034 00000000 		.word	ins_dt.6
+ 387              		.cfi_endproc
+ 388              	.LFE406:
+ 390              		.section	.text.RobotInit,"ax",%progbits
+ 391              		.align	1
+ 392              		.global	RobotInit
+ 393              		.syntax unified
+ 394              		.thumb
+ 395              		.thumb_func
+ 397              	RobotInit:
+ 398              	.LFB411:
+   1:application/robot.c **** #include "bsp_init.h"
+   2:application/robot.c **** #include "robot.h"
+   3:application/robot.c **** #include "robot_def.h"
+   4:application/robot.c **** #include "robot_task.h"
+   5:application/robot.c **** 
+   6:application/robot.c **** // 编译warning,提醒开发者修改机器人参数
+   7:application/robot.c **** #ifndef ROBOT_DEF_PARAM_WARNING
+   8:application/robot.c **** #define ROBOT_DEF_PARAM_WARNING
+   9:application/robot.c **** #pragma message "check if you have configured the parameters in robot_def.h, IF NOT, please refer t
+  10:application/robot.c **** #endif // !ROBOT_DEF_PARAM_WARNING
+  11:application/robot.c **** 
+  12:application/robot.c **** #if defined(ONE_BOARD) || defined(CHASSIS_BOARD)
+  13:application/robot.c **** #include "chassis.h"
+  14:application/robot.c **** #endif
+  15:application/robot.c **** 
+  16:application/robot.c **** #if defined(ONE_BOARD) || defined(GIMBAL_BOARD)
+  17:application/robot.c **** #include "gimbal.h"
+  18:application/robot.c **** #include "shoot.h"
+  19:application/robot.c **** #include "robot_cmd.h"
+  20:application/robot.c **** #endif
+  21:application/robot.c **** 
+  22:application/robot.c **** 
+  23:application/robot.c **** void RobotInit()
+  24:application/robot.c **** {  
+ 399              		.loc 1 24 1 view -0
+ 400              		.cfi_startproc
+ 401              		@ args = 0, pretend = 0, frame = 0
+ 402              		@ frame_needed = 0, uses_anonymous_args = 0
+ 403 0000 08B5     		push	{r3, lr}
+ 404              	.LCFI8:
+ 405              		.cfi_def_cfa_offset 8
+ 406              		.cfi_offset 3, -8
+ 407              		.cfi_offset 14, -4
+  25:application/robot.c ****     // 关闭中断,防止在初始化过程中发生中断
+  26:application/robot.c ****     // 请不要在初始化过程中使用中断和延时函数！
+  27:application/robot.c ****     // 若必须,则只允许使用DWT_Delay()
+  28:application/robot.c ****     __disable_irq();
+ 408              		.loc 1 28 5 view .LVU87
+ 409              	.LBB6:
+ 410              	.LBI6:
+ 411              		.file 4 "Drivers/CMSIS/Include/cmsis_gcc.h"
+   1:Drivers/CMSIS/Include/cmsis_gcc.h **** /**************************************************************************//**
+   2:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @file     cmsis_gcc.h
+   3:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @brief    CMSIS compiler GCC header file
+   4:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @version  V5.2.0
+   5:Drivers/CMSIS/Include/cmsis_gcc.h ****  * @date     08. May 2019
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 12
+
+
+   6:Drivers/CMSIS/Include/cmsis_gcc.h ****  ******************************************************************************/
+   7:Drivers/CMSIS/Include/cmsis_gcc.h **** /*
+   8:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Copyright (c) 2009-2019 Arm Limited. All rights reserved.
+   9:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  10:Drivers/CMSIS/Include/cmsis_gcc.h ****  * SPDX-License-Identifier: Apache-2.0
+  11:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  12:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  13:Drivers/CMSIS/Include/cmsis_gcc.h ****  * not use this file except in compliance with the License.
+  14:Drivers/CMSIS/Include/cmsis_gcc.h ****  * You may obtain a copy of the License at
+  15:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  16:Drivers/CMSIS/Include/cmsis_gcc.h ****  * www.apache.org/licenses/LICENSE-2.0
+  17:Drivers/CMSIS/Include/cmsis_gcc.h ****  *
+  18:Drivers/CMSIS/Include/cmsis_gcc.h ****  * Unless required by applicable law or agreed to in writing, software
+  19:Drivers/CMSIS/Include/cmsis_gcc.h ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  20:Drivers/CMSIS/Include/cmsis_gcc.h ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  21:Drivers/CMSIS/Include/cmsis_gcc.h ****  * See the License for the specific language governing permissions and
+  22:Drivers/CMSIS/Include/cmsis_gcc.h ****  * limitations under the License.
+  23:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+  24:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  25:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __CMSIS_GCC_H
+  26:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __CMSIS_GCC_H
+  27:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  28:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ignore some GCC warnings */
+  29:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic push
+  30:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wsign-conversion"
+  31:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wconversion"
+  32:Drivers/CMSIS/Include/cmsis_gcc.h **** #pragma GCC diagnostic ignored "-Wunused-parameter"
+  33:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  34:Drivers/CMSIS/Include/cmsis_gcc.h **** /* Fallback for __has_builtin */
+  35:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __has_builtin
+  36:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __has_builtin(x) (0)
+  37:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  38:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+  39:Drivers/CMSIS/Include/cmsis_gcc.h **** /* CMSIS compiler specific defines */
+  40:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ASM
+  41:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ASM                                  __asm
+  42:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  43:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __INLINE
+  44:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __INLINE                               inline
+  45:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  46:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_INLINE
+  47:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_INLINE                        static inline
+  48:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  49:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __STATIC_FORCEINLINE                 
+  50:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __STATIC_FORCEINLINE                   __attribute__((always_inline)) static inline
+  51:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif                                           
+  52:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __NO_RETURN
+  53:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __NO_RETURN                            __attribute__((__noreturn__))
+  54:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  55:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __USED
+  56:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __USED                                 __attribute__((used))
+  57:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  58:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __WEAK
+  59:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __WEAK                                 __attribute__((weak))
+  60:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  61:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED
+  62:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED                               __attribute__((packed, aligned(1)))
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 13
+
+
+  63:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  64:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_STRUCT
+  65:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_STRUCT                        struct __attribute__((packed, aligned(1)))
+  66:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  67:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __PACKED_UNION
+  68:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __PACKED_UNION                         union __attribute__((packed, aligned(1)))
+  69:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  70:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32        /* deprecated */
+  71:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  72:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  73:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  74:Drivers/CMSIS/Include/cmsis_gcc.h ****   struct __attribute__((packed)) T_UINT32 { uint32_t v; };
+  75:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  76:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32(x)                  (((struct T_UINT32 *)(x))->v)
+  77:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  78:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_WRITE
+  79:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  80:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  81:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  82:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_WRITE { uint16_t v; };
+  83:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  84:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_WRITE(addr, val)    (void)((((struct T_UINT16_WRITE *)(void *)(addr))-
+  85:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  86:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT16_READ
+  87:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  88:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  89:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  90:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT16_READ { uint16_t v; };
+  91:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+  92:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT16_READ(addr)          (((const struct T_UINT16_READ *)(const void *)(add
+  93:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+  94:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_WRITE
+  95:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+  96:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+  97:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+  98:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_WRITE { uint32_t v; };
+  99:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 100:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_WRITE(addr, val)    (void)((((struct T_UINT32_WRITE *)(void *)(addr))-
+ 101:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 102:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __UNALIGNED_UINT32_READ
+ 103:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic push
+ 104:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wpacked"
+ 105:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic ignored "-Wattributes"
+ 106:Drivers/CMSIS/Include/cmsis_gcc.h ****   __PACKED_STRUCT T_UINT32_READ { uint32_t v; };
+ 107:Drivers/CMSIS/Include/cmsis_gcc.h ****   #pragma GCC diagnostic pop
+ 108:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __UNALIGNED_UINT32_READ(addr)          (((const struct T_UINT32_READ *)(const void *)(add
+ 109:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 110:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __ALIGNED
+ 111:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __ALIGNED(x)                           __attribute__((aligned(x)))
+ 112:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 113:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __RESTRICT
+ 114:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __RESTRICT                             __restrict
+ 115:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 116:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef   __COMPILER_BARRIER
+ 117:Drivers/CMSIS/Include/cmsis_gcc.h ****   #define __COMPILER_BARRIER()                   __ASM volatile("":::"memory")
+ 118:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 119:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 14
+
+
+ 120:Drivers/CMSIS/Include/cmsis_gcc.h **** /* #########################  Startup and Lowlevel Init  ######################## */
+ 121:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 122:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __PROGRAM_START
+ 123:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 124:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 125:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Initializes data and bss sections
+ 126:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details This default implementations initialized all data and additional bss
+ 127:Drivers/CMSIS/Include/cmsis_gcc.h ****            sections relying on .copy.table and .zero.table specified properly
+ 128:Drivers/CMSIS/Include/cmsis_gcc.h ****            in the used linker script.
+ 129:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 130:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 131:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE __NO_RETURN void __cmsis_start(void)
+ 132:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 133:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern void _start(void) __NO_RETURN;
+ 134:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 135:Drivers/CMSIS/Include/cmsis_gcc.h ****   typedef struct {
+ 136:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t const* src;
+ 137:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t* dest;
+ 138:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t  wlen;
+ 139:Drivers/CMSIS/Include/cmsis_gcc.h ****   } __copy_table_t;
+ 140:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 141:Drivers/CMSIS/Include/cmsis_gcc.h ****   typedef struct {
+ 142:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t* dest;
+ 143:Drivers/CMSIS/Include/cmsis_gcc.h ****     uint32_t  wlen;
+ 144:Drivers/CMSIS/Include/cmsis_gcc.h ****   } __zero_table_t;
+ 145:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 146:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern const __copy_table_t __copy_table_start__;
+ 147:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern const __copy_table_t __copy_table_end__;
+ 148:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern const __zero_table_t __zero_table_start__;
+ 149:Drivers/CMSIS/Include/cmsis_gcc.h ****   extern const __zero_table_t __zero_table_end__;
+ 150:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 151:Drivers/CMSIS/Include/cmsis_gcc.h ****   for (__copy_table_t const* pTable = &__copy_table_start__; pTable < &__copy_table_end__; ++pTable
+ 152:Drivers/CMSIS/Include/cmsis_gcc.h ****     for(uint32_t i=0u; i<pTable->wlen; ++i) {
+ 153:Drivers/CMSIS/Include/cmsis_gcc.h ****       pTable->dest[i] = pTable->src[i];
+ 154:Drivers/CMSIS/Include/cmsis_gcc.h ****     }
+ 155:Drivers/CMSIS/Include/cmsis_gcc.h ****   }
+ 156:Drivers/CMSIS/Include/cmsis_gcc.h ****  
+ 157:Drivers/CMSIS/Include/cmsis_gcc.h ****   for (__zero_table_t const* pTable = &__zero_table_start__; pTable < &__zero_table_end__; ++pTable
+ 158:Drivers/CMSIS/Include/cmsis_gcc.h ****     for(uint32_t i=0u; i<pTable->wlen; ++i) {
+ 159:Drivers/CMSIS/Include/cmsis_gcc.h ****       pTable->dest[i] = 0u;
+ 160:Drivers/CMSIS/Include/cmsis_gcc.h ****     }
+ 161:Drivers/CMSIS/Include/cmsis_gcc.h ****   }
+ 162:Drivers/CMSIS/Include/cmsis_gcc.h ****  
+ 163:Drivers/CMSIS/Include/cmsis_gcc.h ****   _start();
+ 164:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 165:Drivers/CMSIS/Include/cmsis_gcc.h ****   
+ 166:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __PROGRAM_START           __cmsis_start
+ 167:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 168:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 169:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __INITIAL_SP
+ 170:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __INITIAL_SP              __StackTop
+ 171:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 172:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 173:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __STACK_LIMIT
+ 174:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __STACK_LIMIT             __StackLimit
+ 175:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 176:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 15
+
+
+ 177:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __VECTOR_TABLE
+ 178:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __VECTOR_TABLE            __Vectors
+ 179:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 180:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 181:Drivers/CMSIS/Include/cmsis_gcc.h **** #ifndef __VECTOR_TABLE_ATTRIBUTE
+ 182:Drivers/CMSIS/Include/cmsis_gcc.h **** #define __VECTOR_TABLE_ATTRIBUTE  __attribute((used, section(".vectors")))
+ 183:Drivers/CMSIS/Include/cmsis_gcc.h **** #endif
+ 184:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 185:Drivers/CMSIS/Include/cmsis_gcc.h **** /* ###########################  Core Function Access  ########################### */
+ 186:Drivers/CMSIS/Include/cmsis_gcc.h **** /** \ingroup  CMSIS_Core_FunctionInterface
+ 187:Drivers/CMSIS/Include/cmsis_gcc.h ****     \defgroup CMSIS_Core_RegAccFunctions CMSIS Core Register Access Functions
+ 188:Drivers/CMSIS/Include/cmsis_gcc.h ****   @{
+ 189:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 190:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 191:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 192:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Enable IRQ Interrupts
+ 193:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Enables IRQ interrupts by clearing the I-bit in the CPSR.
+ 194:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 195:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 196:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __enable_irq(void)
+ 197:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 198:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsie i" : : : "memory");
+ 199:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 200:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 201:Drivers/CMSIS/Include/cmsis_gcc.h **** 
+ 202:Drivers/CMSIS/Include/cmsis_gcc.h **** /**
+ 203:Drivers/CMSIS/Include/cmsis_gcc.h ****   \brief   Disable IRQ Interrupts
+ 204:Drivers/CMSIS/Include/cmsis_gcc.h ****   \details Disables IRQ interrupts by setting the I-bit in the CPSR.
+ 205:Drivers/CMSIS/Include/cmsis_gcc.h ****            Can only be executed in Privileged modes.
+ 206:Drivers/CMSIS/Include/cmsis_gcc.h ****  */
+ 207:Drivers/CMSIS/Include/cmsis_gcc.h **** __STATIC_FORCEINLINE void __disable_irq(void)
+ 412              		.loc 4 207 27 view .LVU88
+ 413              	.LBB7:
+ 208:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 209:Drivers/CMSIS/Include/cmsis_gcc.h ****   __ASM volatile ("cpsid i" : : : "memory");
+ 414              		.loc 4 209 3 view .LVU89
+ 415              		.syntax unified
+ 416              	@ 209 "Drivers/CMSIS/Include/cmsis_gcc.h" 1
+ 417 0002 72B6     		cpsid i
+ 418              	@ 0 "" 2
+ 419              		.thumb
+ 420              		.syntax unified
+ 421              	.LBE7:
+ 422              	.LBE6:
+  29:application/robot.c ****     
+  30:application/robot.c ****     BSPInit();
+ 423              		.loc 1 30 5 view .LVU90
+ 424 0004 FFF7FEFF 		bl	BSPInit
+ 425              	.LVL30:
+  31:application/robot.c **** 
+  32:application/robot.c **** #if defined(ONE_BOARD) || defined(GIMBAL_BOARD)
+  33:application/robot.c ****     RobotCMDInit();
+ 426              		.loc 1 33 5 view .LVU91
+ 427 0008 FFF7FEFF 		bl	RobotCMDInit
+ 428              	.LVL31:
+  34:application/robot.c ****     GimbalInit();
+ 429              		.loc 1 34 5 view .LVU92
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 16
+
+
+ 430 000c FFF7FEFF 		bl	GimbalInit
+ 431              	.LVL32:
+  35:application/robot.c **** #endif
+  36:application/robot.c **** 
+  37:application/robot.c **** #if defined(ONE_BOARD) || defined(CHASSIS_BOARD)
+  38:application/robot.c ****     ChassisInit();
+ 432              		.loc 1 38 5 view .LVU93
+ 433 0010 FFF7FEFF 		bl	ChassisInit
+ 434              	.LVL33:
+  39:application/robot.c **** #endif
+  40:application/robot.c **** 
+  41:application/robot.c ****     OSTaskInit(); // 创建基础任务
+ 435              		.loc 1 41 5 view .LVU94
+ 436 0014 FFF7FEFF 		bl	OSTaskInit
+ 437              	.LVL34:
+  42:application/robot.c **** 
+  43:application/robot.c ****     // 初始化完成,开启中断
+  44:application/robot.c ****     __enable_irq();
+ 438              		.loc 1 44 5 view .LVU95
+ 439              	.LBB8:
+ 440              	.LBI8:
+ 196:Drivers/CMSIS/Include/cmsis_gcc.h **** {
+ 441              		.loc 4 196 27 view .LVU96
+ 442              	.LBB9:
+ 198:Drivers/CMSIS/Include/cmsis_gcc.h **** }
+ 443              		.loc 4 198 3 view .LVU97
+ 444              		.syntax unified
+ 445              	@ 198 "Drivers/CMSIS/Include/cmsis_gcc.h" 1
+ 446 0018 62B6     		cpsie i
+ 447              	@ 0 "" 2
+ 448              		.thumb
+ 449              		.syntax unified
+ 450              	.LBE9:
+ 451              	.LBE8:
+  45:application/robot.c **** }
+ 452              		.loc 1 45 1 is_stmt 0 view .LVU98
+ 453 001a 08BD     		pop	{r3, pc}
+ 454              		.cfi_endproc
+ 455              	.LFE411:
+ 457              		.section	.text.RobotTask,"ax",%progbits
+ 458              		.align	1
+ 459              		.global	RobotTask
+ 460              		.syntax unified
+ 461              		.thumb
+ 462              		.thumb_func
+ 464              	RobotTask:
+ 465              	.LFB412:
+  46:application/robot.c **** 
+  47:application/robot.c **** void RobotTask()
+  48:application/robot.c **** {
+ 466              		.loc 1 48 1 is_stmt 1 view -0
+ 467              		.cfi_startproc
+ 468              		@ args = 0, pretend = 0, frame = 0
+ 469              		@ frame_needed = 0, uses_anonymous_args = 0
+ 470 0000 08B5     		push	{r3, lr}
+ 471              	.LCFI9:
+ 472              		.cfi_def_cfa_offset 8
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 17
+
+
+ 473              		.cfi_offset 3, -8
+ 474              		.cfi_offset 14, -4
+  49:application/robot.c **** #if defined(ONE_BOARD) || defined(GIMBAL_BOARD)
+  50:application/robot.c ****     RobotCMDTask();
+ 475              		.loc 1 50 5 view .LVU100
+ 476 0002 FFF7FEFF 		bl	RobotCMDTask
+ 477              	.LVL35:
+  51:application/robot.c ****     GimbalTask();
+ 478              		.loc 1 51 5 view .LVU101
+ 479 0006 FFF7FEFF 		bl	GimbalTask
+ 480              	.LVL36:
+  52:application/robot.c **** #endif
+  53:application/robot.c **** 
+  54:application/robot.c **** #if defined(ONE_BOARD) || defined(CHASSIS_BOARD)
+  55:application/robot.c ****     ChassisTask();
+ 481              		.loc 1 55 5 view .LVU102
+ 482 000a FFF7FEFF 		bl	ChassisTask
+ 483              	.LVL37:
+  56:application/robot.c **** #endif
+  57:application/robot.c **** 
+  58:application/robot.c **** }...
+ 484              		.loc 1 58 1 is_stmt 0 view .LVU103
+ 485 000e 08BD     		pop	{r3, pc}
+ 486              		.cfi_endproc
+ 487              	.LFE412:
+ 489              		.section	.text.StartROBOTTASK,"ax",%progbits
+ 490              		.align	1
+ 491              		.global	StartROBOTTASK
+ 492              		.syntax unified
+ 493              		.thumb
+ 494              		.thumb_func
+ 496              	StartROBOTTASK:
+ 497              	.LFB409:
+ 111:application/robot_task.h ****     static float robot_dt;
+ 498              		.loc 2 111 1 is_stmt 1 view -0
+ 499              		.cfi_startproc
+ 500              		@ Volatile: function does not return.
+ 501              		@ args = 0, pretend = 0, frame = 0
+ 502              		@ frame_needed = 0, uses_anonymous_args = 0
+ 503              	.LVL38:
+ 111:application/robot_task.h ****     static float robot_dt;
+ 504              		.loc 2 111 1 is_stmt 0 view .LVU105
+ 505 0000 08B5     		push	{r3, lr}
+ 506              	.LCFI10:
+ 507              		.cfi_def_cfa_offset 8
+ 508              		.cfi_offset 3, -8
+ 509              		.cfi_offset 14, -4
+ 510              	.LVL39:
+ 511              	.L30:
+ 112:application/robot_task.h ****     static float robot_start;
+ 512              		.loc 2 112 5 is_stmt 1 view .LVU106
+ 113:application/robot_task.h ****     LOGINFO("[freeRTOS] ROBOT core Task Start");
+ 513              		.loc 2 113 5 view .LVU107
+ 114:application/robot_task.h ****     // 200Hz-500Hz,若有额外的控制任务如平衡步兵可能需要提升至1kHz
+ 514              		.loc 2 114 48 view .LVU108
+ 116:application/robot_task.h ****     {
+ 515              		.loc 2 116 5 view .LVU109
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 18
+
+
+ 118:application/robot_task.h ****         RobotTask();
+ 516              		.loc 2 118 9 view .LVU110
+ 118:application/robot_task.h ****         RobotTask();
+ 517              		.loc 2 118 23 is_stmt 0 view .LVU111
+ 518 0002 FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 519              	.LVL40:
+ 118:application/robot_task.h ****         RobotTask();
+ 520              		.loc 2 118 21 discriminator 1 view .LVU112
+ 521 0006 094C     		ldr	r4, .L32
+ 522 0008 84ED000A 		vstr.32	s0, [r4]
+ 119:application/robot_task.h ****         robot_dt = DWT_GetTimeline_ms() - robot_start;
+ 523              		.loc 2 119 9 is_stmt 1 view .LVU113
+ 524 000c FFF7FEFF 		bl	RobotTask
+ 525              	.LVL41:
+ 120:application/robot_task.h ****         if (robot_dt > 5)
+ 526              		.loc 2 120 9 view .LVU114
+ 120:application/robot_task.h ****         if (robot_dt > 5)
+ 527              		.loc 2 120 20 is_stmt 0 view .LVU115
+ 528 0010 FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 529              	.LVL42:
+ 120:application/robot_task.h ****         if (robot_dt > 5)
+ 530              		.loc 2 120 41 discriminator 1 view .LVU116
+ 531 0014 D4ED007A 		vldr.32	s15, [r4]
+ 532 0018 30EE670A 		vsub.f32	s0, s0, s15
+ 120:application/robot_task.h ****         if (robot_dt > 5)
+ 533              		.loc 2 120 18 discriminator 1 view .LVU117
+ 534 001c 044B     		ldr	r3, .L32+4
+ 535 001e 83ED000A 		vstr.32	s0, [r3]
+ 121:application/robot_task.h ****             LOGERROR("[freeRTOS] ROBOT core Task is being DELAY! dt = [%f]", &robot_dt);
+ 536              		.loc 2 121 9 is_stmt 1 view .LVU118
+ 123:application/robot_task.h ****     }
+ 537              		.loc 2 123 9 view .LVU119
+ 538 0022 0520     		movs	r0, #5
+ 539 0024 FFF7FEFF 		bl	osDelay
+ 540              	.LVL43:
+ 116:application/robot_task.h ****     {
+ 541              		.loc 2 116 5 view .LVU120
+ 542 0028 EBE7     		b	.L30
+ 543              	.L33:
+ 544 002a 00BF     		.align	2
+ 545              	.L32:
+ 546 002c 00000000 		.word	robot_start.1
+ 547 0030 00000000 		.word	robot_dt.0
+ 548              		.cfi_endproc
+ 549              	.LFE409:
+ 551              		.section	.bss.robot_dt.0,"aw",%nobits
+ 552              		.align	2
+ 555              	robot_dt.0:
+ 556 0000 00000000 		.space	4
+ 557              		.section	.bss.robot_start.1,"aw",%nobits
+ 558              		.align	2
+ 561              	robot_start.1:
+ 562 0000 00000000 		.space	4
+ 563              		.section	.bss.daemon_dt.2,"aw",%nobits
+ 564              		.align	2
+ 567              	daemon_dt.2:
+ 568 0000 00000000 		.space	4
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 19
+
+
+ 569              		.section	.bss.daemon_start.3,"aw",%nobits
+ 570              		.align	2
+ 573              	daemon_start.3:
+ 574 0000 00000000 		.space	4
+ 575              		.section	.bss.motor_dt.4,"aw",%nobits
+ 576              		.align	2
+ 579              	motor_dt.4:
+ 580 0000 00000000 		.space	4
+ 581              		.section	.bss.motor_start.5,"aw",%nobits
+ 582              		.align	2
+ 585              	motor_start.5:
+ 586 0000 00000000 		.space	4
+ 587              		.section	.bss.ins_dt.6,"aw",%nobits
+ 588              		.align	2
+ 591              	ins_dt.6:
+ 592 0000 00000000 		.space	4
+ 593              		.section	.bss.ins_start.7,"aw",%nobits
+ 594              		.align	2
+ 597              	ins_start.7:
+ 598 0000 00000000 		.space	4
+ 599              		.section	.rodata.str1.4,"aMS",%progbits,1
+ 600              		.align	2
+ 601              	.LC6:
+ 602 0000 75697461 		.ascii	"uitask\000"
+ 602      736B00
+ 603 0007 00       		.align	2
+ 604              	.LC4:
+ 605 0008 726F626F 		.ascii	"robottask\000"
+ 605      74746173 
+ 605      6B00
+ 606 0012 0000     		.align	2
+ 607              	.LC2:
+ 608 0014 6461656D 		.ascii	"daemontask\000"
+ 608      6F6E7461 
+ 608      736B00
+ 609 001f 00       		.align	2
+ 610              	.LC0:
+ 611 0020 6D6F746F 		.ascii	"motortask\000"
+ 611      72746173 
+ 611      6B00
+ 612              		.global	uiTaskHandle
+ 613              		.section	.bss.uiTaskHandle,"aw",%nobits
+ 614              		.align	2
+ 617              	uiTaskHandle:
+ 618 0000 00000000 		.space	4
+ 619              		.global	daemonTaskHandle
+ 620              		.section	.bss.daemonTaskHandle,"aw",%nobits
+ 621              		.align	2
+ 624              	daemonTaskHandle:
+ 625 0000 00000000 		.space	4
+ 626              		.global	motorTaskHandle
+ 627              		.section	.bss.motorTaskHandle,"aw",%nobits
+ 628              		.align	2
+ 631              	motorTaskHandle:
+ 632 0000 00000000 		.space	4
+ 633              		.global	robotTaskHandle
+ 634              		.section	.bss.robotTaskHandle,"aw",%nobits
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 20
+
+
+ 635              		.align	2
+ 638              	robotTaskHandle:
+ 639 0000 00000000 		.space	4
+ 640              		.global	insTaskHandle
+ 641              		.section	.bss.insTaskHandle,"aw",%nobits
+ 642              		.align	2
+ 645              	insTaskHandle:
+ 646 0000 00000000 		.space	4
+ 647              		.section	.rodata
+ 648              		.align	2
+ 649              		.set	.LANCHOR0,. + 0
+ 650              	.LC8:
+ 651 0000 20000000 		.word	.LC0
+ 652 0004 00000000 		.word	StartMOTORTASK
+ 653 0008 0000     		.short	0
+ 654 000a 0000     		.space	2
+ 655 000c 00000000 		.word	0
+ 656 0010 00010000 		.word	256
+ 657 0014 00000000 		.word	0
+ 658 0018 00000000 		.word	0
+ 659              	.LC9:
+ 660 001c 14000000 		.word	.LC2
+ 661 0020 00000000 		.word	StartDAEMONTASK
+ 662 0024 0000     		.short	0
+ 663 0026 0000     		.space	2
+ 664 0028 00000000 		.word	0
+ 665 002c 80000000 		.word	128
+ 666 0030 00000000 		.word	0
+ 667 0034 00000000 		.word	0
+ 668              	.LC10:
+ 669 0038 08000000 		.word	.LC4
+ 670 003c 00000000 		.word	StartROBOTTASK
+ 671 0040 0000     		.short	0
+ 672 0042 0000     		.space	2
+ 673 0044 00000000 		.word	0
+ 674 0048 00040000 		.word	1024
+ 675 004c 00000000 		.word	0
+ 676 0050 00000000 		.word	0
+ 677              	.LC11:
+ 678 0054 00000000 		.word	.LC6
+ 679 0058 00000000 		.word	StartUITASK
+ 680 005c 0000     		.short	0
+ 681 005e 0000     		.space	2
+ 682 0060 00000000 		.word	0
+ 683 0064 00020000 		.word	512
+ 684 0068 00000000 		.word	0
+ 685 006c 00000000 		.word	0
+ 686              		.text
+ 687              	.Letext0:
+ 688              		.file 5 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 689              		.file 6 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 690              		.file 7 "modules/imu/ins_task.h"
+ 691              		.file 8 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h"
+ 692              		.file 9 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
+ 693              		.file 10 "Middlewares/Third_Party/FreeRTOS/Source/include/task.h"
+ 694              		.file 11 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 695              		.file 12 "application/chassis/chassis.h"
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 21
+
+
+ 696              		.file 13 "application/gimbal/gimbal.h"
+ 697              		.file 14 "application/cmd/robot_cmd.h"
+ 698              		.file 15 "modules/referee/referee_task.h"
+ 699              		.file 16 "modules/alarm/buzzer.h"
+ 700              		.file 17 "modules/daemon/daemon.h"
+ 701              		.file 18 "modules/motor/motor_task.h"
+ 702              		.file 19 "bsp/dwt/bsp_dwt.h"
+ 703              		.file 20 "modules/motor/DMmotor/dmmotor.h"
+ 704              		.file 21 "bsp/log/bsp_log.h"
+ 705              		.file 22 "bsp/can/bsp_can.h"
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 22
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 robot.c
+C:\WINDOWS\ccG46YUc.s:20     .text.StartMOTORTASK:00000000 $t
+C:\WINDOWS\ccG46YUc.s:26     .text.StartMOTORTASK:00000000 StartMOTORTASK
+C:\WINDOWS\ccG46YUc.s:77     .text.StartMOTORTASK:0000002c $d
+C:\WINDOWS\ccG46YUc.s:585    .bss.motor_start.5:00000000 motor_start.5
+C:\WINDOWS\ccG46YUc.s:579    .bss.motor_dt.4:00000000 motor_dt.4
+C:\WINDOWS\ccG46YUc.s:83     .text.StartDAEMONTASK:00000000 $t
+C:\WINDOWS\ccG46YUc.s:89     .text.StartDAEMONTASK:00000000 StartDAEMONTASK
+C:\WINDOWS\ccG46YUc.s:144    .text.StartDAEMONTASK:00000034 $d
+C:\WINDOWS\ccG46YUc.s:573    .bss.daemon_start.3:00000000 daemon_start.3
+C:\WINDOWS\ccG46YUc.s:567    .bss.daemon_dt.2:00000000 daemon_dt.2
+C:\WINDOWS\ccG46YUc.s:150    .text.StartUITASK:00000000 $t
+C:\WINDOWS\ccG46YUc.s:156    .text.StartUITASK:00000000 StartUITASK
+C:\WINDOWS\ccG46YUc.s:190    .text.BSPInit:00000000 $t
+C:\WINDOWS\ccG46YUc.s:196    .text.BSPInit:00000000 BSPInit
+C:\WINDOWS\ccG46YUc.s:221    .text.OSTaskInit:00000000 $t
+C:\WINDOWS\ccG46YUc.s:227    .text.OSTaskInit:00000000 OSTaskInit
+C:\WINDOWS\ccG46YUc.s:318    .text.OSTaskInit:0000009c $d
+C:\WINDOWS\ccG46YUc.s:631    .bss.motorTaskHandle:00000000 motorTaskHandle
+C:\WINDOWS\ccG46YUc.s:624    .bss.daemonTaskHandle:00000000 daemonTaskHandle
+C:\WINDOWS\ccG46YUc.s:638    .bss.robotTaskHandle:00000000 robotTaskHandle
+C:\WINDOWS\ccG46YUc.s:617    .bss.uiTaskHandle:00000000 uiTaskHandle
+C:\WINDOWS\ccG46YUc.s:327    .text.StartINSTASK:00000000 $t
+C:\WINDOWS\ccG46YUc.s:333    .text.StartINSTASK:00000000 StartINSTASK
+C:\WINDOWS\ccG46YUc.s:385    .text.StartINSTASK:00000030 $d
+C:\WINDOWS\ccG46YUc.s:597    .bss.ins_start.7:00000000 ins_start.7
+C:\WINDOWS\ccG46YUc.s:591    .bss.ins_dt.6:00000000 ins_dt.6
+C:\WINDOWS\ccG46YUc.s:391    .text.RobotInit:00000000 $t
+C:\WINDOWS\ccG46YUc.s:397    .text.RobotInit:00000000 RobotInit
+C:\WINDOWS\ccG46YUc.s:458    .text.RobotTask:00000000 $t
+C:\WINDOWS\ccG46YUc.s:464    .text.RobotTask:00000000 RobotTask
+C:\WINDOWS\ccG46YUc.s:490    .text.StartROBOTTASK:00000000 $t
+C:\WINDOWS\ccG46YUc.s:496    .text.StartROBOTTASK:00000000 StartROBOTTASK
+C:\WINDOWS\ccG46YUc.s:546    .text.StartROBOTTASK:0000002c $d
+C:\WINDOWS\ccG46YUc.s:561    .bss.robot_start.1:00000000 robot_start.1
+C:\WINDOWS\ccG46YUc.s:555    .bss.robot_dt.0:00000000 robot_dt.0
+C:\WINDOWS\ccG46YUc.s:552    .bss.robot_dt.0:00000000 $d
+C:\WINDOWS\ccG46YUc.s:558    .bss.robot_start.1:00000000 $d
+C:\WINDOWS\ccG46YUc.s:564    .bss.daemon_dt.2:00000000 $d
+C:\WINDOWS\ccG46YUc.s:570    .bss.daemon_start.3:00000000 $d
+C:\WINDOWS\ccG46YUc.s:576    .bss.motor_dt.4:00000000 $d
+C:\WINDOWS\ccG46YUc.s:582    .bss.motor_start.5:00000000 $d
+C:\WINDOWS\ccG46YUc.s:588    .bss.ins_dt.6:00000000 $d
+C:\WINDOWS\ccG46YUc.s:594    .bss.ins_start.7:00000000 $d
+C:\WINDOWS\ccG46YUc.s:600    .rodata.str1.4:00000000 $d
+C:\WINDOWS\ccG46YUc.s:614    .bss.uiTaskHandle:00000000 $d
+C:\WINDOWS\ccG46YUc.s:621    .bss.daemonTaskHandle:00000000 $d
+C:\WINDOWS\ccG46YUc.s:628    .bss.motorTaskHandle:00000000 $d
+C:\WINDOWS\ccG46YUc.s:635    .bss.robotTaskHandle:00000000 $d
+C:\WINDOWS\ccG46YUc.s:645    .bss.insTaskHandle:00000000 insTaskHandle
+C:\WINDOWS\ccG46YUc.s:642    .bss.insTaskHandle:00000000 $d
+C:\WINDOWS\ccG46YUc.s:648    .rodata:00000000 $d
+
+UNDEFINED SYMBOLS
+DWT_GetTimeline_ms
+MotorControlTask
+ARM GAS  C:\WINDOWS\ccG46YUc.s 			page 23
+
+
+osDelay
+BuzzerInit
+DaemonTask
+BuzzerTask
+MyUIInit
+UITask
+DWT_Init
+BSPLogInit
+osThreadCreate
+DMMotorControlInit
+INS_Init
+INS_Task
+RobotCMDInit
+GimbalInit
+ChassisInit
+RobotCMDTask
+GimbalTask
+ChassisTask

@@ -1,0 +1,894 @@
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"bsp_pwm.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "bsp/pwm/bsp_pwm.c"
+  19              		.section	.text.PWMSelectTclk,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	PWMSelectTclk:
+  26              	.LVL0:
+  27              	.LFB357:
+   1:bsp/pwm/bsp_pwm.c **** #include "bsp_pwm.h"
+   2:bsp/pwm/bsp_pwm.c **** #include "stdlib.h"
+   3:bsp/pwm/bsp_pwm.c **** #include "memory.h"
+   4:bsp/pwm/bsp_pwm.c **** 
+   5:bsp/pwm/bsp_pwm.c **** // 配合中断以及初始化
+   6:bsp/pwm/bsp_pwm.c **** static uint8_t idx;
+   7:bsp/pwm/bsp_pwm.c **** static PWMInstance *pwm_instance[PWM_DEVICE_CNT] = {NULL}; // 所有的pwm instance保存于此,用
+   8:bsp/pwm/bsp_pwm.c **** static uint32_t PWMSelectTclk(TIM_HandleTypeDef *htim );
+   9:bsp/pwm/bsp_pwm.c **** /**
+  10:bsp/pwm/bsp_pwm.c ****  * @brief pwm dma传输完成回调函数
+  11:bsp/pwm/bsp_pwm.c ****  *
+  12:bsp/pwm/bsp_pwm.c ****  * @param htim 发生中断的定时器句柄
+  13:bsp/pwm/bsp_pwm.c ****  */
+  14:bsp/pwm/bsp_pwm.c **** void HAL_TIM_PWM_PulseFinishedCallback(TIM_HandleTypeDef *htim)
+  15:bsp/pwm/bsp_pwm.c **** {
+  16:bsp/pwm/bsp_pwm.c ****     for (uint8_t i = 0; i < idx; i++)
+  17:bsp/pwm/bsp_pwm.c ****     { // 来自同一个定时器的中断且通道相同
+  18:bsp/pwm/bsp_pwm.c ****         if (pwm_instance[i]->htim == htim && htim->Channel == (1<<(pwm_instance[i]->channel/4)))
+  19:bsp/pwm/bsp_pwm.c ****         {
+  20:bsp/pwm/bsp_pwm.c ****             if (pwm_instance[i]->callback) // 如果有回调函数
+  21:bsp/pwm/bsp_pwm.c ****                 pwm_instance[i]->callback(pwm_instance[i]);
+  22:bsp/pwm/bsp_pwm.c ****             return; // 一次只能有一个通道的中断,所以直接返回
+  23:bsp/pwm/bsp_pwm.c ****         }
+  24:bsp/pwm/bsp_pwm.c ****     }
+  25:bsp/pwm/bsp_pwm.c **** }
+  26:bsp/pwm/bsp_pwm.c **** 
+  27:bsp/pwm/bsp_pwm.c **** PWMInstance *PWMRegister(PWM_Init_Config_s *config)
+  28:bsp/pwm/bsp_pwm.c **** {
+  29:bsp/pwm/bsp_pwm.c ****     if (idx >= PWM_DEVICE_CNT) // 超过最大实例数,考虑增加或查看是否有内存泄漏
+  30:bsp/pwm/bsp_pwm.c ****         while (1)
+  31:bsp/pwm/bsp_pwm.c ****             ;
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 2
+
+
+  32:bsp/pwm/bsp_pwm.c ****     PWMInstance *pwm = (PWMInstance *)malloc(sizeof(PWMInstance));
+  33:bsp/pwm/bsp_pwm.c ****     memset(pwm, 0, sizeof(PWMInstance));
+  34:bsp/pwm/bsp_pwm.c **** 
+  35:bsp/pwm/bsp_pwm.c ****     pwm->htim = config->htim;
+  36:bsp/pwm/bsp_pwm.c ****     pwm->channel = config->channel;
+  37:bsp/pwm/bsp_pwm.c ****     pwm->period = config->period;
+  38:bsp/pwm/bsp_pwm.c ****     pwm->dutyratio = config->dutyratio;
+  39:bsp/pwm/bsp_pwm.c ****     pwm->callback = config->callback;
+  40:bsp/pwm/bsp_pwm.c ****     pwm->id = config->id;
+  41:bsp/pwm/bsp_pwm.c ****     pwm->tclk = PWMSelectTclk(pwm->htim);
+  42:bsp/pwm/bsp_pwm.c ****     // 启动PWM
+  43:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Start(pwm->htim, pwm->channel);
+  44:bsp/pwm/bsp_pwm.c ****     PWMSetPeriod(pwm, pwm->period);
+  45:bsp/pwm/bsp_pwm.c ****     PWMSetDutyRatio(pwm, pwm->dutyratio);
+  46:bsp/pwm/bsp_pwm.c ****     pwm_instance[idx++] = pwm;
+  47:bsp/pwm/bsp_pwm.c ****     return pwm;
+  48:bsp/pwm/bsp_pwm.c **** }
+  49:bsp/pwm/bsp_pwm.c **** 
+  50:bsp/pwm/bsp_pwm.c **** /* 只是对HAL的函数进行了形式上的封装 */
+  51:bsp/pwm/bsp_pwm.c **** void PWMStart(PWMInstance *pwm)
+  52:bsp/pwm/bsp_pwm.c **** {
+  53:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Start(pwm->htim, pwm->channel);
+  54:bsp/pwm/bsp_pwm.c **** }
+  55:bsp/pwm/bsp_pwm.c **** 
+  56:bsp/pwm/bsp_pwm.c **** /* 只是对HAL的函数进行了形式上的封装 */
+  57:bsp/pwm/bsp_pwm.c **** void PWMStop(PWMInstance *pwm)
+  58:bsp/pwm/bsp_pwm.c **** {
+  59:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Stop(pwm->htim, pwm->channel);
+  60:bsp/pwm/bsp_pwm.c **** }
+  61:bsp/pwm/bsp_pwm.c **** 
+  62:bsp/pwm/bsp_pwm.c **** /*
+  63:bsp/pwm/bsp_pwm.c ****  * @brief 设置pwm周期
+  64:bsp/pwm/bsp_pwm.c ****  *
+  65:bsp/pwm/bsp_pwm.c ****  * @param pwm pwm实例
+  66:bsp/pwm/bsp_pwm.c ****  * @param period 周期 单位 s
+  67:bsp/pwm/bsp_pwm.c ****  */
+  68:bsp/pwm/bsp_pwm.c **** void PWMSetPeriod(PWMInstance *pwm, float period)
+  69:bsp/pwm/bsp_pwm.c **** {
+  70:bsp/pwm/bsp_pwm.c ****     __HAL_TIM_SetAutoreload(pwm->htim, period*((pwm->tclk)/(pwm->htim->Init.Prescaler+1)));
+  71:bsp/pwm/bsp_pwm.c **** }
+  72:bsp/pwm/bsp_pwm.c **** /*
+  73:bsp/pwm/bsp_pwm.c ****     * @brief 设置pwm占空比
+  74:bsp/pwm/bsp_pwm.c ****     *
+  75:bsp/pwm/bsp_pwm.c ****     * @param pwm pwm实例
+  76:bsp/pwm/bsp_pwm.c ****     * @param dutyratio 占空比 0~1
+  77:bsp/pwm/bsp_pwm.c **** */
+  78:bsp/pwm/bsp_pwm.c **** void PWMSetDutyRatio(PWMInstance *pwm, float dutyratio)
+  79:bsp/pwm/bsp_pwm.c **** {
+  80:bsp/pwm/bsp_pwm.c ****     __HAL_TIM_SetCompare(pwm->htim, pwm->channel, dutyratio * (pwm->htim->Instance->ARR));
+  81:bsp/pwm/bsp_pwm.c **** }
+  82:bsp/pwm/bsp_pwm.c **** 
+  83:bsp/pwm/bsp_pwm.c **** /* 只是对HAL的函数进行了形式上的封装 */
+  84:bsp/pwm/bsp_pwm.c **** void PWMStartDMA(PWMInstance *pwm, uint32_t *pData, uint32_t Size)
+  85:bsp/pwm/bsp_pwm.c **** {
+  86:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Start_DMA(pwm->htim, pwm->channel, pData, Size);
+  87:bsp/pwm/bsp_pwm.c **** }
+  88:bsp/pwm/bsp_pwm.c **** 
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 3
+
+
+  89:bsp/pwm/bsp_pwm.c **** // 设置pwm对应定时器时钟源频率
+  90:bsp/pwm/bsp_pwm.c **** static uint32_t PWMSelectTclk(TIM_HandleTypeDef *htim)
+  91:bsp/pwm/bsp_pwm.c **** {
+  28              		.loc 1 91 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 91 1 is_stmt 0 view .LVU1
+  33 0000 08B5     		push	{r3, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 3, -8
+  37              		.cfi_offset 14, -4
+  92:bsp/pwm/bsp_pwm.c ****     uintptr_t tclk_temp = ((uintptr_t)((htim)->Instance));
+  38              		.loc 1 92 5 is_stmt 1 view .LVU2
+  39              		.loc 1 92 46 is_stmt 0 view .LVU3
+  40 0002 0268     		ldr	r2, [r0]
+  41              	.LVL1:
+  93:bsp/pwm/bsp_pwm.c **** 
+  94:bsp/pwm/bsp_pwm.c ****     // 判断是否为 APB1 定时器 (TIM2~TIM7, TIM12~TIM14)
+  95:bsp/pwm/bsp_pwm.c ****     if ((tclk_temp >= (APB1PERIPH_BASE + 0x0000UL)) &&
+  42              		.loc 1 95 5 is_stmt 1 view .LVU4
+  43              		.loc 1 95 53 is_stmt 0 view .LVU5
+  44 0004 02F14043 		add	r3, r2, #-1073741824
+  45              		.loc 1 95 8 view .LVU6
+  46 0008 B3F5044F 		cmp	r3, #33792
+  47 000c 06D3     		bcc	.L10
+  96:bsp/pwm/bsp_pwm.c ****         (tclk_temp <= (APB1PERIPH_BASE + 0x83FFUL))) // 根据芯片参考手册调整范围
+  97:bsp/pwm/bsp_pwm.c ****     {
+  98:bsp/pwm/bsp_pwm.c ****         return (HAL_RCC_GetPCLK1Freq() * ((RCC->D1CFGR & RCC_D1CFGR_HPRE) == 0 ? 1 : 2));
+  99:bsp/pwm/bsp_pwm.c ****     }
+ 100:bsp/pwm/bsp_pwm.c ****     // 判断是否为 APB2 定时器 (TIM1, TIM8)
+ 101:bsp/pwm/bsp_pwm.c ****     else if ((tclk_temp >= (APB2PERIPH_BASE + 0x0000UL)) &&
+  48              		.loc 1 101 10 is_stmt 1 view .LVU7
+  49              		.loc 1 101 58 is_stmt 0 view .LVU8
+  50 000e 104B     		ldr	r3, .L12
+  51 0010 1344     		add	r3, r3, r2
+  52              		.loc 1 101 13 view .LVU9
+  53 0012 B3F5806F 		cmp	r3, #1024
+  54 0016 0ED3     		bcc	.L11
+ 102:bsp/pwm/bsp_pwm.c ****              (tclk_temp <= (APB2PERIPH_BASE + 0x03FFUL))) // 根据芯片参考手册调整范围
+ 103:bsp/pwm/bsp_pwm.c ****     {
+ 104:bsp/pwm/bsp_pwm.c ****         return (HAL_RCC_GetPCLK2Freq() * ((RCC->D1CFGR & RCC_D1CFGR_HPRE) == 0 ? 1 : 2));
+ 105:bsp/pwm/bsp_pwm.c ****     }
+ 106:bsp/pwm/bsp_pwm.c ****     return 0;
+  55              		.loc 1 106 12 view .LVU10
+  56 0018 0020     		movs	r0, #0
+  57              	.LVL2:
+  58              	.L1:
+ 107:bsp/pwm/bsp_pwm.c **** }
+  59              		.loc 1 107 1 view .LVU11
+  60 001a 08BD     		pop	{r3, pc}
+  61              	.LVL3:
+  62              	.L10:
+  98:bsp/pwm/bsp_pwm.c ****     }
+  63              		.loc 1 98 9 is_stmt 1 view .LVU12
+  98:bsp/pwm/bsp_pwm.c ****     }
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 4
+
+
+  64              		.loc 1 98 17 is_stmt 0 view .LVU13
+  65 001c FFF7FEFF 		bl	HAL_RCC_GetPCLK1Freq
+  66              	.LVL4:
+  98:bsp/pwm/bsp_pwm.c ****     }
+  67              		.loc 1 98 47 discriminator 1 view .LVU14
+  68 0020 0C4B     		ldr	r3, .L12+4
+  69 0022 9B69     		ldr	r3, [r3, #24]
+  98:bsp/pwm/bsp_pwm.c ****     }
+  70              		.loc 1 98 84 discriminator 1 view .LVU15
+  71 0024 13F00F0F 		tst	r3, #15
+  72 0028 03D1     		bne	.L6
+  73 002a 0123     		movs	r3, #1
+  74              	.L3:
+  98:bsp/pwm/bsp_pwm.c ****     }
+  75              		.loc 1 98 40 discriminator 4 view .LVU16
+  76 002c 03FB00F0 		mul	r0, r3, r0
+  98:bsp/pwm/bsp_pwm.c ****     }
+  77              		.loc 1 98 40 view .LVU17
+  78 0030 F3E7     		b	.L1
+  79              	.L6:
+  98:bsp/pwm/bsp_pwm.c ****     }
+  80              		.loc 1 98 84 discriminator 2 view .LVU18
+  81 0032 0223     		movs	r3, #2
+  82 0034 FAE7     		b	.L3
+  83              	.LVL5:
+  84              	.L11:
+ 104:bsp/pwm/bsp_pwm.c ****     }
+  85              		.loc 1 104 9 is_stmt 1 view .LVU19
+ 104:bsp/pwm/bsp_pwm.c ****     }
+  86              		.loc 1 104 17 is_stmt 0 view .LVU20
+  87 0036 FFF7FEFF 		bl	HAL_RCC_GetPCLK2Freq
+  88              	.LVL6:
+ 104:bsp/pwm/bsp_pwm.c ****     }
+  89              		.loc 1 104 47 discriminator 1 view .LVU21
+  90 003a 064B     		ldr	r3, .L12+4
+  91 003c 9B69     		ldr	r3, [r3, #24]
+ 104:bsp/pwm/bsp_pwm.c ****     }
+  92              		.loc 1 104 84 discriminator 1 view .LVU22
+  93 003e 13F00F0F 		tst	r3, #15
+  94 0042 03D1     		bne	.L8
+  95 0044 0123     		movs	r3, #1
+  96              	.L5:
+ 104:bsp/pwm/bsp_pwm.c ****     }
+  97              		.loc 1 104 40 discriminator 4 view .LVU23
+  98 0046 03FB00F0 		mul	r0, r3, r0
+ 104:bsp/pwm/bsp_pwm.c ****     }
+  99              		.loc 1 104 40 view .LVU24
+ 100 004a E6E7     		b	.L1
+ 101              	.L8:
+ 104:bsp/pwm/bsp_pwm.c ****     }
+ 102              		.loc 1 104 84 discriminator 2 view .LVU25
+ 103 004c 0223     		movs	r3, #2
+ 104 004e FAE7     		b	.L5
+ 105              	.L13:
+ 106              		.align	2
+ 107              	.L12:
+ 108 0050 0000FFBF 		.word	-1073807360
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 5
+
+
+ 109 0054 00440258 		.word	1476543488
+ 110              		.cfi_endproc
+ 111              	.LFE357:
+ 113              		.section	.text.HAL_TIM_PWM_PulseFinishedCallback,"ax",%progbits
+ 114              		.align	1
+ 115              		.global	HAL_TIM_PWM_PulseFinishedCallback
+ 116              		.syntax unified
+ 117              		.thumb
+ 118              		.thumb_func
+ 120              	HAL_TIM_PWM_PulseFinishedCallback:
+ 121              	.LVL7:
+ 122              	.LFB350:
+  15:bsp/pwm/bsp_pwm.c ****     for (uint8_t i = 0; i < idx; i++)
+ 123              		.loc 1 15 1 is_stmt 1 view -0
+ 124              		.cfi_startproc
+ 125              		@ args = 0, pretend = 0, frame = 0
+ 126              		@ frame_needed = 0, uses_anonymous_args = 0
+  15:bsp/pwm/bsp_pwm.c ****     for (uint8_t i = 0; i < idx; i++)
+ 127              		.loc 1 15 1 is_stmt 0 view .LVU27
+ 128 0000 08B5     		push	{r3, lr}
+ 129              	.LCFI1:
+ 130              		.cfi_def_cfa_offset 8
+ 131              		.cfi_offset 3, -8
+ 132              		.cfi_offset 14, -4
+  16:bsp/pwm/bsp_pwm.c ****     { // 来自同一个定时器的中断且通道相同
+ 133              		.loc 1 16 5 is_stmt 1 view .LVU28
+ 134              	.LBB2:
+  16:bsp/pwm/bsp_pwm.c ****     { // 来自同一个定时器的中断且通道相同
+ 135              		.loc 1 16 10 view .LVU29
+ 136              	.LVL8:
+  16:bsp/pwm/bsp_pwm.c ****     { // 来自同一个定时器的中断且通道相同
+ 137              		.loc 1 16 18 is_stmt 0 view .LVU30
+ 138 0002 0023     		movs	r3, #0
+  16:bsp/pwm/bsp_pwm.c ****     { // 来自同一个定时器的中断且通道相同
+ 139              		.loc 1 16 5 view .LVU31
+ 140 0004 01E0     		b	.L15
+ 141              	.LVL9:
+ 142              	.L16:
+  16:bsp/pwm/bsp_pwm.c ****     { // 来自同一个定时器的中断且通道相同
+ 143              		.loc 1 16 35 is_stmt 1 discriminator 2 view .LVU32
+ 144 0006 0133     		adds	r3, r3, #1
+ 145              	.LVL10:
+  16:bsp/pwm/bsp_pwm.c ****     { // 来自同一个定时器的中断且通道相同
+ 146              		.loc 1 16 35 is_stmt 0 discriminator 2 view .LVU33
+ 147 0008 DBB2     		uxtb	r3, r3
+ 148              	.LVL11:
+ 149              	.L15:
+  16:bsp/pwm/bsp_pwm.c ****     { // 来自同一个定时器的中断且通道相同
+ 150              		.loc 1 16 27 is_stmt 1 discriminator 1 view .LVU34
+ 151 000a 0C4A     		ldr	r2, .L21
+ 152 000c 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 153 000e 9A42     		cmp	r2, r3
+ 154 0010 13D9     		bls	.L14
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 155              		.loc 1 18 9 view .LVU35
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 156              		.loc 1 18 25 is_stmt 0 view .LVU36
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 6
+
+
+ 157 0012 0B4A     		ldr	r2, .L21+4
+ 158 0014 52F82320 		ldr	r2, [r2, r3, lsl #2]
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 159              		.loc 1 18 28 view .LVU37
+ 160 0018 1168     		ldr	r1, [r2]
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 161              		.loc 1 18 12 view .LVU38
+ 162 001a 8142     		cmp	r1, r0
+ 163 001c F3D1     		bne	.L16
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 164              		.loc 1 18 50 discriminator 1 view .LVU39
+ 165 001e 90F81CE0 		ldrb	lr, [r0, #28]	@ zero_extendqisi2
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 166              		.loc 1 18 83 discriminator 1 view .LVU40
+ 167 0022 5168     		ldr	r1, [r2, #4]
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 168              		.loc 1 18 92 discriminator 1 view .LVU41
+ 169 0024 4FEA910C 		lsr	ip, r1, #2
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 170              		.loc 1 18 65 discriminator 1 view .LVU42
+ 171 0028 0121     		movs	r1, #1
+ 172 002a 01FA0CF1 		lsl	r1, r1, ip
+  18:bsp/pwm/bsp_pwm.c ****         {
+ 173              		.loc 1 18 43 discriminator 1 view .LVU43
+ 174 002e 8E45     		cmp	lr, r1
+ 175 0030 E9D1     		bne	.L16
+  20:bsp/pwm/bsp_pwm.c ****                 pwm_instance[i]->callback(pwm_instance[i]);
+ 176              		.loc 1 20 13 is_stmt 1 view .LVU44
+  20:bsp/pwm/bsp_pwm.c ****                 pwm_instance[i]->callback(pwm_instance[i]);
+ 177              		.loc 1 20 32 is_stmt 0 view .LVU45
+ 178 0032 5369     		ldr	r3, [r2, #20]
+ 179              	.LVL12:
+  20:bsp/pwm/bsp_pwm.c ****                 pwm_instance[i]->callback(pwm_instance[i]);
+ 180              		.loc 1 20 16 view .LVU46
+ 181 0034 0BB1     		cbz	r3, .L14
+  21:bsp/pwm/bsp_pwm.c ****             return; // 一次只能有一个通道的中断,所以直接返回
+ 182              		.loc 1 21 17 is_stmt 1 view .LVU47
+ 183 0036 1046     		mov	r0, r2
+ 184              	.LVL13:
+  21:bsp/pwm/bsp_pwm.c ****             return; // 一次只能有一个通道的中断,所以直接返回
+ 185              		.loc 1 21 17 is_stmt 0 view .LVU48
+ 186 0038 9847     		blx	r3
+ 187              	.LVL14:
+  22:bsp/pwm/bsp_pwm.c ****         }
+ 188              		.loc 1 22 13 is_stmt 1 view .LVU49
+ 189              	.L14:
+  22:bsp/pwm/bsp_pwm.c ****         }
+ 190              		.loc 1 22 13 is_stmt 0 view .LVU50
+ 191              	.LBE2:
+  25:bsp/pwm/bsp_pwm.c **** 
+ 192              		.loc 1 25 1 view .LVU51
+ 193 003a 08BD     		pop	{r3, pc}
+ 194              	.L22:
+ 195              		.align	2
+ 196              	.L21:
+ 197 003c 00000000 		.word	idx
+ 198 0040 00000000 		.word	pwm_instance
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 7
+
+
+ 199              		.cfi_endproc
+ 200              	.LFE350:
+ 202              		.section	.text.PWMStart,"ax",%progbits
+ 203              		.align	1
+ 204              		.global	PWMStart
+ 205              		.syntax unified
+ 206              		.thumb
+ 207              		.thumb_func
+ 209              	PWMStart:
+ 210              	.LVL15:
+ 211              	.LFB352:
+  52:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Start(pwm->htim, pwm->channel);
+ 212              		.loc 1 52 1 is_stmt 1 view -0
+ 213              		.cfi_startproc
+ 214              		@ args = 0, pretend = 0, frame = 0
+ 215              		@ frame_needed = 0, uses_anonymous_args = 0
+  52:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Start(pwm->htim, pwm->channel);
+ 216              		.loc 1 52 1 is_stmt 0 view .LVU53
+ 217 0000 08B5     		push	{r3, lr}
+ 218              	.LCFI2:
+ 219              		.cfi_def_cfa_offset 8
+ 220              		.cfi_offset 3, -8
+ 221              		.cfi_offset 14, -4
+  53:bsp/pwm/bsp_pwm.c **** }
+ 222              		.loc 1 53 5 is_stmt 1 view .LVU54
+ 223 0002 4168     		ldr	r1, [r0, #4]
+ 224 0004 0068     		ldr	r0, [r0]
+ 225              	.LVL16:
+  53:bsp/pwm/bsp_pwm.c **** }
+ 226              		.loc 1 53 5 is_stmt 0 view .LVU55
+ 227 0006 FFF7FEFF 		bl	HAL_TIM_PWM_Start
+ 228              	.LVL17:
+  54:bsp/pwm/bsp_pwm.c **** 
+ 229              		.loc 1 54 1 view .LVU56
+ 230 000a 08BD     		pop	{r3, pc}
+ 231              		.cfi_endproc
+ 232              	.LFE352:
+ 234              		.section	.text.PWMStop,"ax",%progbits
+ 235              		.align	1
+ 236              		.global	PWMStop
+ 237              		.syntax unified
+ 238              		.thumb
+ 239              		.thumb_func
+ 241              	PWMStop:
+ 242              	.LVL18:
+ 243              	.LFB353:
+  58:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Stop(pwm->htim, pwm->channel);
+ 244              		.loc 1 58 1 is_stmt 1 view -0
+ 245              		.cfi_startproc
+ 246              		@ args = 0, pretend = 0, frame = 0
+ 247              		@ frame_needed = 0, uses_anonymous_args = 0
+  58:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Stop(pwm->htim, pwm->channel);
+ 248              		.loc 1 58 1 is_stmt 0 view .LVU58
+ 249 0000 08B5     		push	{r3, lr}
+ 250              	.LCFI3:
+ 251              		.cfi_def_cfa_offset 8
+ 252              		.cfi_offset 3, -8
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 8
+
+
+ 253              		.cfi_offset 14, -4
+  59:bsp/pwm/bsp_pwm.c **** }
+ 254              		.loc 1 59 5 is_stmt 1 view .LVU59
+ 255 0002 4168     		ldr	r1, [r0, #4]
+ 256 0004 0068     		ldr	r0, [r0]
+ 257              	.LVL19:
+  59:bsp/pwm/bsp_pwm.c **** }
+ 258              		.loc 1 59 5 is_stmt 0 view .LVU60
+ 259 0006 FFF7FEFF 		bl	HAL_TIM_PWM_Stop
+ 260              	.LVL20:
+  60:bsp/pwm/bsp_pwm.c **** 
+ 261              		.loc 1 60 1 view .LVU61
+ 262 000a 08BD     		pop	{r3, pc}
+ 263              		.cfi_endproc
+ 264              	.LFE353:
+ 266              		.section	.text.PWMSetPeriod,"ax",%progbits
+ 267              		.align	1
+ 268              		.global	PWMSetPeriod
+ 269              		.syntax unified
+ 270              		.thumb
+ 271              		.thumb_func
+ 273              	PWMSetPeriod:
+ 274              	.LVL21:
+ 275              	.LFB354:
+  69:bsp/pwm/bsp_pwm.c ****     __HAL_TIM_SetAutoreload(pwm->htim, period*((pwm->tclk)/(pwm->htim->Init.Prescaler+1)));
+ 276              		.loc 1 69 1 is_stmt 1 view -0
+ 277              		.cfi_startproc
+ 278              		@ args = 0, pretend = 0, frame = 0
+ 279              		@ frame_needed = 0, uses_anonymous_args = 0
+ 280              		@ link register save eliminated.
+  70:bsp/pwm/bsp_pwm.c **** }
+ 281              		.loc 1 70 5 view .LVU63
+  70:bsp/pwm/bsp_pwm.c **** }
+ 282              		.loc 1 70 5 view .LVU64
+ 283 0000 8368     		ldr	r3, [r0, #8]
+ 284 0002 0168     		ldr	r1, [r0]
+ 285 0004 4A68     		ldr	r2, [r1, #4]
+ 286 0006 0132     		adds	r2, r2, #1
+ 287 0008 B3FBF2F3 		udiv	r3, r3, r2
+ 288 000c 07EE903A 		vmov	s15, r3	@ int
+ 289 0010 F8EE677A 		vcvt.f32.u32	s15, s15
+ 290 0014 67EE807A 		vmul.f32	s15, s15, s0
+ 291 0018 0B68     		ldr	r3, [r1]
+ 292 001a FCEEE77A 		vcvt.u32.f32	s15, s15
+ 293 001e C3ED0B7A 		vstr.32	s15, [r3, #44]	@ int
+  70:bsp/pwm/bsp_pwm.c **** }
+ 294              		.loc 1 70 5 view .LVU65
+ 295 0022 8368     		ldr	r3, [r0, #8]
+ 296 0024 0168     		ldr	r1, [r0]
+ 297 0026 4A68     		ldr	r2, [r1, #4]
+ 298 0028 0132     		adds	r2, r2, #1
+ 299 002a B3FBF2F3 		udiv	r3, r3, r2
+ 300 002e 07EE903A 		vmov	s15, r3	@ int
+ 301 0032 F8EE677A 		vcvt.f32.u32	s15, s15
+ 302 0036 27EE800A 		vmul.f32	s0, s15, s0
+ 303              	.LVL22:
+  70:bsp/pwm/bsp_pwm.c **** }
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 9
+
+
+ 304              		.loc 1 70 5 is_stmt 0 view .LVU66
+ 305 003a BCEEC00A 		vcvt.u32.f32	s0, s0
+ 306 003e 81ED030A 		vstr.32	s0, [r1, #12]	@ int
+  70:bsp/pwm/bsp_pwm.c **** }
+ 307              		.loc 1 70 5 is_stmt 1 view .LVU67
+  71:bsp/pwm/bsp_pwm.c **** /*
+ 308              		.loc 1 71 1 is_stmt 0 view .LVU68
+ 309 0042 7047     		bx	lr
+ 310              		.cfi_endproc
+ 311              	.LFE354:
+ 313              		.section	.text.PWMSetDutyRatio,"ax",%progbits
+ 314              		.align	1
+ 315              		.global	PWMSetDutyRatio
+ 316              		.syntax unified
+ 317              		.thumb
+ 318              		.thumb_func
+ 320              	PWMSetDutyRatio:
+ 321              	.LVL23:
+ 322              	.LFB355:
+  79:bsp/pwm/bsp_pwm.c ****     __HAL_TIM_SetCompare(pwm->htim, pwm->channel, dutyratio * (pwm->htim->Instance->ARR));
+ 323              		.loc 1 79 1 is_stmt 1 view -0
+ 324              		.cfi_startproc
+ 325              		@ args = 0, pretend = 0, frame = 0
+ 326              		@ frame_needed = 0, uses_anonymous_args = 0
+ 327              		@ link register save eliminated.
+  80:bsp/pwm/bsp_pwm.c **** }
+ 328              		.loc 1 80 5 view .LVU70
+ 329 0000 4368     		ldr	r3, [r0, #4]
+ 330 0002 102B     		cmp	r3, #16
+ 331 0004 4BD8     		bhi	.L29
+ 332 0006 DFE803F0 		tbb	[pc, r3]
+ 333              	.L31:
+ 334 000a 09       		.byte	(.L35-.L31)/2
+ 335 000b 4A       		.byte	(.L29-.L31)/2
+ 336 000c 4A       		.byte	(.L29-.L31)/2
+ 337 000d 4A       		.byte	(.L29-.L31)/2
+ 338 000e 16       		.byte	(.L34-.L31)/2
+ 339 000f 4A       		.byte	(.L29-.L31)/2
+ 340 0010 4A       		.byte	(.L29-.L31)/2
+ 341 0011 4A       		.byte	(.L29-.L31)/2
+ 342 0012 23       		.byte	(.L33-.L31)/2
+ 343 0013 4A       		.byte	(.L29-.L31)/2
+ 344 0014 4A       		.byte	(.L29-.L31)/2
+ 345 0015 4A       		.byte	(.L29-.L31)/2
+ 346 0016 30       		.byte	(.L32-.L31)/2
+ 347 0017 4A       		.byte	(.L29-.L31)/2
+ 348 0018 4A       		.byte	(.L29-.L31)/2
+ 349 0019 4A       		.byte	(.L29-.L31)/2
+ 350 001a 3D       		.byte	(.L30-.L31)/2
+ 351 001b 00       		.p2align 1
+ 352              	.L35:
+  80:bsp/pwm/bsp_pwm.c **** }
+ 353              		.loc 1 80 5 is_stmt 0 discriminator 1 view .LVU71
+ 354 001c 0368     		ldr	r3, [r0]
+ 355 001e 1B68     		ldr	r3, [r3]
+ 356 0020 D3ED0B7A 		vldr.32	s15, [r3, #44]	@ int
+ 357 0024 F8EE677A 		vcvt.f32.u32	s15, s15
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 10
+
+
+ 358 0028 67EE807A 		vmul.f32	s15, s15, s0
+ 359 002c FCEEE77A 		vcvt.u32.f32	s15, s15
+ 360 0030 C3ED0D7A 		vstr.32	s15, [r3, #52]	@ int
+ 361 0034 7047     		bx	lr
+ 362              	.L34:
+  80:bsp/pwm/bsp_pwm.c **** }
+ 363              		.loc 1 80 5 discriminator 3 view .LVU72
+ 364 0036 0368     		ldr	r3, [r0]
+ 365 0038 1B68     		ldr	r3, [r3]
+ 366 003a D3ED0B7A 		vldr.32	s15, [r3, #44]	@ int
+ 367 003e F8EE677A 		vcvt.f32.u32	s15, s15
+ 368 0042 67EE807A 		vmul.f32	s15, s15, s0
+ 369 0046 FCEEE77A 		vcvt.u32.f32	s15, s15
+ 370 004a C3ED0E7A 		vstr.32	s15, [r3, #56]	@ int
+ 371 004e 7047     		bx	lr
+ 372              	.L33:
+  80:bsp/pwm/bsp_pwm.c **** }
+ 373              		.loc 1 80 5 discriminator 6 view .LVU73
+ 374 0050 0368     		ldr	r3, [r0]
+ 375 0052 1B68     		ldr	r3, [r3]
+ 376 0054 D3ED0B7A 		vldr.32	s15, [r3, #44]	@ int
+ 377 0058 F8EE677A 		vcvt.f32.u32	s15, s15
+ 378 005c 67EE807A 		vmul.f32	s15, s15, s0
+ 379 0060 FCEEE77A 		vcvt.u32.f32	s15, s15
+ 380 0064 C3ED0F7A 		vstr.32	s15, [r3, #60]	@ int
+ 381 0068 7047     		bx	lr
+ 382              	.L32:
+  80:bsp/pwm/bsp_pwm.c **** }
+ 383              		.loc 1 80 5 discriminator 9 view .LVU74
+ 384 006a 0368     		ldr	r3, [r0]
+ 385 006c 1B68     		ldr	r3, [r3]
+ 386 006e D3ED0B7A 		vldr.32	s15, [r3, #44]	@ int
+ 387 0072 F8EE677A 		vcvt.f32.u32	s15, s15
+ 388 0076 67EE807A 		vmul.f32	s15, s15, s0
+ 389 007a FCEEE77A 		vcvt.u32.f32	s15, s15
+ 390 007e C3ED107A 		vstr.32	s15, [r3, #64]	@ int
+ 391 0082 7047     		bx	lr
+ 392              	.L30:
+  80:bsp/pwm/bsp_pwm.c **** }
+ 393              		.loc 1 80 5 discriminator 12 view .LVU75
+ 394 0084 0368     		ldr	r3, [r0]
+ 395 0086 1B68     		ldr	r3, [r3]
+ 396 0088 D3ED0B7A 		vldr.32	s15, [r3, #44]	@ int
+ 397 008c F8EE677A 		vcvt.f32.u32	s15, s15
+ 398 0090 67EE807A 		vmul.f32	s15, s15, s0
+ 399 0094 FCEEE77A 		vcvt.u32.f32	s15, s15
+ 400 0098 C3ED167A 		vstr.32	s15, [r3, #88]	@ int
+ 401 009c 7047     		bx	lr
+ 402              	.L29:
+  80:bsp/pwm/bsp_pwm.c **** }
+ 403              		.loc 1 80 5 discriminator 13 view .LVU76
+ 404 009e 0368     		ldr	r3, [r0]
+ 405 00a0 1B68     		ldr	r3, [r3]
+ 406 00a2 D3ED0B7A 		vldr.32	s15, [r3, #44]	@ int
+ 407 00a6 F8EE677A 		vcvt.f32.u32	s15, s15
+ 408 00aa 67EE807A 		vmul.f32	s15, s15, s0
+ 409 00ae FCEEE77A 		vcvt.u32.f32	s15, s15
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 11
+
+
+ 410 00b2 C3ED177A 		vstr.32	s15, [r3, #92]	@ int
+  81:bsp/pwm/bsp_pwm.c **** 
+ 411              		.loc 1 81 1 view .LVU77
+ 412 00b6 7047     		bx	lr
+ 413              		.cfi_endproc
+ 414              	.LFE355:
+ 416              		.section	.text.PWMRegister,"ax",%progbits
+ 417              		.align	1
+ 418              		.global	PWMRegister
+ 419              		.syntax unified
+ 420              		.thumb
+ 421              		.thumb_func
+ 423              	PWMRegister:
+ 424              	.LVL24:
+ 425              	.LFB351:
+  28:bsp/pwm/bsp_pwm.c ****     if (idx >= PWM_DEVICE_CNT) // 超过最大实例数,考虑增加或查看是否有内存泄漏
+ 426              		.loc 1 28 1 is_stmt 1 view -0
+ 427              		.cfi_startproc
+ 428              		@ args = 0, pretend = 0, frame = 0
+ 429              		@ frame_needed = 0, uses_anonymous_args = 0
+  28:bsp/pwm/bsp_pwm.c ****     if (idx >= PWM_DEVICE_CNT) // 超过最大实例数,考虑增加或查看是否有内存泄漏
+ 430              		.loc 1 28 1 is_stmt 0 view .LVU79
+ 431 0000 38B5     		push	{r3, r4, r5, lr}
+ 432              	.LCFI4:
+ 433              		.cfi_def_cfa_offset 16
+ 434              		.cfi_offset 3, -16
+ 435              		.cfi_offset 4, -12
+ 436              		.cfi_offset 5, -8
+ 437              		.cfi_offset 14, -4
+  29:bsp/pwm/bsp_pwm.c ****         while (1)
+ 438              		.loc 1 29 5 is_stmt 1 view .LVU80
+  29:bsp/pwm/bsp_pwm.c ****         while (1)
+ 439              		.loc 1 29 13 is_stmt 0 view .LVU81
+ 440 0002 1C4B     		ldr	r3, .L41
+ 441 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  29:bsp/pwm/bsp_pwm.c ****         while (1)
+ 442              		.loc 1 29 8 view .LVU82
+ 443 0006 0F2B     		cmp	r3, #15
+ 444 0008 00D9     		bls	.L38
+ 445              	.L39:
+  30:bsp/pwm/bsp_pwm.c ****             ;
+ 446              		.loc 1 30 9 is_stmt 1 view .LVU83
+  30:bsp/pwm/bsp_pwm.c ****             ;
+ 447              		.loc 1 30 15 view .LVU84
+ 448 000a FEE7     		b	.L39
+ 449              	.L38:
+ 450 000c 0546     		mov	r5, r0
+  32:bsp/pwm/bsp_pwm.c ****     memset(pwm, 0, sizeof(PWMInstance));
+ 451              		.loc 1 32 5 view .LVU85
+  32:bsp/pwm/bsp_pwm.c ****     memset(pwm, 0, sizeof(PWMInstance));
+ 452              		.loc 1 32 39 is_stmt 0 view .LVU86
+ 453 000e 1C20     		movs	r0, #28
+ 454              	.LVL25:
+  32:bsp/pwm/bsp_pwm.c ****     memset(pwm, 0, sizeof(PWMInstance));
+ 455              		.loc 1 32 39 view .LVU87
+ 456 0010 FFF7FEFF 		bl	malloc
+ 457              	.LVL26:
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 12
+
+
+ 458 0014 0446     		mov	r4, r0
+ 459              	.LVL27:
+  33:bsp/pwm/bsp_pwm.c **** 
+ 460              		.loc 1 33 5 is_stmt 1 view .LVU88
+ 461 0016 0023     		movs	r3, #0
+ 462 0018 0360     		str	r3, [r0]	@ unaligned
+ 463 001a 4360     		str	r3, [r0, #4]	@ unaligned
+ 464 001c 8360     		str	r3, [r0, #8]	@ unaligned
+ 465 001e C360     		str	r3, [r0, #12]	@ unaligned
+ 466 0020 0361     		str	r3, [r0, #16]	@ unaligned
+ 467 0022 4361     		str	r3, [r0, #20]	@ unaligned
+ 468 0024 8361     		str	r3, [r0, #24]	@ unaligned
+  35:bsp/pwm/bsp_pwm.c ****     pwm->channel = config->channel;
+ 469              		.loc 1 35 5 view .LVU89
+  35:bsp/pwm/bsp_pwm.c ****     pwm->channel = config->channel;
+ 470              		.loc 1 35 23 is_stmt 0 view .LVU90
+ 471 0026 2868     		ldr	r0, [r5]
+ 472              	.LVL28:
+  35:bsp/pwm/bsp_pwm.c ****     pwm->channel = config->channel;
+ 473              		.loc 1 35 15 view .LVU91
+ 474 0028 2060     		str	r0, [r4]
+  36:bsp/pwm/bsp_pwm.c ****     pwm->period = config->period;
+ 475              		.loc 1 36 5 is_stmt 1 view .LVU92
+  36:bsp/pwm/bsp_pwm.c ****     pwm->period = config->period;
+ 476              		.loc 1 36 26 is_stmt 0 view .LVU93
+ 477 002a 6B68     		ldr	r3, [r5, #4]
+  36:bsp/pwm/bsp_pwm.c ****     pwm->period = config->period;
+ 478              		.loc 1 36 18 view .LVU94
+ 479 002c 6360     		str	r3, [r4, #4]
+  37:bsp/pwm/bsp_pwm.c ****     pwm->dutyratio = config->dutyratio;
+ 480              		.loc 1 37 5 is_stmt 1 view .LVU95
+  37:bsp/pwm/bsp_pwm.c ****     pwm->dutyratio = config->dutyratio;
+ 481              		.loc 1 37 25 is_stmt 0 view .LVU96
+ 482 002e AB68     		ldr	r3, [r5, #8]	@ float
+  37:bsp/pwm/bsp_pwm.c ****     pwm->dutyratio = config->dutyratio;
+ 483              		.loc 1 37 17 view .LVU97
+ 484 0030 E360     		str	r3, [r4, #12]	@ float
+  38:bsp/pwm/bsp_pwm.c ****     pwm->callback = config->callback;
+ 485              		.loc 1 38 5 is_stmt 1 view .LVU98
+  38:bsp/pwm/bsp_pwm.c ****     pwm->callback = config->callback;
+ 486              		.loc 1 38 28 is_stmt 0 view .LVU99
+ 487 0032 EB68     		ldr	r3, [r5, #12]	@ float
+  38:bsp/pwm/bsp_pwm.c ****     pwm->callback = config->callback;
+ 488              		.loc 1 38 20 view .LVU100
+ 489 0034 2361     		str	r3, [r4, #16]	@ float
+  39:bsp/pwm/bsp_pwm.c ****     pwm->id = config->id;
+ 490              		.loc 1 39 5 is_stmt 1 view .LVU101
+  39:bsp/pwm/bsp_pwm.c ****     pwm->id = config->id;
+ 491              		.loc 1 39 27 is_stmt 0 view .LVU102
+ 492 0036 2B69     		ldr	r3, [r5, #16]
+  39:bsp/pwm/bsp_pwm.c ****     pwm->id = config->id;
+ 493              		.loc 1 39 19 view .LVU103
+ 494 0038 6361     		str	r3, [r4, #20]
+  40:bsp/pwm/bsp_pwm.c ****     pwm->tclk = PWMSelectTclk(pwm->htim);
+ 495              		.loc 1 40 5 is_stmt 1 view .LVU104
+  40:bsp/pwm/bsp_pwm.c ****     pwm->tclk = PWMSelectTclk(pwm->htim);
+ 496              		.loc 1 40 21 is_stmt 0 view .LVU105
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 13
+
+
+ 497 003a 6B69     		ldr	r3, [r5, #20]
+  40:bsp/pwm/bsp_pwm.c ****     pwm->tclk = PWMSelectTclk(pwm->htim);
+ 498              		.loc 1 40 13 view .LVU106
+ 499 003c A361     		str	r3, [r4, #24]
+  41:bsp/pwm/bsp_pwm.c ****     // 启动PWM
+ 500              		.loc 1 41 5 is_stmt 1 view .LVU107
+  41:bsp/pwm/bsp_pwm.c ****     // 启动PWM
+ 501              		.loc 1 41 17 is_stmt 0 view .LVU108
+ 502 003e FFF7FEFF 		bl	PWMSelectTclk
+ 503              	.LVL29:
+  41:bsp/pwm/bsp_pwm.c ****     // 启动PWM
+ 504              		.loc 1 41 15 discriminator 1 view .LVU109
+ 505 0042 A060     		str	r0, [r4, #8]
+  43:bsp/pwm/bsp_pwm.c ****     PWMSetPeriod(pwm, pwm->period);
+ 506              		.loc 1 43 5 is_stmt 1 view .LVU110
+ 507 0044 6168     		ldr	r1, [r4, #4]
+ 508 0046 2068     		ldr	r0, [r4]
+ 509 0048 FFF7FEFF 		bl	HAL_TIM_PWM_Start
+ 510              	.LVL30:
+  44:bsp/pwm/bsp_pwm.c ****     PWMSetDutyRatio(pwm, pwm->dutyratio);
+ 511              		.loc 1 44 5 view .LVU111
+ 512 004c 94ED030A 		vldr.32	s0, [r4, #12]
+ 513 0050 2046     		mov	r0, r4
+ 514 0052 FFF7FEFF 		bl	PWMSetPeriod
+ 515              	.LVL31:
+  45:bsp/pwm/bsp_pwm.c ****     pwm_instance[idx++] = pwm;
+ 516              		.loc 1 45 5 view .LVU112
+ 517 0056 94ED040A 		vldr.32	s0, [r4, #16]
+ 518 005a 2046     		mov	r0, r4
+ 519 005c FFF7FEFF 		bl	PWMSetDutyRatio
+ 520              	.LVL32:
+  46:bsp/pwm/bsp_pwm.c ****     return pwm;
+ 521              		.loc 1 46 5 view .LVU113
+  46:bsp/pwm/bsp_pwm.c ****     return pwm;
+ 522              		.loc 1 46 21 is_stmt 0 view .LVU114
+ 523 0060 044A     		ldr	r2, .L41
+ 524 0062 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 525 0064 591C     		adds	r1, r3, #1
+ 526 0066 1170     		strb	r1, [r2]
+  46:bsp/pwm/bsp_pwm.c ****     return pwm;
+ 527              		.loc 1 46 25 view .LVU115
+ 528 0068 034A     		ldr	r2, .L41+4
+ 529 006a 42F82340 		str	r4, [r2, r3, lsl #2]
+  47:bsp/pwm/bsp_pwm.c **** }
+ 530              		.loc 1 47 5 is_stmt 1 view .LVU116
+  48:bsp/pwm/bsp_pwm.c **** 
+ 531              		.loc 1 48 1 is_stmt 0 view .LVU117
+ 532 006e 2046     		mov	r0, r4
+ 533 0070 38BD     		pop	{r3, r4, r5, pc}
+ 534              	.LVL33:
+ 535              	.L42:
+  48:bsp/pwm/bsp_pwm.c **** 
+ 536              		.loc 1 48 1 view .LVU118
+ 537 0072 00BF     		.align	2
+ 538              	.L41:
+ 539 0074 00000000 		.word	idx
+ 540 0078 00000000 		.word	pwm_instance
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 14
+
+
+ 541              		.cfi_endproc
+ 542              	.LFE351:
+ 544              		.section	.text.PWMStartDMA,"ax",%progbits
+ 545              		.align	1
+ 546              		.global	PWMStartDMA
+ 547              		.syntax unified
+ 548              		.thumb
+ 549              		.thumb_func
+ 551              	PWMStartDMA:
+ 552              	.LVL34:
+ 553              	.LFB356:
+  85:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Start_DMA(pwm->htim, pwm->channel, pData, Size);
+ 554              		.loc 1 85 1 is_stmt 1 view -0
+ 555              		.cfi_startproc
+ 556              		@ args = 0, pretend = 0, frame = 0
+ 557              		@ frame_needed = 0, uses_anonymous_args = 0
+  85:bsp/pwm/bsp_pwm.c ****     HAL_TIM_PWM_Start_DMA(pwm->htim, pwm->channel, pData, Size);
+ 558              		.loc 1 85 1 is_stmt 0 view .LVU120
+ 559 0000 08B5     		push	{r3, lr}
+ 560              	.LCFI5:
+ 561              		.cfi_def_cfa_offset 8
+ 562              		.cfi_offset 3, -8
+ 563              		.cfi_offset 14, -4
+  86:bsp/pwm/bsp_pwm.c **** }
+ 564              		.loc 1 86 5 is_stmt 1 view .LVU121
+ 565 0002 93B2     		uxth	r3, r2
+ 566 0004 0A46     		mov	r2, r1
+ 567              	.LVL35:
+  86:bsp/pwm/bsp_pwm.c **** }
+ 568              		.loc 1 86 5 is_stmt 0 view .LVU122
+ 569 0006 4168     		ldr	r1, [r0, #4]
+ 570              	.LVL36:
+  86:bsp/pwm/bsp_pwm.c **** }
+ 571              		.loc 1 86 5 view .LVU123
+ 572 0008 0068     		ldr	r0, [r0]
+ 573              	.LVL37:
+  86:bsp/pwm/bsp_pwm.c **** }
+ 574              		.loc 1 86 5 view .LVU124
+ 575 000a FFF7FEFF 		bl	HAL_TIM_PWM_Start_DMA
+ 576              	.LVL38:
+  87:bsp/pwm/bsp_pwm.c **** 
+ 577              		.loc 1 87 1 view .LVU125
+ 578 000e 08BD     		pop	{r3, pc}
+ 579              		.cfi_endproc
+ 580              	.LFE356:
+ 582              		.section	.bss.pwm_instance,"aw",%nobits
+ 583              		.align	2
+ 586              	pwm_instance:
+ 587 0000 00000000 		.space	64
+ 587      00000000 
+ 587      00000000 
+ 587      00000000 
+ 587      00000000 
+ 588              		.section	.bss.idx,"aw",%nobits
+ 591              	idx:
+ 592 0000 00       		.space	1
+ 593              		.text
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 15
+
+
+ 594              	.Letext0:
+ 595              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 596              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 597              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 598              		.file 5 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 599              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 600              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 601              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim.h"
+ 602              		.file 9 "bsp/pwm/bsp_pwm.h"
+ 603              		.file 10 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_rcc.h"
+ 604              		.file 11 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ 605              		.file 12 "D:/msys2/mingw64/arm-none-eabi/include/stdlib.h"
+ARM GAS  C:\WINDOWS\ccGWrE6O.s 			page 16
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 bsp_pwm.c
+C:\WINDOWS\ccGWrE6O.s:20     .text.PWMSelectTclk:00000000 $t
+C:\WINDOWS\ccGWrE6O.s:25     .text.PWMSelectTclk:00000000 PWMSelectTclk
+C:\WINDOWS\ccGWrE6O.s:108    .text.PWMSelectTclk:00000050 $d
+C:\WINDOWS\ccGWrE6O.s:114    .text.HAL_TIM_PWM_PulseFinishedCallback:00000000 $t
+C:\WINDOWS\ccGWrE6O.s:120    .text.HAL_TIM_PWM_PulseFinishedCallback:00000000 HAL_TIM_PWM_PulseFinishedCallback
+C:\WINDOWS\ccGWrE6O.s:197    .text.HAL_TIM_PWM_PulseFinishedCallback:0000003c $d
+C:\WINDOWS\ccGWrE6O.s:591    .bss.idx:00000000 idx
+C:\WINDOWS\ccGWrE6O.s:586    .bss.pwm_instance:00000000 pwm_instance
+C:\WINDOWS\ccGWrE6O.s:203    .text.PWMStart:00000000 $t
+C:\WINDOWS\ccGWrE6O.s:209    .text.PWMStart:00000000 PWMStart
+C:\WINDOWS\ccGWrE6O.s:235    .text.PWMStop:00000000 $t
+C:\WINDOWS\ccGWrE6O.s:241    .text.PWMStop:00000000 PWMStop
+C:\WINDOWS\ccGWrE6O.s:267    .text.PWMSetPeriod:00000000 $t
+C:\WINDOWS\ccGWrE6O.s:273    .text.PWMSetPeriod:00000000 PWMSetPeriod
+C:\WINDOWS\ccGWrE6O.s:314    .text.PWMSetDutyRatio:00000000 $t
+C:\WINDOWS\ccGWrE6O.s:320    .text.PWMSetDutyRatio:00000000 PWMSetDutyRatio
+C:\WINDOWS\ccGWrE6O.s:334    .text.PWMSetDutyRatio:0000000a $d
+C:\WINDOWS\ccGWrE6O.s:417    .text.PWMRegister:00000000 $t
+C:\WINDOWS\ccGWrE6O.s:423    .text.PWMRegister:00000000 PWMRegister
+C:\WINDOWS\ccGWrE6O.s:539    .text.PWMRegister:00000074 $d
+C:\WINDOWS\ccGWrE6O.s:545    .text.PWMStartDMA:00000000 $t
+C:\WINDOWS\ccGWrE6O.s:551    .text.PWMStartDMA:00000000 PWMStartDMA
+C:\WINDOWS\ccGWrE6O.s:583    .bss.pwm_instance:00000000 $d
+C:\WINDOWS\ccGWrE6O.s:592    .bss.idx:00000000 $d
+C:\WINDOWS\ccGWrE6O.s:351    .text.PWMSetDutyRatio:0000001b $d
+C:\WINDOWS\ccGWrE6O.s:351    .text.PWMSetDutyRatio:0000001c $t
+
+UNDEFINED SYMBOLS
+HAL_RCC_GetPCLK1Freq
+HAL_RCC_GetPCLK2Freq
+HAL_TIM_PWM_Start
+HAL_TIM_PWM_Stop
+malloc
+HAL_TIM_PWM_Start_DMA

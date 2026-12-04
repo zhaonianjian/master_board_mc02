@@ -1,0 +1,1014 @@
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"octospi.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "Core/Src/octospi.c"
+  19              		.section	.text.MX_OCTOSPI2_Init,"ax",%progbits
+  20              		.align	1
+  21              		.global	MX_OCTOSPI2_Init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	MX_OCTOSPI2_Init:
+  27              	.LFB350:
+   1:Core/Src/octospi.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/octospi.c **** /**
+   3:Core/Src/octospi.c ****   ******************************************************************************
+   4:Core/Src/octospi.c ****   * @file    octospi.c
+   5:Core/Src/octospi.c ****   * @brief   This file provides code for the configuration
+   6:Core/Src/octospi.c ****   *          of the OCTOSPI instances.
+   7:Core/Src/octospi.c ****   ******************************************************************************
+   8:Core/Src/octospi.c ****   * @attention
+   9:Core/Src/octospi.c ****   *
+  10:Core/Src/octospi.c ****   * Copyright (c) 2024 STMicroelectronics.
+  11:Core/Src/octospi.c ****   * All rights reserved.
+  12:Core/Src/octospi.c ****   *
+  13:Core/Src/octospi.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:Core/Src/octospi.c ****   * in the root directory of this software component.
+  15:Core/Src/octospi.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:Core/Src/octospi.c ****   *
+  17:Core/Src/octospi.c ****   ******************************************************************************
+  18:Core/Src/octospi.c ****   */
+  19:Core/Src/octospi.c **** /* USER CODE END Header */
+  20:Core/Src/octospi.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/octospi.c **** #include "octospi.h"
+  22:Core/Src/octospi.c **** 
+  23:Core/Src/octospi.c **** /* USER CODE BEGIN 0 */
+  24:Core/Src/octospi.c **** 
+  25:Core/Src/octospi.c **** /* USER CODE END 0 */
+  26:Core/Src/octospi.c **** 
+  27:Core/Src/octospi.c **** OSPI_HandleTypeDef hospi2;
+  28:Core/Src/octospi.c **** 
+  29:Core/Src/octospi.c **** /* OCTOSPI2 init function */
+  30:Core/Src/octospi.c **** void MX_OCTOSPI2_Init(void)
+  31:Core/Src/octospi.c **** {
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 2
+
+
+  28              		.loc 1 31 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 24
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 10B5     		push	{r4, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 4, -8
+  36              		.cfi_offset 14, -4
+  37 0002 86B0     		sub	sp, sp, #24
+  38              	.LCFI1:
+  39              		.cfi_def_cfa_offset 32
+  32:Core/Src/octospi.c **** 
+  33:Core/Src/octospi.c ****   /* USER CODE BEGIN OCTOSPI2_Init 0 */
+  34:Core/Src/octospi.c **** 
+  35:Core/Src/octospi.c ****   /* USER CODE END OCTOSPI2_Init 0 */
+  36:Core/Src/octospi.c **** 
+  37:Core/Src/octospi.c ****   OSPIM_CfgTypeDef sOspiManagerCfg = {0};
+  40              		.loc 1 37 3 view .LVU1
+  41              		.loc 1 37 20 is_stmt 0 view .LVU2
+  42 0004 0022     		movs	r2, #0
+  43 0006 0092     		str	r2, [sp]
+  44 0008 0192     		str	r2, [sp, #4]
+  45 000a 0292     		str	r2, [sp, #8]
+  46 000c 0392     		str	r2, [sp, #12]
+  47 000e 0492     		str	r2, [sp, #16]
+  48 0010 0592     		str	r2, [sp, #20]
+  38:Core/Src/octospi.c **** 
+  39:Core/Src/octospi.c ****   /* USER CODE BEGIN OCTOSPI2_Init 1 */
+  40:Core/Src/octospi.c ****     /*在某些场合，例如用作下载算法时，需要手动清零句柄等参数，否则会工作不正常*/	
+  41:Core/Src/octospi.c ****     uint32_t i;
+  49              		.loc 1 41 5 is_stmt 1 view .LVU3
+  42:Core/Src/octospi.c ****     char *p;
+  50              		.loc 1 42 5 view .LVU4
+  43:Core/Src/octospi.c ****     
+  44:Core/Src/octospi.c ****     /* 此处参考了安富莱的代码，大家可以去学习安富莱的教程，非常专业 */
+  45:Core/Src/octospi.c ****     p = (char *)&hospi2;
+  51              		.loc 1 45 5 view .LVU5
+  52              	.LVL0:
+  46:Core/Src/octospi.c ****     for (i = 0; i < sizeof(hospi2); i++)
+  53              		.loc 1 46 5 view .LVU6
+  45:Core/Src/octospi.c ****     for (i = 0; i < sizeof(hospi2); i++)
+  54              		.loc 1 45 7 is_stmt 0 view .LVU7
+  55 0012 1F4B     		ldr	r3, .L9
+  56              		.loc 1 46 5 view .LVU8
+  57 0014 03E0     		b	.L2
+  58              	.LVL1:
+  59              	.L3:
+  47:Core/Src/octospi.c ****     {
+  48:Core/Src/octospi.c ****         *p++ = 0;
+  60              		.loc 1 48 9 is_stmt 1 view .LVU9
+  61              		.loc 1 48 14 is_stmt 0 view .LVU10
+  62 0016 0021     		movs	r1, #0
+  63 0018 03F8011B 		strb	r1, [r3], #1
+  64              	.LVL2:
+  46:Core/Src/octospi.c ****     {
+  65              		.loc 1 46 38 is_stmt 1 discriminator 3 view .LVU11
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 3
+
+
+  66 001c 0132     		adds	r2, r2, #1
+  67              	.LVL3:
+  68              	.L2:
+  46:Core/Src/octospi.c ****     {
+  69              		.loc 1 46 19 discriminator 1 view .LVU12
+  70 001e 5B2A     		cmp	r2, #91
+  71 0020 F9D9     		bls	.L3
+  49:Core/Src/octospi.c ****     }   
+  50:Core/Src/octospi.c ****     hospi2.Instance  = OCTOSPI1;  
+  72              		.loc 1 50 5 view .LVU13
+  73              		.loc 1 50 22 is_stmt 0 view .LVU14
+  74 0022 1B4C     		ldr	r4, .L9
+  75 0024 1B4B     		ldr	r3, .L9+4
+  76              	.LVL4:
+  77              		.loc 1 50 22 view .LVU15
+  78 0026 2360     		str	r3, [r4]
+  51:Core/Src/octospi.c ****    HAL_OSPI_DeInit(&hospi2);           // 复位OSPI	
+  79              		.loc 1 51 4 is_stmt 1 view .LVU16
+  80 0028 2046     		mov	r0, r4
+  81 002a FFF7FEFF 		bl	HAL_OSPI_DeInit
+  82              	.LVL5:
+  52:Core/Src/octospi.c ****   /* USER CODE END OCTOSPI2_Init 1 */
+  53:Core/Src/octospi.c ****   hospi2.Instance = OCTOSPI2;
+  83              		.loc 1 53 3 view .LVU17
+  84              		.loc 1 53 19 is_stmt 0 view .LVU18
+  85 002e 1A4B     		ldr	r3, .L9+8
+  86 0030 2360     		str	r3, [r4]
+  54:Core/Src/octospi.c ****   hospi2.Init.FifoThreshold = 8;
+  87              		.loc 1 54 3 is_stmt 1 view .LVU19
+  88              		.loc 1 54 29 is_stmt 0 view .LVU20
+  89 0032 0822     		movs	r2, #8
+  90 0034 6260     		str	r2, [r4, #4]
+  55:Core/Src/octospi.c ****   hospi2.Init.DualQuad = HAL_OSPI_DUALQUAD_DISABLE;
+  91              		.loc 1 55 3 is_stmt 1 view .LVU21
+  92              		.loc 1 55 24 is_stmt 0 view .LVU22
+  93 0036 0023     		movs	r3, #0
+  94 0038 A360     		str	r3, [r4, #8]
+  56:Core/Src/octospi.c ****   hospi2.Init.MemoryType = HAL_OSPI_MEMTYPE_MICRON;
+  95              		.loc 1 56 3 is_stmt 1 view .LVU23
+  96              		.loc 1 56 26 is_stmt 0 view .LVU24
+  97 003a E360     		str	r3, [r4, #12]
+  57:Core/Src/octospi.c ****   hospi2.Init.DeviceSize = 23;
+  98              		.loc 1 57 3 is_stmt 1 view .LVU25
+  99              		.loc 1 57 26 is_stmt 0 view .LVU26
+ 100 003c 1721     		movs	r1, #23
+ 101 003e 2161     		str	r1, [r4, #16]
+  58:Core/Src/octospi.c ****   hospi2.Init.ChipSelectHighTime = 1;
+ 102              		.loc 1 58 3 is_stmt 1 view .LVU27
+ 103              		.loc 1 58 34 is_stmt 0 view .LVU28
+ 104 0040 0121     		movs	r1, #1
+ 105 0042 6161     		str	r1, [r4, #20]
+  59:Core/Src/octospi.c ****   hospi2.Init.FreeRunningClock = HAL_OSPI_FREERUNCLK_DISABLE;
+ 106              		.loc 1 59 3 is_stmt 1 view .LVU29
+ 107              		.loc 1 59 32 is_stmt 0 view .LVU30
+ 108 0044 A361     		str	r3, [r4, #24]
+  60:Core/Src/octospi.c ****   hospi2.Init.ClockMode = HAL_OSPI_CLOCK_MODE_3;
+ 109              		.loc 1 60 3 is_stmt 1 view .LVU31
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 4
+
+
+ 110              		.loc 1 60 25 is_stmt 0 view .LVU32
+ 111 0046 E161     		str	r1, [r4, #28]
+  61:Core/Src/octospi.c ****   hospi2.Init.WrapSize = HAL_OSPI_WRAP_NOT_SUPPORTED;
+ 112              		.loc 1 61 3 is_stmt 1 view .LVU33
+ 113              		.loc 1 61 24 is_stmt 0 view .LVU34
+ 114 0048 2362     		str	r3, [r4, #32]
+  62:Core/Src/octospi.c ****   hospi2.Init.ClockPrescaler = 3;
+ 115              		.loc 1 62 3 is_stmt 1 view .LVU35
+ 116              		.loc 1 62 30 is_stmt 0 view .LVU36
+ 117 004a 0321     		movs	r1, #3
+ 118 004c 6162     		str	r1, [r4, #36]
+  63:Core/Src/octospi.c ****   hospi2.Init.SampleShifting = HAL_OSPI_SAMPLE_SHIFTING_HALFCYCLE;
+ 119              		.loc 1 63 3 is_stmt 1 view .LVU37
+ 120              		.loc 1 63 30 is_stmt 0 view .LVU38
+ 121 004e 4FF08041 		mov	r1, #1073741824
+ 122 0052 A162     		str	r1, [r4, #40]
+  64:Core/Src/octospi.c ****   hospi2.Init.DelayHoldQuarterCycle = HAL_OSPI_DHQC_DISABLE;
+ 123              		.loc 1 64 3 is_stmt 1 view .LVU39
+ 124              		.loc 1 64 37 is_stmt 0 view .LVU40
+ 125 0054 E362     		str	r3, [r4, #44]
+  65:Core/Src/octospi.c ****   hospi2.Init.ChipSelectBoundary = 0;
+ 126              		.loc 1 65 3 is_stmt 1 view .LVU41
+ 127              		.loc 1 65 34 is_stmt 0 view .LVU42
+ 128 0056 2363     		str	r3, [r4, #48]
+  66:Core/Src/octospi.c ****   hospi2.Init.DelayBlockBypass = HAL_OSPI_DELAY_BLOCK_BYPASSED;
+ 129              		.loc 1 66 3 is_stmt 1 view .LVU43
+ 130              		.loc 1 66 32 is_stmt 0 view .LVU44
+ 131 0058 6263     		str	r2, [r4, #52]
+  67:Core/Src/octospi.c ****   hospi2.Init.MaxTran = 0;
+ 132              		.loc 1 67 3 is_stmt 1 view .LVU45
+ 133              		.loc 1 67 23 is_stmt 0 view .LVU46
+ 134 005a A363     		str	r3, [r4, #56]
+  68:Core/Src/octospi.c ****   hospi2.Init.Refresh = 0;
+ 135              		.loc 1 68 3 is_stmt 1 view .LVU47
+ 136              		.loc 1 68 23 is_stmt 0 view .LVU48
+ 137 005c E363     		str	r3, [r4, #60]
+  69:Core/Src/octospi.c ****   if (HAL_OSPI_Init(&hospi2) != HAL_OK)
+ 138              		.loc 1 69 3 is_stmt 1 view .LVU49
+ 139              		.loc 1 69 7 is_stmt 0 view .LVU50
+ 140 005e 2046     		mov	r0, r4
+ 141 0060 FFF7FEFF 		bl	HAL_OSPI_Init
+ 142              	.LVL6:
+ 143              		.loc 1 69 6 discriminator 1 view .LVU51
+ 144 0064 70B9     		cbnz	r0, .L7
+ 145              	.L4:
+  70:Core/Src/octospi.c ****   {
+  71:Core/Src/octospi.c ****     Error_Handler();
+  72:Core/Src/octospi.c ****   }
+  73:Core/Src/octospi.c ****   sOspiManagerCfg.ClkPort = 1;
+ 146              		.loc 1 73 3 is_stmt 1 view .LVU52
+ 147              		.loc 1 73 27 is_stmt 0 view .LVU53
+ 148 0066 0123     		movs	r3, #1
+ 149 0068 0093     		str	r3, [sp]
+  74:Core/Src/octospi.c ****   sOspiManagerCfg.NCSPort = 1;
+ 150              		.loc 1 74 3 is_stmt 1 view .LVU54
+ 151              		.loc 1 74 27 is_stmt 0 view .LVU55
+ 152 006a 0293     		str	r3, [sp, #8]
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 5
+
+
+  75:Core/Src/octospi.c ****   sOspiManagerCfg.IOLowPort = HAL_OSPIM_IOPORT_1_LOW;
+ 153              		.loc 1 75 3 is_stmt 1 view .LVU56
+ 154              		.loc 1 75 29 is_stmt 0 view .LVU57
+ 155 006c 4FF00113 		mov	r3, #65537
+ 156 0070 0393     		str	r3, [sp, #12]
+  76:Core/Src/octospi.c ****   if (HAL_OSPIM_Config(&hospi2, &sOspiManagerCfg, HAL_OSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
+ 157              		.loc 1 76 3 is_stmt 1 view .LVU58
+ 158              		.loc 1 76 7 is_stmt 0 view .LVU59
+ 159 0072 41F28832 		movw	r2, #5000
+ 160 0076 6946     		mov	r1, sp
+ 161 0078 0548     		ldr	r0, .L9
+ 162 007a FFF7FEFF 		bl	HAL_OSPIM_Config
+ 163              	.LVL7:
+ 164              		.loc 1 76 6 discriminator 1 view .LVU60
+ 165 007e 20B9     		cbnz	r0, .L8
+ 166              	.L1:
+  77:Core/Src/octospi.c ****   {
+  78:Core/Src/octospi.c ****     Error_Handler();
+  79:Core/Src/octospi.c ****   }
+  80:Core/Src/octospi.c ****   /* USER CODE BEGIN OCTOSPI2_Init 2 */
+  81:Core/Src/octospi.c **** 
+  82:Core/Src/octospi.c ****   /* USER CODE END OCTOSPI2_Init 2 */
+  83:Core/Src/octospi.c **** 
+  84:Core/Src/octospi.c **** }
+ 167              		.loc 1 84 1 view .LVU61
+ 168 0080 06B0     		add	sp, sp, #24
+ 169              	.LCFI2:
+ 170              		.cfi_remember_state
+ 171              		.cfi_def_cfa_offset 8
+ 172              		@ sp needed
+ 173 0082 10BD     		pop	{r4, pc}
+ 174              	.L7:
+ 175              	.LCFI3:
+ 176              		.cfi_restore_state
+  71:Core/Src/octospi.c ****   }
+ 177              		.loc 1 71 5 is_stmt 1 view .LVU62
+ 178 0084 FFF7FEFF 		bl	Error_Handler
+ 179              	.LVL8:
+ 180 0088 EDE7     		b	.L4
+ 181              	.L8:
+  78:Core/Src/octospi.c ****   }
+ 182              		.loc 1 78 5 view .LVU63
+ 183 008a FFF7FEFF 		bl	Error_Handler
+ 184              	.LVL9:
+ 185              		.loc 1 84 1 is_stmt 0 view .LVU64
+ 186 008e F7E7     		b	.L1
+ 187              	.L10:
+ 188              		.align	2
+ 189              	.L9:
+ 190 0090 00000000 		.word	hospi2
+ 191 0094 00500052 		.word	1375752192
+ 192 0098 00A00052 		.word	1375772672
+ 193              		.cfi_endproc
+ 194              	.LFE350:
+ 196              		.section	.text.HAL_OSPI_MspInit,"ax",%progbits
+ 197              		.align	1
+ 198              		.global	HAL_OSPI_MspInit
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 6
+
+
+ 199              		.syntax unified
+ 200              		.thumb
+ 201              		.thumb_func
+ 203              	HAL_OSPI_MspInit:
+ 204              	.LVL10:
+ 205              	.LFB351:
+  85:Core/Src/octospi.c **** 
+  86:Core/Src/octospi.c **** void HAL_OSPI_MspInit(OSPI_HandleTypeDef* ospiHandle)
+  87:Core/Src/octospi.c **** {
+ 206              		.loc 1 87 1 is_stmt 1 view -0
+ 207              		.cfi_startproc
+ 208              		@ args = 0, pretend = 0, frame = 232
+ 209              		@ frame_needed = 0, uses_anonymous_args = 0
+ 210              		.loc 1 87 1 is_stmt 0 view .LVU66
+ 211 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+ 212              	.LCFI4:
+ 213              		.cfi_def_cfa_offset 28
+ 214              		.cfi_offset 4, -28
+ 215              		.cfi_offset 5, -24
+ 216              		.cfi_offset 6, -20
+ 217              		.cfi_offset 7, -16
+ 218              		.cfi_offset 8, -12
+ 219              		.cfi_offset 9, -8
+ 220              		.cfi_offset 14, -4
+ 221 0004 BBB0     		sub	sp, sp, #236
+ 222              	.LCFI5:
+ 223              		.cfi_def_cfa_offset 264
+ 224 0006 0446     		mov	r4, r0
+  88:Core/Src/octospi.c **** 
+  89:Core/Src/octospi.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 225              		.loc 1 89 3 is_stmt 1 view .LVU67
+ 226              		.loc 1 89 20 is_stmt 0 view .LVU68
+ 227 0008 0021     		movs	r1, #0
+ 228 000a 3591     		str	r1, [sp, #212]
+ 229 000c 3691     		str	r1, [sp, #216]
+ 230 000e 3791     		str	r1, [sp, #220]
+ 231 0010 3891     		str	r1, [sp, #224]
+ 232 0012 3991     		str	r1, [sp, #228]
+  90:Core/Src/octospi.c ****   RCC_PeriphCLKInitTypeDef PeriphClkInitStruct = {0};
+ 233              		.loc 1 90 3 is_stmt 1 view .LVU69
+ 234              		.loc 1 90 28 is_stmt 0 view .LVU70
+ 235 0014 B822     		movs	r2, #184
+ 236 0016 06A8     		add	r0, sp, #24
+ 237              	.LVL11:
+ 238              		.loc 1 90 28 view .LVU71
+ 239 0018 FFF7FEFF 		bl	memset
+ 240              	.LVL12:
+  91:Core/Src/octospi.c ****   if(ospiHandle->Instance==OCTOSPI2)
+ 241              		.loc 1 91 3 is_stmt 1 view .LVU72
+ 242              		.loc 1 91 16 is_stmt 0 view .LVU73
+ 243 001c 2268     		ldr	r2, [r4]
+ 244              		.loc 1 91 5 view .LVU74
+ 245 001e 544B     		ldr	r3, .L17
+ 246 0020 9A42     		cmp	r2, r3
+ 247 0022 02D0     		beq	.L15
+ 248              	.LVL13:
+ 249              	.L11:
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 7
+
+
+  92:Core/Src/octospi.c ****   {
+  93:Core/Src/octospi.c ****   /* USER CODE BEGIN OCTOSPI2_MspInit 0 */
+  94:Core/Src/octospi.c **** 
+  95:Core/Src/octospi.c ****   /* USER CODE END OCTOSPI2_MspInit 0 */
+  96:Core/Src/octospi.c **** 
+  97:Core/Src/octospi.c ****   /** Initializes the peripherals clock
+  98:Core/Src/octospi.c ****   */
+  99:Core/Src/octospi.c ****     PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_OSPI;
+ 100:Core/Src/octospi.c ****     PeriphClkInitStruct.OspiClockSelection = RCC_OSPICLKSOURCE_D1HCLK;
+ 101:Core/Src/octospi.c ****     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK)
+ 102:Core/Src/octospi.c ****     {
+ 103:Core/Src/octospi.c ****       Error_Handler();
+ 104:Core/Src/octospi.c ****     }
+ 105:Core/Src/octospi.c **** 
+ 106:Core/Src/octospi.c ****     /* OCTOSPI2 clock enable */
+ 107:Core/Src/octospi.c ****     __HAL_RCC_OCTOSPIM_CLK_ENABLE();
+ 108:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_ENABLE();
+ 109:Core/Src/octospi.c **** 
+ 110:Core/Src/octospi.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 111:Core/Src/octospi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 112:Core/Src/octospi.c ****     __HAL_RCC_GPIOE_CLK_ENABLE();
+ 113:Core/Src/octospi.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
+ 114:Core/Src/octospi.c ****     /**OCTOSPI2 GPIO Configuration
+ 115:Core/Src/octospi.c ****     PA1     ------> OCTOSPIM_P1_IO3
+ 116:Core/Src/octospi.c ****     PA3     ------> OCTOSPIM_P1_IO2
+ 117:Core/Src/octospi.c ****     PB0     ------> OCTOSPIM_P1_IO1
+ 118:Core/Src/octospi.c ****     PB2     ------> OCTOSPIM_P1_CLK
+ 119:Core/Src/octospi.c ****     PE11     ------> OCTOSPIM_P1_NCS
+ 120:Core/Src/octospi.c ****     PD11     ------> OCTOSPIM_P1_IO0
+ 121:Core/Src/octospi.c ****     */
+ 122:Core/Src/octospi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_1;
+ 123:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 124:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 125:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 126:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 127:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 128:Core/Src/octospi.c **** 
+ 129:Core/Src/octospi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_3;
+ 130:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 131:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 132:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 133:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_OCTOSPIM_P1;
+ 134:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 135:Core/Src/octospi.c **** 
+ 136:Core/Src/octospi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_0;
+ 137:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 138:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 139:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 140:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF4_OCTOSPIM_P1;
+ 141:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 142:Core/Src/octospi.c **** 
+ 143:Core/Src/octospi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_2;
+ 144:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 145:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 146:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 147:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 148:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 8
+
+
+ 149:Core/Src/octospi.c **** 
+ 150:Core/Src/octospi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_11;
+ 151:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 152:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 153:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 154:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_OCTOSPIM_P1;
+ 155:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+ 156:Core/Src/octospi.c **** 
+ 157:Core/Src/octospi.c ****     GPIO_InitStruct.Pin = GPIO_PIN_11;
+ 158:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 159:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 160:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 161:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 162:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ 163:Core/Src/octospi.c **** 
+ 164:Core/Src/octospi.c ****   /* USER CODE BEGIN OCTOSPI2_MspInit 1 */
+ 165:Core/Src/octospi.c **** 
+ 166:Core/Src/octospi.c ****   /* USER CODE END OCTOSPI2_MspInit 1 */
+ 167:Core/Src/octospi.c ****   }
+ 168:Core/Src/octospi.c **** }
+ 250              		.loc 1 168 1 view .LVU75
+ 251 0024 3BB0     		add	sp, sp, #236
+ 252              	.LCFI6:
+ 253              		.cfi_remember_state
+ 254              		.cfi_def_cfa_offset 28
+ 255              		@ sp needed
+ 256 0026 BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 257              	.LVL14:
+ 258              	.L15:
+ 259              	.LCFI7:
+ 260              		.cfi_restore_state
+  99:Core/Src/octospi.c ****     PeriphClkInitStruct.OspiClockSelection = RCC_OSPICLKSOURCE_D1HCLK;
+ 261              		.loc 1 99 5 is_stmt 1 view .LVU76
+  99:Core/Src/octospi.c ****     PeriphClkInitStruct.OspiClockSelection = RCC_OSPICLKSOURCE_D1HCLK;
+ 262              		.loc 1 99 46 is_stmt 0 view .LVU77
+ 263 002a 4FF00072 		mov	r2, #33554432
+ 264 002e 0023     		movs	r3, #0
+ 265 0030 CDE90623 		strd	r2, [sp, #24]
+ 100:Core/Src/octospi.c ****     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK)
+ 266              		.loc 1 100 5 is_stmt 1 view .LVU78
+ 101:Core/Src/octospi.c ****     {
+ 267              		.loc 1 101 5 view .LVU79
+ 101:Core/Src/octospi.c ****     {
+ 268              		.loc 1 101 9 is_stmt 0 view .LVU80
+ 269 0034 06A8     		add	r0, sp, #24
+ 270 0036 FFF7FEFF 		bl	HAL_RCCEx_PeriphCLKConfig
+ 271              	.LVL15:
+ 101:Core/Src/octospi.c ****     {
+ 272              		.loc 1 101 8 discriminator 1 view .LVU81
+ 273 003a 0028     		cmp	r0, #0
+ 274 003c 40F09480 		bne	.L16
+ 275              	.L13:
+ 107:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_ENABLE();
+ 276              		.loc 1 107 5 is_stmt 1 view .LVU82
+ 277              	.LBB2:
+ 107:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_ENABLE();
+ 278              		.loc 1 107 5 view .LVU83
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 9
+
+
+ 107:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_ENABLE();
+ 279              		.loc 1 107 5 view .LVU84
+ 280 0040 4C4B     		ldr	r3, .L17+4
+ 281 0042 D3F8D420 		ldr	r2, [r3, #212]
+ 282 0046 42F40012 		orr	r2, r2, #2097152
+ 283 004a C3F8D420 		str	r2, [r3, #212]
+ 107:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_ENABLE();
+ 284              		.loc 1 107 5 view .LVU85
+ 285 004e D3F8D420 		ldr	r2, [r3, #212]
+ 286 0052 02F40012 		and	r2, r2, #2097152
+ 287 0056 0092     		str	r2, [sp]
+ 107:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_ENABLE();
+ 288              		.loc 1 107 5 view .LVU86
+ 289 0058 009A     		ldr	r2, [sp]
+ 290              	.LBE2:
+ 107:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_ENABLE();
+ 291              		.loc 1 107 5 view .LVU87
+ 108:Core/Src/octospi.c **** 
+ 292              		.loc 1 108 5 view .LVU88
+ 293              	.LBB3:
+ 108:Core/Src/octospi.c **** 
+ 294              		.loc 1 108 5 view .LVU89
+ 108:Core/Src/octospi.c **** 
+ 295              		.loc 1 108 5 view .LVU90
+ 296 005a D3F8D420 		ldr	r2, [r3, #212]
+ 297 005e 42F40022 		orr	r2, r2, #524288
+ 298 0062 C3F8D420 		str	r2, [r3, #212]
+ 108:Core/Src/octospi.c **** 
+ 299              		.loc 1 108 5 view .LVU91
+ 300 0066 D3F8D420 		ldr	r2, [r3, #212]
+ 301 006a 02F40022 		and	r2, r2, #524288
+ 302 006e 0192     		str	r2, [sp, #4]
+ 108:Core/Src/octospi.c **** 
+ 303              		.loc 1 108 5 view .LVU92
+ 304 0070 019A     		ldr	r2, [sp, #4]
+ 305              	.LBE3:
+ 108:Core/Src/octospi.c **** 
+ 306              		.loc 1 108 5 view .LVU93
+ 110:Core/Src/octospi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 307              		.loc 1 110 5 view .LVU94
+ 308              	.LBB4:
+ 110:Core/Src/octospi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 309              		.loc 1 110 5 view .LVU95
+ 110:Core/Src/octospi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 310              		.loc 1 110 5 view .LVU96
+ 311 0072 D3F8E020 		ldr	r2, [r3, #224]
+ 312 0076 42F00102 		orr	r2, r2, #1
+ 313 007a C3F8E020 		str	r2, [r3, #224]
+ 110:Core/Src/octospi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 314              		.loc 1 110 5 view .LVU97
+ 315 007e D3F8E020 		ldr	r2, [r3, #224]
+ 316 0082 02F00102 		and	r2, r2, #1
+ 317 0086 0292     		str	r2, [sp, #8]
+ 110:Core/Src/octospi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 318              		.loc 1 110 5 view .LVU98
+ 319 0088 029A     		ldr	r2, [sp, #8]
+ 320              	.LBE4:
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 10
+
+
+ 110:Core/Src/octospi.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 321              		.loc 1 110 5 view .LVU99
+ 111:Core/Src/octospi.c ****     __HAL_RCC_GPIOE_CLK_ENABLE();
+ 322              		.loc 1 111 5 view .LVU100
+ 323              	.LBB5:
+ 111:Core/Src/octospi.c ****     __HAL_RCC_GPIOE_CLK_ENABLE();
+ 324              		.loc 1 111 5 view .LVU101
+ 111:Core/Src/octospi.c ****     __HAL_RCC_GPIOE_CLK_ENABLE();
+ 325              		.loc 1 111 5 view .LVU102
+ 326 008a D3F8E020 		ldr	r2, [r3, #224]
+ 327 008e 42F00202 		orr	r2, r2, #2
+ 328 0092 C3F8E020 		str	r2, [r3, #224]
+ 111:Core/Src/octospi.c ****     __HAL_RCC_GPIOE_CLK_ENABLE();
+ 329              		.loc 1 111 5 view .LVU103
+ 330 0096 D3F8E020 		ldr	r2, [r3, #224]
+ 331 009a 02F00202 		and	r2, r2, #2
+ 332 009e 0392     		str	r2, [sp, #12]
+ 111:Core/Src/octospi.c ****     __HAL_RCC_GPIOE_CLK_ENABLE();
+ 333              		.loc 1 111 5 view .LVU104
+ 334 00a0 039A     		ldr	r2, [sp, #12]
+ 335              	.LBE5:
+ 111:Core/Src/octospi.c ****     __HAL_RCC_GPIOE_CLK_ENABLE();
+ 336              		.loc 1 111 5 view .LVU105
+ 112:Core/Src/octospi.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
+ 337              		.loc 1 112 5 view .LVU106
+ 338              	.LBB6:
+ 112:Core/Src/octospi.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
+ 339              		.loc 1 112 5 view .LVU107
+ 112:Core/Src/octospi.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
+ 340              		.loc 1 112 5 view .LVU108
+ 341 00a2 D3F8E020 		ldr	r2, [r3, #224]
+ 342 00a6 42F01002 		orr	r2, r2, #16
+ 343 00aa C3F8E020 		str	r2, [r3, #224]
+ 112:Core/Src/octospi.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
+ 344              		.loc 1 112 5 view .LVU109
+ 345 00ae D3F8E020 		ldr	r2, [r3, #224]
+ 346 00b2 02F01002 		and	r2, r2, #16
+ 347 00b6 0492     		str	r2, [sp, #16]
+ 112:Core/Src/octospi.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
+ 348              		.loc 1 112 5 view .LVU110
+ 349 00b8 049A     		ldr	r2, [sp, #16]
+ 350              	.LBE6:
+ 112:Core/Src/octospi.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
+ 351              		.loc 1 112 5 view .LVU111
+ 113:Core/Src/octospi.c ****     /**OCTOSPI2 GPIO Configuration
+ 352              		.loc 1 113 5 view .LVU112
+ 353              	.LBB7:
+ 113:Core/Src/octospi.c ****     /**OCTOSPI2 GPIO Configuration
+ 354              		.loc 1 113 5 view .LVU113
+ 113:Core/Src/octospi.c ****     /**OCTOSPI2 GPIO Configuration
+ 355              		.loc 1 113 5 view .LVU114
+ 356 00ba D3F8E020 		ldr	r2, [r3, #224]
+ 357 00be 42F00802 		orr	r2, r2, #8
+ 358 00c2 C3F8E020 		str	r2, [r3, #224]
+ 113:Core/Src/octospi.c ****     /**OCTOSPI2 GPIO Configuration
+ 359              		.loc 1 113 5 view .LVU115
+ 360 00c6 D3F8E030 		ldr	r3, [r3, #224]
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 11
+
+
+ 361 00ca 03F00803 		and	r3, r3, #8
+ 362 00ce 0593     		str	r3, [sp, #20]
+ 113:Core/Src/octospi.c ****     /**OCTOSPI2 GPIO Configuration
+ 363              		.loc 1 113 5 view .LVU116
+ 364 00d0 059B     		ldr	r3, [sp, #20]
+ 365              	.LBE7:
+ 113:Core/Src/octospi.c ****     /**OCTOSPI2 GPIO Configuration
+ 366              		.loc 1 113 5 view .LVU117
+ 122:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 367              		.loc 1 122 5 view .LVU118
+ 122:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 368              		.loc 1 122 25 is_stmt 0 view .LVU119
+ 369 00d2 0224     		movs	r4, #2
+ 370              	.LVL16:
+ 122:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 371              		.loc 1 122 25 view .LVU120
+ 372 00d4 3594     		str	r4, [sp, #212]
+ 123:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 373              		.loc 1 123 5 is_stmt 1 view .LVU121
+ 123:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 374              		.loc 1 123 26 is_stmt 0 view .LVU122
+ 375 00d6 3694     		str	r4, [sp, #216]
+ 124:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 376              		.loc 1 124 5 is_stmt 1 view .LVU123
+ 124:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 377              		.loc 1 124 26 is_stmt 0 view .LVU124
+ 378 00d8 0026     		movs	r6, #0
+ 379 00da 3796     		str	r6, [sp, #220]
+ 125:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 380              		.loc 1 125 5 is_stmt 1 view .LVU125
+ 125:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 381              		.loc 1 125 27 is_stmt 0 view .LVU126
+ 382 00dc 0325     		movs	r5, #3
+ 383 00de 3895     		str	r5, [sp, #224]
+ 126:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 384              		.loc 1 126 5 is_stmt 1 view .LVU127
+ 126:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 385              		.loc 1 126 31 is_stmt 0 view .LVU128
+ 386 00e0 0927     		movs	r7, #9
+ 387 00e2 3997     		str	r7, [sp, #228]
+ 127:Core/Src/octospi.c **** 
+ 388              		.loc 1 127 5 is_stmt 1 view .LVU129
+ 389 00e4 DFF89880 		ldr	r8, .L17+16
+ 390 00e8 35A9     		add	r1, sp, #212
+ 391 00ea 4046     		mov	r0, r8
+ 392 00ec FFF7FEFF 		bl	HAL_GPIO_Init
+ 393              	.LVL17:
+ 129:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 394              		.loc 1 129 5 view .LVU130
+ 129:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 395              		.loc 1 129 25 is_stmt 0 view .LVU131
+ 396 00f0 0823     		movs	r3, #8
+ 397 00f2 3593     		str	r3, [sp, #212]
+ 130:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 398              		.loc 1 130 5 is_stmt 1 view .LVU132
+ 130:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 399              		.loc 1 130 26 is_stmt 0 view .LVU133
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 12
+
+
+ 400 00f4 3694     		str	r4, [sp, #216]
+ 131:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 401              		.loc 1 131 5 is_stmt 1 view .LVU134
+ 131:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 402              		.loc 1 131 26 is_stmt 0 view .LVU135
+ 403 00f6 3796     		str	r6, [sp, #220]
+ 132:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_OCTOSPIM_P1;
+ 404              		.loc 1 132 5 is_stmt 1 view .LVU136
+ 132:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF6_OCTOSPIM_P1;
+ 405              		.loc 1 132 27 is_stmt 0 view .LVU137
+ 406 00f8 3895     		str	r5, [sp, #224]
+ 133:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 407              		.loc 1 133 5 is_stmt 1 view .LVU138
+ 133:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 408              		.loc 1 133 31 is_stmt 0 view .LVU139
+ 409 00fa 0623     		movs	r3, #6
+ 410 00fc 3993     		str	r3, [sp, #228]
+ 134:Core/Src/octospi.c **** 
+ 411              		.loc 1 134 5 is_stmt 1 view .LVU140
+ 412 00fe 35A9     		add	r1, sp, #212
+ 413 0100 4046     		mov	r0, r8
+ 414 0102 FFF7FEFF 		bl	HAL_GPIO_Init
+ 415              	.LVL18:
+ 136:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 416              		.loc 1 136 5 view .LVU141
+ 136:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 417              		.loc 1 136 25 is_stmt 0 view .LVU142
+ 418 0106 0123     		movs	r3, #1
+ 419 0108 3593     		str	r3, [sp, #212]
+ 137:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 420              		.loc 1 137 5 is_stmt 1 view .LVU143
+ 137:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 421              		.loc 1 137 26 is_stmt 0 view .LVU144
+ 422 010a 3694     		str	r4, [sp, #216]
+ 138:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 423              		.loc 1 138 5 is_stmt 1 view .LVU145
+ 138:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 424              		.loc 1 138 26 is_stmt 0 view .LVU146
+ 425 010c 3796     		str	r6, [sp, #220]
+ 139:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF4_OCTOSPIM_P1;
+ 426              		.loc 1 139 5 is_stmt 1 view .LVU147
+ 139:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF4_OCTOSPIM_P1;
+ 427              		.loc 1 139 27 is_stmt 0 view .LVU148
+ 428 010e 3895     		str	r5, [sp, #224]
+ 140:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 429              		.loc 1 140 5 is_stmt 1 view .LVU149
+ 140:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 430              		.loc 1 140 31 is_stmt 0 view .LVU150
+ 431 0110 4FF00409 		mov	r9, #4
+ 432 0114 CDF8E490 		str	r9, [sp, #228]
+ 141:Core/Src/octospi.c **** 
+ 433              		.loc 1 141 5 is_stmt 1 view .LVU151
+ 434 0118 08F58068 		add	r8, r8, #1024
+ 435 011c 35A9     		add	r1, sp, #212
+ 436 011e 4046     		mov	r0, r8
+ 437 0120 FFF7FEFF 		bl	HAL_GPIO_Init
+ 438              	.LVL19:
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 13
+
+
+ 143:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 439              		.loc 1 143 5 view .LVU152
+ 143:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 440              		.loc 1 143 25 is_stmt 0 view .LVU153
+ 441 0124 CDF8D490 		str	r9, [sp, #212]
+ 144:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 442              		.loc 1 144 5 is_stmt 1 view .LVU154
+ 144:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 443              		.loc 1 144 26 is_stmt 0 view .LVU155
+ 444 0128 3694     		str	r4, [sp, #216]
+ 145:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 445              		.loc 1 145 5 is_stmt 1 view .LVU156
+ 145:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 446              		.loc 1 145 26 is_stmt 0 view .LVU157
+ 447 012a 3796     		str	r6, [sp, #220]
+ 146:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 448              		.loc 1 146 5 is_stmt 1 view .LVU158
+ 146:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 449              		.loc 1 146 27 is_stmt 0 view .LVU159
+ 450 012c 3895     		str	r5, [sp, #224]
+ 147:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 451              		.loc 1 147 5 is_stmt 1 view .LVU160
+ 147:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 452              		.loc 1 147 31 is_stmt 0 view .LVU161
+ 453 012e 3997     		str	r7, [sp, #228]
+ 148:Core/Src/octospi.c **** 
+ 454              		.loc 1 148 5 is_stmt 1 view .LVU162
+ 455 0130 35A9     		add	r1, sp, #212
+ 456 0132 4046     		mov	r0, r8
+ 457 0134 FFF7FEFF 		bl	HAL_GPIO_Init
+ 458              	.LVL20:
+ 150:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 459              		.loc 1 150 5 view .LVU163
+ 150:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 460              		.loc 1 150 25 is_stmt 0 view .LVU164
+ 461 0138 4FF40068 		mov	r8, #2048
+ 462 013c CDF8D480 		str	r8, [sp, #212]
+ 151:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 463              		.loc 1 151 5 is_stmt 1 view .LVU165
+ 151:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 464              		.loc 1 151 26 is_stmt 0 view .LVU166
+ 465 0140 3694     		str	r4, [sp, #216]
+ 152:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 466              		.loc 1 152 5 is_stmt 1 view .LVU167
+ 152:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 467              		.loc 1 152 26 is_stmt 0 view .LVU168
+ 468 0142 3796     		str	r6, [sp, #220]
+ 153:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_OCTOSPIM_P1;
+ 469              		.loc 1 153 5 is_stmt 1 view .LVU169
+ 153:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_OCTOSPIM_P1;
+ 470              		.loc 1 153 27 is_stmt 0 view .LVU170
+ 471 0144 3895     		str	r5, [sp, #224]
+ 154:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+ 472              		.loc 1 154 5 is_stmt 1 view .LVU171
+ 154:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+ 473              		.loc 1 154 31 is_stmt 0 view .LVU172
+ 474 0146 0B23     		movs	r3, #11
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 14
+
+
+ 475 0148 3993     		str	r3, [sp, #228]
+ 155:Core/Src/octospi.c **** 
+ 476              		.loc 1 155 5 is_stmt 1 view .LVU173
+ 477 014a 35A9     		add	r1, sp, #212
+ 478 014c 0A48     		ldr	r0, .L17+8
+ 479 014e FFF7FEFF 		bl	HAL_GPIO_Init
+ 480              	.LVL21:
+ 157:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 481              		.loc 1 157 5 view .LVU174
+ 157:Core/Src/octospi.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 482              		.loc 1 157 25 is_stmt 0 view .LVU175
+ 483 0152 CDF8D480 		str	r8, [sp, #212]
+ 158:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 484              		.loc 1 158 5 is_stmt 1 view .LVU176
+ 158:Core/Src/octospi.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 485              		.loc 1 158 26 is_stmt 0 view .LVU177
+ 486 0156 3694     		str	r4, [sp, #216]
+ 159:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 487              		.loc 1 159 5 is_stmt 1 view .LVU178
+ 159:Core/Src/octospi.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 488              		.loc 1 159 26 is_stmt 0 view .LVU179
+ 489 0158 3796     		str	r6, [sp, #220]
+ 160:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 490              		.loc 1 160 5 is_stmt 1 view .LVU180
+ 160:Core/Src/octospi.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_OCTOSPIM_P1;
+ 491              		.loc 1 160 27 is_stmt 0 view .LVU181
+ 492 015a 3895     		str	r5, [sp, #224]
+ 161:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ 493              		.loc 1 161 5 is_stmt 1 view .LVU182
+ 161:Core/Src/octospi.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ 494              		.loc 1 161 31 is_stmt 0 view .LVU183
+ 495 015c 3997     		str	r7, [sp, #228]
+ 162:Core/Src/octospi.c **** 
+ 496              		.loc 1 162 5 is_stmt 1 view .LVU184
+ 497 015e 35A9     		add	r1, sp, #212
+ 498 0160 0648     		ldr	r0, .L17+12
+ 499 0162 FFF7FEFF 		bl	HAL_GPIO_Init
+ 500              	.LVL22:
+ 501              		.loc 1 168 1 is_stmt 0 view .LVU185
+ 502 0166 5DE7     		b	.L11
+ 503              	.LVL23:
+ 504              	.L16:
+ 103:Core/Src/octospi.c ****     }
+ 505              		.loc 1 103 7 is_stmt 1 view .LVU186
+ 506 0168 FFF7FEFF 		bl	Error_Handler
+ 507              	.LVL24:
+ 508 016c 68E7     		b	.L13
+ 509              	.L18:
+ 510 016e 00BF     		.align	2
+ 511              	.L17:
+ 512 0170 00A00052 		.word	1375772672
+ 513 0174 00440258 		.word	1476543488
+ 514 0178 00100258 		.word	1476530176
+ 515 017c 000C0258 		.word	1476529152
+ 516 0180 00000258 		.word	1476526080
+ 517              		.cfi_endproc
+ 518              	.LFE351:
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 15
+
+
+ 520              		.section	.text.HAL_OSPI_MspDeInit,"ax",%progbits
+ 521              		.align	1
+ 522              		.global	HAL_OSPI_MspDeInit
+ 523              		.syntax unified
+ 524              		.thumb
+ 525              		.thumb_func
+ 527              	HAL_OSPI_MspDeInit:
+ 528              	.LVL25:
+ 529              	.LFB352:
+ 169:Core/Src/octospi.c **** 
+ 170:Core/Src/octospi.c **** void HAL_OSPI_MspDeInit(OSPI_HandleTypeDef* ospiHandle)
+ 171:Core/Src/octospi.c **** {
+ 530              		.loc 1 171 1 view -0
+ 531              		.cfi_startproc
+ 532              		@ args = 0, pretend = 0, frame = 0
+ 533              		@ frame_needed = 0, uses_anonymous_args = 0
+ 534              		.loc 1 171 1 is_stmt 0 view .LVU188
+ 535 0000 08B5     		push	{r3, lr}
+ 536              	.LCFI8:
+ 537              		.cfi_def_cfa_offset 8
+ 538              		.cfi_offset 3, -8
+ 539              		.cfi_offset 14, -4
+ 172:Core/Src/octospi.c **** 
+ 173:Core/Src/octospi.c ****   if(ospiHandle->Instance==OCTOSPI2)
+ 540              		.loc 1 173 3 is_stmt 1 view .LVU189
+ 541              		.loc 1 173 16 is_stmt 0 view .LVU190
+ 542 0002 0268     		ldr	r2, [r0]
+ 543              		.loc 1 173 5 view .LVU191
+ 544 0004 114B     		ldr	r3, .L23
+ 545 0006 9A42     		cmp	r2, r3
+ 546 0008 00D0     		beq	.L22
+ 547              	.LVL26:
+ 548              	.L19:
+ 174:Core/Src/octospi.c ****   {
+ 175:Core/Src/octospi.c ****   /* USER CODE BEGIN OCTOSPI2_MspDeInit 0 */
+ 176:Core/Src/octospi.c **** 
+ 177:Core/Src/octospi.c ****   /* USER CODE END OCTOSPI2_MspDeInit 0 */
+ 178:Core/Src/octospi.c ****     /* Peripheral clock disable */
+ 179:Core/Src/octospi.c ****     __HAL_RCC_OCTOSPIM_CLK_DISABLE();
+ 180:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_DISABLE();
+ 181:Core/Src/octospi.c **** 
+ 182:Core/Src/octospi.c ****     /**OCTOSPI2 GPIO Configuration
+ 183:Core/Src/octospi.c ****     PA1     ------> OCTOSPIM_P1_IO3
+ 184:Core/Src/octospi.c ****     PA3     ------> OCTOSPIM_P1_IO2
+ 185:Core/Src/octospi.c ****     PB0     ------> OCTOSPIM_P1_IO1
+ 186:Core/Src/octospi.c ****     PB2     ------> OCTOSPIM_P1_CLK
+ 187:Core/Src/octospi.c ****     PE11     ------> OCTOSPIM_P1_NCS
+ 188:Core/Src/octospi.c ****     PD11     ------> OCTOSPIM_P1_IO0
+ 189:Core/Src/octospi.c ****     */
+ 190:Core/Src/octospi.c ****     HAL_GPIO_DeInit(GPIOA, GPIO_PIN_1|GPIO_PIN_3);
+ 191:Core/Src/octospi.c **** 
+ 192:Core/Src/octospi.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_0|GPIO_PIN_2);
+ 193:Core/Src/octospi.c **** 
+ 194:Core/Src/octospi.c ****     HAL_GPIO_DeInit(GPIOE, GPIO_PIN_11);
+ 195:Core/Src/octospi.c **** 
+ 196:Core/Src/octospi.c ****     HAL_GPIO_DeInit(GPIOD, GPIO_PIN_11);
+ 197:Core/Src/octospi.c **** 
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 16
+
+
+ 198:Core/Src/octospi.c ****   /* USER CODE BEGIN OCTOSPI2_MspDeInit 1 */
+ 199:Core/Src/octospi.c **** 
+ 200:Core/Src/octospi.c ****   /* USER CODE END OCTOSPI2_MspDeInit 1 */
+ 201:Core/Src/octospi.c ****   }
+ 202:Core/Src/octospi.c **** }
+ 549              		.loc 1 202 1 view .LVU192
+ 550 000a 08BD     		pop	{r3, pc}
+ 551              	.LVL27:
+ 552              	.L22:
+ 179:Core/Src/octospi.c ****     __HAL_RCC_OSPI2_CLK_DISABLE();
+ 553              		.loc 1 179 5 is_stmt 1 view .LVU193
+ 554 000c 104B     		ldr	r3, .L23+4
+ 555 000e D3F8D420 		ldr	r2, [r3, #212]
+ 556 0012 22F40012 		bic	r2, r2, #2097152
+ 557 0016 C3F8D420 		str	r2, [r3, #212]
+ 180:Core/Src/octospi.c **** 
+ 558              		.loc 1 180 5 view .LVU194
+ 559 001a D3F8D420 		ldr	r2, [r3, #212]
+ 560 001e 22F40022 		bic	r2, r2, #524288
+ 561 0022 C3F8D420 		str	r2, [r3, #212]
+ 190:Core/Src/octospi.c **** 
+ 562              		.loc 1 190 5 view .LVU195
+ 563 0026 0A21     		movs	r1, #10
+ 564 0028 0A48     		ldr	r0, .L23+8
+ 565              	.LVL28:
+ 190:Core/Src/octospi.c **** 
+ 566              		.loc 1 190 5 is_stmt 0 view .LVU196
+ 567 002a FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 568              	.LVL29:
+ 192:Core/Src/octospi.c **** 
+ 569              		.loc 1 192 5 is_stmt 1 view .LVU197
+ 570 002e 0521     		movs	r1, #5
+ 571 0030 0948     		ldr	r0, .L23+12
+ 572 0032 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 573              	.LVL30:
+ 194:Core/Src/octospi.c **** 
+ 574              		.loc 1 194 5 view .LVU198
+ 575 0036 4FF40061 		mov	r1, #2048
+ 576 003a 0848     		ldr	r0, .L23+16
+ 577 003c FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 578              	.LVL31:
+ 196:Core/Src/octospi.c **** 
+ 579              		.loc 1 196 5 view .LVU199
+ 580 0040 4FF40061 		mov	r1, #2048
+ 581 0044 0648     		ldr	r0, .L23+20
+ 582 0046 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 583              	.LVL32:
+ 584              		.loc 1 202 1 is_stmt 0 view .LVU200
+ 585 004a DEE7     		b	.L19
+ 586              	.L24:
+ 587              		.align	2
+ 588              	.L23:
+ 589 004c 00A00052 		.word	1375772672
+ 590 0050 00440258 		.word	1476543488
+ 591 0054 00000258 		.word	1476526080
+ 592 0058 00040258 		.word	1476527104
+ 593 005c 00100258 		.word	1476530176
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 17
+
+
+ 594 0060 000C0258 		.word	1476529152
+ 595              		.cfi_endproc
+ 596              	.LFE352:
+ 598              		.global	hospi2
+ 599              		.section	.bss.hospi2,"aw",%nobits
+ 600              		.align	2
+ 603              	hospi2:
+ 604 0000 00000000 		.space	92
+ 604      00000000 
+ 604      00000000 
+ 604      00000000 
+ 604      00000000 
+ 605              		.text
+ 606              	.Letext0:
+ 607              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 608              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 609              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 610              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 611              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_rcc_ex.h"
+ 612              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_gpio.h"
+ 613              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_mdma.h"
+ 614              		.file 9 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_ospi.h"
+ 615              		.file 10 "Core/Inc/octospi.h"
+ 616              		.file 11 "Core/Inc/main.h"
+ 617              		.file 12 "<built-in>"
+ARM GAS  C:\WINDOWS\cc1yVRsW.s 			page 18
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 octospi.c
+C:\WINDOWS\cc1yVRsW.s:20     .text.MX_OCTOSPI2_Init:00000000 $t
+C:\WINDOWS\cc1yVRsW.s:26     .text.MX_OCTOSPI2_Init:00000000 MX_OCTOSPI2_Init
+C:\WINDOWS\cc1yVRsW.s:190    .text.MX_OCTOSPI2_Init:00000090 $d
+C:\WINDOWS\cc1yVRsW.s:603    .bss.hospi2:00000000 hospi2
+C:\WINDOWS\cc1yVRsW.s:197    .text.HAL_OSPI_MspInit:00000000 $t
+C:\WINDOWS\cc1yVRsW.s:203    .text.HAL_OSPI_MspInit:00000000 HAL_OSPI_MspInit
+C:\WINDOWS\cc1yVRsW.s:512    .text.HAL_OSPI_MspInit:00000170 $d
+C:\WINDOWS\cc1yVRsW.s:521    .text.HAL_OSPI_MspDeInit:00000000 $t
+C:\WINDOWS\cc1yVRsW.s:527    .text.HAL_OSPI_MspDeInit:00000000 HAL_OSPI_MspDeInit
+C:\WINDOWS\cc1yVRsW.s:589    .text.HAL_OSPI_MspDeInit:0000004c $d
+C:\WINDOWS\cc1yVRsW.s:600    .bss.hospi2:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_OSPI_DeInit
+HAL_OSPI_Init
+HAL_OSPIM_Config
+Error_Handler
+memset
+HAL_RCCEx_PeriphCLKConfig
+HAL_GPIO_Init
+HAL_GPIO_DeInit

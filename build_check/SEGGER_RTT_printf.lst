@@ -1,0 +1,1952 @@
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"SEGGER_RTT_printf.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c"
+  19              		.section	.text._StoreChar,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	_StoreChar:
+  26              	.LVL0:
+  27              	.LFB0:
+   1:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+   2:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                    SEGGER Microcontroller GmbH                     *
+   3:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                        The Embedded Experts                        *
+   4:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+   5:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+   6:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *            (c) 1995 - 2021 SEGGER Microcontroller GmbH             *
+   7:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+   8:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       www.segger.com     Support: support@segger.com               *
+   9:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  10:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+  11:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  12:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       SEGGER RTT * Real Time Transfer for embedded targets         *
+  13:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  14:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+  15:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  16:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * All rights reserved.                                               *
+  17:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  18:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * SEGGER strongly recommends to not make any changes                 *
+  19:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * to or modify the source code of this software in order to stay     *
+  20:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * compatible with the RTT protocol and J-Link.                       *
+  21:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  22:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * Redistribution and use in source and binary forms, with or         *
+  23:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * without modification, are permitted provided that the following    *
+  24:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * condition is met:                                                  *
+  25:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  26:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * o Redistributions of source code must retain the above copyright   *
+  27:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *   notice, this condition and the following disclaimer.             *
+  28:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  29:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND             *
+  30:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,        *
+  31:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF           *
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 2
+
+
+  32:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE           *
+  33:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * DISCLAIMED. IN NO EVENT SHALL SEGGER Microcontroller BE LIABLE FOR *
+  34:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR           *
+  35:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT  *
+  36:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;    *
+  37:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF      *
+  38:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT          *
+  39:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE  *
+  40:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH   *
+  41:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** * DAMAGE.                                                            *
+  42:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  43:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+  44:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  45:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       RTT version: 7.58c                                           *
+  46:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *                                                                    *
+  47:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+  48:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  49:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** ---------------------------END-OF-HEADER------------------------------
+  50:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** File    : SEGGER_RTT_printf.c
+  51:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** Purpose : Replacement for printf to write formatted data via RTT
+  52:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** Revision: $Rev: 17697 $
+  53:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** ----------------------------------------------------------------------
+  54:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+  55:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #include "SEGGER_RTT.h"
+  56:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #include "SEGGER_RTT_Conf.h"
+  57:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  58:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+  59:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+  60:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       Defines, configurable
+  61:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+  62:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+  63:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+  64:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  65:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #ifndef SEGGER_RTT_PRINTF_BUFFER_SIZE
+  66:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   #define SEGGER_RTT_PRINTF_BUFFER_SIZE (64)
+  67:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #endif
+  68:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  69:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #include <stdlib.h>
+  70:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #include <stdarg.h>
+  71:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  72:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  73:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #define FORMAT_FLAG_LEFT_JUSTIFY   (1u << 0)
+  74:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #define FORMAT_FLAG_PAD_ZERO       (1u << 1)
+  75:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #define FORMAT_FLAG_PRINT_SIGN     (1u << 2)
+  76:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** #define FORMAT_FLAG_ALTERNATE      (1u << 3)
+  77:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  78:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+  79:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+  80:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       Types
+  81:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+  82:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+  83:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+  84:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  85:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** typedef struct {
+  86:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   char*     pBuffer;
+  87:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned  BufferSize;
+  88:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned  Cnt;
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 3
+
+
+  89:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  90:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   int   ReturnValue;
+  91:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  92:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned RTTBufferIndex;
+  93:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** } SEGGER_RTT_PRINTF_DESC;
+  94:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+  95:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+  96:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+  97:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       Function prototypes
+  98:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+  99:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+ 100:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+ 101:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 102:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+ 103:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 104:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       Static code
+ 105:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 106:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+ 107:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+ 108:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+ 109:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 110:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       _StoreChar
+ 111:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+ 112:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** static void _StoreChar(SEGGER_RTT_PRINTF_DESC * p, char c) {
+  28              		.loc 1 112 60 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 112 60 is_stmt 0 view .LVU1
+  33 0000 10B5     		push	{r4, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 4, -8
+  37              		.cfi_offset 14, -4
+  38 0002 0446     		mov	r4, r0
+ 113:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned Cnt;
+  39              		.loc 1 113 3 is_stmt 1 view .LVU2
+ 114:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 115:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   Cnt = p->Cnt;
+  40              		.loc 1 115 3 view .LVU3
+  41              		.loc 1 115 7 is_stmt 0 view .LVU4
+  42 0004 8268     		ldr	r2, [r0, #8]
+  43              	.LVL1:
+ 116:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if ((Cnt + 1u) <= p->BufferSize) {
+  44              		.loc 1 116 3 is_stmt 1 view .LVU5
+  45              		.loc 1 116 12 is_stmt 0 view .LVU6
+  46 0006 531C     		adds	r3, r2, #1
+  47              		.loc 1 116 22 view .LVU7
+  48 0008 4068     		ldr	r0, [r0, #4]
+  49              	.LVL2:
+  50              		.loc 1 116 6 view .LVU8
+  51 000a 8342     		cmp	r3, r0
+  52 000c 05D8     		bhi	.L2
+ 117:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     *(p->pBuffer + Cnt) = c;
+  53              		.loc 1 117 5 is_stmt 1 view .LVU9
+  54              		.loc 1 117 8 is_stmt 0 view .LVU10
+  55 000e 2068     		ldr	r0, [r4]
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 4
+
+
+  56              		.loc 1 117 25 view .LVU11
+  57 0010 8154     		strb	r1, [r0, r2]
+ 118:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     p->Cnt = Cnt + 1u;
+  58              		.loc 1 118 5 is_stmt 1 view .LVU12
+  59              		.loc 1 118 12 is_stmt 0 view .LVU13
+  60 0012 A360     		str	r3, [r4, #8]
+ 119:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     p->ReturnValue++;
+  61              		.loc 1 119 5 is_stmt 1 view .LVU14
+  62              		.loc 1 119 6 is_stmt 0 view .LVU15
+  63 0014 E368     		ldr	r3, [r4, #12]
+  64              		.loc 1 119 19 view .LVU16
+  65 0016 0133     		adds	r3, r3, #1
+  66 0018 E360     		str	r3, [r4, #12]
+  67              	.L2:
+ 120:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 121:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 122:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   // Write part of string, when the buffer is full
+ 123:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 124:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if (p->Cnt == p->BufferSize) {
+  68              		.loc 1 124 3 is_stmt 1 view .LVU17
+  69              		.loc 1 124 8 is_stmt 0 view .LVU18
+  70 001a A268     		ldr	r2, [r4, #8]
+  71              	.LVL3:
+  72              		.loc 1 124 18 view .LVU19
+  73 001c 6368     		ldr	r3, [r4, #4]
+  74              		.loc 1 124 6 view .LVU20
+  75 001e 9A42     		cmp	r2, r3
+  76 0020 00D0     		beq	.L6
+  77              	.LVL4:
+  78              	.L1:
+ 125:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (SEGGER_RTT_Write(p->RTTBufferIndex, p->pBuffer, p->Cnt) != p->Cnt) {
+ 126:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       p->ReturnValue = -1;
+ 127:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } else {
+ 128:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       p->Cnt = 0u;
+ 129:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 130:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 131:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** }
+  79              		.loc 1 131 1 view .LVU21
+  80 0022 10BD     		pop	{r4, pc}
+  81              	.LVL5:
+  82              	.L6:
+ 125:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (SEGGER_RTT_Write(p->RTTBufferIndex, p->pBuffer, p->Cnt) != p->Cnt) {
+  83              		.loc 1 125 5 is_stmt 1 view .LVU22
+ 125:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (SEGGER_RTT_Write(p->RTTBufferIndex, p->pBuffer, p->Cnt) != p->Cnt) {
+  84              		.loc 1 125 9 is_stmt 0 view .LVU23
+  85 0024 2168     		ldr	r1, [r4]
+  86              	.LVL6:
+ 125:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (SEGGER_RTT_Write(p->RTTBufferIndex, p->pBuffer, p->Cnt) != p->Cnt) {
+  87              		.loc 1 125 9 view .LVU24
+  88 0026 2069     		ldr	r0, [r4, #16]
+  89 0028 FFF7FEFF 		bl	SEGGER_RTT_Write
+  90              	.LVL7:
+ 125:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (SEGGER_RTT_Write(p->RTTBufferIndex, p->pBuffer, p->Cnt) != p->Cnt) {
+  91              		.loc 1 125 69 discriminator 1 view .LVU25
+  92 002c A368     		ldr	r3, [r4, #8]
+ 125:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (SEGGER_RTT_Write(p->RTTBufferIndex, p->pBuffer, p->Cnt) != p->Cnt) {
+  93              		.loc 1 125 8 discriminator 1 view .LVU26
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 5
+
+
+  94 002e 9842     		cmp	r0, r3
+  95 0030 03D0     		beq	.L4
+ 126:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } else {
+  96              		.loc 1 126 7 is_stmt 1 view .LVU27
+ 126:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } else {
+  97              		.loc 1 126 22 is_stmt 0 view .LVU28
+  98 0032 4FF0FF33 		mov	r3, #-1
+  99 0036 E360     		str	r3, [r4, #12]
+ 100 0038 F3E7     		b	.L1
+ 101              	.L4:
+ 128:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 102              		.loc 1 128 7 is_stmt 1 view .LVU29
+ 128:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 103              		.loc 1 128 14 is_stmt 0 view .LVU30
+ 104 003a 0023     		movs	r3, #0
+ 105 003c A360     		str	r3, [r4, #8]
+ 106              		.loc 1 131 1 view .LVU31
+ 107 003e F0E7     		b	.L1
+ 108              		.cfi_endproc
+ 109              	.LFE0:
+ 111              		.section	.text._PrintUnsigned,"ax",%progbits
+ 112              		.align	1
+ 113              		.syntax unified
+ 114              		.thumb
+ 115              		.thumb_func
+ 117              	_PrintUnsigned:
+ 118              	.LVL8:
+ 119              	.LFB1:
+ 132:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 133:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+ 134:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 135:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       _PrintUnsigned
+ 136:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+ 137:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** static void _PrintUnsigned(SEGGER_RTT_PRINTF_DESC * pBufferDesc, unsigned v, unsigned Base, unsigne
+ 120              		.loc 1 137 156 is_stmt 1 view -0
+ 121              		.cfi_startproc
+ 122              		@ args = 8, pretend = 0, frame = 0
+ 123              		@ frame_needed = 0, uses_anonymous_args = 0
+ 124              		.loc 1 137 156 is_stmt 0 view .LVU33
+ 125 0000 2DE9F84F 		push	{r3, r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 126              	.LCFI1:
+ 127              		.cfi_def_cfa_offset 40
+ 128              		.cfi_offset 3, -40
+ 129              		.cfi_offset 4, -36
+ 130              		.cfi_offset 5, -32
+ 131              		.cfi_offset 6, -28
+ 132              		.cfi_offset 7, -24
+ 133              		.cfi_offset 8, -20
+ 134              		.cfi_offset 9, -16
+ 135              		.cfi_offset 10, -12
+ 136              		.cfi_offset 11, -8
+ 137              		.cfi_offset 14, -4
+ 138 0004 8146     		mov	r9, r0
+ 139 0006 0F46     		mov	r7, r1
+ 140 0008 1546     		mov	r5, r2
+ 141 000a 1E46     		mov	r6, r3
+ 142 000c DDF828A0 		ldr	r10, [sp, #40]
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 6
+
+
+ 143 0010 0B9A     		ldr	r2, [sp, #44]
+ 144              	.LVL9:
+ 138:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   static const char _aV2C[16] = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', '
+ 145              		.loc 1 138 3 is_stmt 1 view .LVU34
+ 139:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned Div;
+ 146              		.loc 1 139 3 view .LVU35
+ 140:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned Digit;
+ 147              		.loc 1 140 3 view .LVU36
+ 141:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned Number;
+ 148              		.loc 1 141 3 view .LVU37
+ 142:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned Width;
+ 149              		.loc 1 142 3 view .LVU38
+ 143:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   char c;
+ 150              		.loc 1 143 3 view .LVU39
+ 144:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 145:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   Number = v;
+ 151              		.loc 1 145 3 view .LVU40
+ 146:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   Digit = 1u;
+ 152              		.loc 1 146 3 view .LVU41
+ 147:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 148:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   // Get actual field width
+ 149:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 150:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   Width = 1u;
+ 153              		.loc 1 150 3 view .LVU42
+ 151:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   while (Number >= Base) {
+ 154              		.loc 1 151 3 view .LVU43
+ 145:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   Digit = 1u;
+ 155              		.loc 1 145 10 is_stmt 0 view .LVU44
+ 156 0012 0B46     		mov	r3, r1
+ 157              	.LVL10:
+ 150:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   while (Number >= Base) {
+ 158              		.loc 1 150 9 view .LVU45
+ 159 0014 4FF00108 		mov	r8, #1
+ 160              		.loc 1 151 9 view .LVU46
+ 161 0018 03E0     		b	.L8
+ 162              	.LVL11:
+ 163              	.L9:
+ 152:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     Number = (Number / Base);
+ 164              		.loc 1 152 5 is_stmt 1 view .LVU47
+ 165              		.loc 1 152 12 is_stmt 0 view .LVU48
+ 166 001a B3FBF5F3 		udiv	r3, r3, r5
+ 167              	.LVL12:
+ 153:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     Width++;
+ 168              		.loc 1 153 5 is_stmt 1 view .LVU49
+ 169              		.loc 1 153 10 is_stmt 0 view .LVU50
+ 170 001e 08F10108 		add	r8, r8, #1
+ 171              	.LVL13:
+ 172              	.L8:
+ 151:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     Number = (Number / Base);
+ 173              		.loc 1 151 17 is_stmt 1 view .LVU51
+ 174 0022 AB42     		cmp	r3, r5
+ 175 0024 F9D2     		bcs	.L9
+ 154:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 155:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if (NumDigits > Width) {
+ 176              		.loc 1 155 3 view .LVU52
+ 177              		.loc 1 155 6 is_stmt 0 view .LVU53
+ 178 0026 B045     		cmp	r8, r6
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 7
+
+
+ 179 0028 00D2     		bcs	.L10
+ 156:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     Width = NumDigits;
+ 180              		.loc 1 156 11 view .LVU54
+ 181 002a B046     		mov	r8, r6
+ 182              	.LVL14:
+ 183              	.L10:
+ 157:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 158:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 159:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   // Print leading chars if necessary
+ 160:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 161:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if ((FormatFlags & FORMAT_FLAG_LEFT_JUSTIFY) == 0u) {
+ 184              		.loc 1 161 3 is_stmt 1 view .LVU55
+ 185              		.loc 1 161 6 is_stmt 0 view .LVU56
+ 186 002c 12F0010B 		ands	fp, r2, #1
+ 187 0030 15D1     		bne	.L11
+ 162:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (FieldWidth != 0u) {
+ 188              		.loc 1 162 5 is_stmt 1 view .LVU57
+ 189              		.loc 1 162 8 is_stmt 0 view .LVU58
+ 190 0032 BAF1000F 		cmp	r10, #0
+ 191 0036 12D0     		beq	.L11
+ 163:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (((FormatFlags & FORMAT_FLAG_PAD_ZERO) == FORMAT_FLAG_PAD_ZERO) && (NumDigits == 0u)) {
+ 192              		.loc 1 163 7 is_stmt 1 view .LVU59
+ 193              		.loc 1 163 10 is_stmt 0 view .LVU60
+ 194 0038 12F0020F 		tst	r2, #2
+ 195 003c 02D0     		beq	.L24
+ 196              		.loc 1 163 74 discriminator 1 view .LVU61
+ 197 003e A6B1     		cbz	r6, .L25
+ 164:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         c = '0';
+ 165:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       } else {
+ 166:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         c = ' ';
+ 198              		.loc 1 166 11 view .LVU62
+ 199 0040 2024     		movs	r4, #32
+ 200 0042 00E0     		b	.L13
+ 201              	.L24:
+ 202 0044 2024     		movs	r4, #32
+ 203              	.LVL15:
+ 204              	.L13:
+ 167:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 168:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       while ((FieldWidth != 0u) && (Width < FieldWidth)) {
+ 205              		.loc 1 168 33 is_stmt 1 view .LVU63
+ 206 0046 C245     		cmp	r10, r8
+ 207 0048 09D9     		bls	.L11
+ 169:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         FieldWidth--;
+ 208              		.loc 1 169 9 view .LVU64
+ 209              		.loc 1 169 19 is_stmt 0 view .LVU65
+ 210 004a 0AF1FF3A 		add	r10, r10, #-1
+ 211              	.LVL16:
+ 170:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _StoreChar(pBufferDesc, c);
+ 212              		.loc 1 170 9 is_stmt 1 view .LVU66
+ 213 004e 2146     		mov	r1, r4
+ 214 0050 4846     		mov	r0, r9
+ 215 0052 FFF7FEFF 		bl	_StoreChar
+ 216              	.LVL17:
+ 171:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if (pBufferDesc->ReturnValue < 0) {
+ 217              		.loc 1 171 9 view .LVU67
+ 218              		.loc 1 171 24 is_stmt 0 view .LVU68
+ 219 0056 D9F80C30 		ldr	r3, [r9, #12]
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 8
+
+
+ 220              		.loc 1 171 12 view .LVU69
+ 221 005a 002B     		cmp	r3, #0
+ 222 005c F3DA     		bge	.L13
+ 223              	.LVL18:
+ 224              	.L11:
+ 172:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 173:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 174:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 175:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 176:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 177:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if (pBufferDesc->ReturnValue >= 0) {
+ 225              		.loc 1 177 3 is_stmt 1 view .LVU70
+ 226              		.loc 1 177 18 is_stmt 0 view .LVU71
+ 227 005e D9F80C30 		ldr	r3, [r9, #12]
+ 228              		.loc 1 177 6 view .LVU72
+ 229 0062 002B     		cmp	r3, #0
+ 230 0064 25DB     		blt	.L7
+ 146:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 231              		.loc 1 146 9 view .LVU73
+ 232 0066 0124     		movs	r4, #1
+ 233 0068 04E0     		b	.L19
+ 234              	.LVL19:
+ 235              	.L25:
+ 164:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       } else {
+ 236              		.loc 1 164 11 view .LVU74
+ 237 006a 3024     		movs	r4, #48
+ 238 006c EBE7     		b	.L13
+ 239              	.LVL20:
+ 240              	.L28:
+ 178:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     //
+ 179:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     // Compute Digit.
+ 180:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     // Loop until Digit has the value of the highest digit required.
+ 181:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     // Example: If the output is 345 (Base 10), loop 2 times until Digit is 100.
+ 182:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     //
+ 183:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     while (1) {
+ 184:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (NumDigits > 1u) {       // User specified a min number of digits to print? => Make sure w
+ 185:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         NumDigits--;
+ 241              		.loc 1 185 9 is_stmt 1 view .LVU75
+ 242              		.loc 1 185 18 is_stmt 0 view .LVU76
+ 243 006e 013E     		subs	r6, r6, #1
+ 244              	.LVL21:
+ 245              	.L17:
+ 186:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       } else {
+ 187:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         Div = v / Digit;
+ 188:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if (Div < Base) {        // Is our divider big enough to extract the highest digit from val
+ 189:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 190:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 191:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 192:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       Digit *= Base;
+ 246              		.loc 1 192 7 is_stmt 1 view .LVU77
+ 247              		.loc 1 192 13 is_stmt 0 view .LVU78
+ 248 0070 05FB04F4 		mul	r4, r5, r4
+ 249              	.LVL22:
+ 183:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (NumDigits > 1u) {       // User specified a min number of digits to print? => Make sure w
+ 250              		.loc 1 183 11 is_stmt 1 view .LVU79
+ 251              	.L19:
+ 183:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (NumDigits > 1u) {       // User specified a min number of digits to print? => Make sure w
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 9
+
+
+ 252              		.loc 1 183 5 view .LVU80
+ 184:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         NumDigits--;
+ 253              		.loc 1 184 7 view .LVU81
+ 184:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         NumDigits--;
+ 254              		.loc 1 184 10 is_stmt 0 view .LVU82
+ 255 0074 012E     		cmp	r6, #1
+ 256 0076 FAD8     		bhi	.L28
+ 187:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if (Div < Base) {        // Is our divider big enough to extract the highest digit from val
+ 257              		.loc 1 187 9 is_stmt 1 view .LVU83
+ 187:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if (Div < Base) {        // Is our divider big enough to extract the highest digit from val
+ 258              		.loc 1 187 13 is_stmt 0 view .LVU84
+ 259 0078 B7FBF4F3 		udiv	r3, r7, r4
+ 260              	.LVL23:
+ 188:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 261              		.loc 1 188 9 is_stmt 1 view .LVU85
+ 188:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 262              		.loc 1 188 12 is_stmt 0 view .LVU86
+ 263 007c 9D42     		cmp	r5, r3
+ 264 007e F7D9     		bls	.L17
+ 265 0080 00E0     		b	.L18
+ 266              	.LVL24:
+ 267              	.L26:
+ 193:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 194:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     //
+ 195:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     // Output digits
+ 196:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     //
+ 197:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     do {
+ 198:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       Div = v / Digit;
+ 199:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       v -= Div * Digit;
+ 200:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       _StoreChar(pBufferDesc, _aV2C[Div]);
+ 201:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (pBufferDesc->ReturnValue < 0) {
+ 202:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 203:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 204:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       Digit /= Base;
+ 268              		.loc 1 204 13 view .LVU87
+ 269 0082 1C46     		mov	r4, r3
+ 270              	.LVL25:
+ 271              	.L18:
+ 197:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       Div = v / Digit;
+ 272              		.loc 1 197 5 is_stmt 1 view .LVU88
+ 198:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       v -= Div * Digit;
+ 273              		.loc 1 198 7 view .LVU89
+ 198:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       v -= Div * Digit;
+ 274              		.loc 1 198 11 is_stmt 0 view .LVU90
+ 275 0084 B7FBF4F3 		udiv	r3, r7, r4
+ 276              	.LVL26:
+ 199:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       _StoreChar(pBufferDesc, _aV2C[Div]);
+ 277              		.loc 1 199 7 is_stmt 1 view .LVU91
+ 278 0088 04FB1377 		mls	r7, r4, r3, r7
+ 279              	.LVL27:
+ 200:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (pBufferDesc->ReturnValue < 0) {
+ 280              		.loc 1 200 7 view .LVU92
+ 281 008c 104A     		ldr	r2, .L29
+ 282 008e D15C     		ldrb	r1, [r2, r3]	@ zero_extendqisi2
+ 283 0090 4846     		mov	r0, r9
+ 284 0092 FFF7FEFF 		bl	_StoreChar
+ 285              	.LVL28:
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 10
+
+
+ 201:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 286              		.loc 1 201 7 view .LVU93
+ 201:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 287              		.loc 1 201 22 is_stmt 0 view .LVU94
+ 288 0096 D9F80C30 		ldr	r3, [r9, #12]
+ 201:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 289              		.loc 1 201 10 view .LVU95
+ 290 009a 002B     		cmp	r3, #0
+ 291 009c 03DB     		blt	.L20
+ 292              		.loc 1 204 7 is_stmt 1 view .LVU96
+ 293              		.loc 1 204 13 is_stmt 0 view .LVU97
+ 294 009e B4FBF5F3 		udiv	r3, r4, r5
+ 295              	.LVL29:
+ 205:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } while (Digit);
+ 296              		.loc 1 205 14 is_stmt 1 view .LVU98
+ 297 00a2 AC42     		cmp	r4, r5
+ 298 00a4 EDD2     		bcs	.L26
+ 299              	.LVL30:
+ 300              	.L20:
+ 206:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     //
+ 207:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     // Print trailing spaces if necessary
+ 208:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     //
+ 209:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if ((FormatFlags & FORMAT_FLAG_LEFT_JUSTIFY) == FORMAT_FLAG_LEFT_JUSTIFY) {
+ 301              		.loc 1 209 5 view .LVU99
+ 302              		.loc 1 209 8 is_stmt 0 view .LVU100
+ 303 00a6 BBF1000F 		cmp	fp, #0
+ 304 00aa 02D0     		beq	.L7
+ 210:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (FieldWidth != 0u) {
+ 305              		.loc 1 210 7 is_stmt 1 view .LVU101
+ 306              		.loc 1 210 10 is_stmt 0 view .LVU102
+ 307 00ac BAF1000F 		cmp	r10, #0
+ 308 00b0 01D1     		bne	.L21
+ 309              	.LVL31:
+ 310              	.L7:
+ 211:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         while ((FieldWidth != 0u) && (Width < FieldWidth)) {
+ 212:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           FieldWidth--;
+ 213:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           _StoreChar(pBufferDesc, ' ');
+ 214:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           if (pBufferDesc->ReturnValue < 0) {
+ 215:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             break;
+ 216:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           }
+ 217:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 218:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 219:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 220:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 221:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** }
+ 311              		.loc 1 221 1 view .LVU103
+ 312 00b2 BDE8F88F 		pop	{r3, r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 313              	.LVL32:
+ 314              	.L21:
+ 211:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         while ((FieldWidth != 0u) && (Width < FieldWidth)) {
+ 315              		.loc 1 211 35 is_stmt 1 view .LVU104
+ 316 00b6 C245     		cmp	r10, r8
+ 317 00b8 FBD9     		bls	.L7
+ 212:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           _StoreChar(pBufferDesc, ' ');
+ 318              		.loc 1 212 11 view .LVU105
+ 212:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           _StoreChar(pBufferDesc, ' ');
+ 319              		.loc 1 212 21 is_stmt 0 view .LVU106
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 11
+
+
+ 320 00ba 0AF1FF3A 		add	r10, r10, #-1
+ 321              	.LVL33:
+ 213:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           if (pBufferDesc->ReturnValue < 0) {
+ 322              		.loc 1 213 11 is_stmt 1 view .LVU107
+ 323 00be 2021     		movs	r1, #32
+ 324 00c0 4846     		mov	r0, r9
+ 325 00c2 FFF7FEFF 		bl	_StoreChar
+ 326              	.LVL34:
+ 214:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             break;
+ 327              		.loc 1 214 11 view .LVU108
+ 214:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             break;
+ 328              		.loc 1 214 26 is_stmt 0 view .LVU109
+ 329 00c6 D9F80C30 		ldr	r3, [r9, #12]
+ 214:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             break;
+ 330              		.loc 1 214 14 view .LVU110
+ 331 00ca 002B     		cmp	r3, #0
+ 332 00cc F3DA     		bge	.L21
+ 333 00ce F0E7     		b	.L7
+ 334              	.L30:
+ 335              		.align	2
+ 336              	.L29:
+ 337 00d0 00000000 		.word	_aV2C.0
+ 338              		.cfi_endproc
+ 339              	.LFE1:
+ 341              		.section	.text._PrintInt,"ax",%progbits
+ 342              		.align	1
+ 343              		.syntax unified
+ 344              		.thumb
+ 345              		.thumb_func
+ 347              	_PrintInt:
+ 348              	.LVL35:
+ 349              	.LFB2:
+ 222:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 223:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+ 224:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 225:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       _PrintInt
+ 226:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+ 227:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** static void _PrintInt(SEGGER_RTT_PRINTF_DESC * pBufferDesc, int v, unsigned Base, unsigned NumDigit
+ 350              		.loc 1 227 146 is_stmt 1 view -0
+ 351              		.cfi_startproc
+ 352              		@ args = 8, pretend = 0, frame = 0
+ 353              		@ frame_needed = 0, uses_anonymous_args = 0
+ 354              		.loc 1 227 146 is_stmt 0 view .LVU112
+ 355 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+ 356              	.LCFI2:
+ 357              		.cfi_def_cfa_offset 32
+ 358              		.cfi_offset 4, -32
+ 359              		.cfi_offset 5, -28
+ 360              		.cfi_offset 6, -24
+ 361              		.cfi_offset 7, -20
+ 362              		.cfi_offset 8, -16
+ 363              		.cfi_offset 9, -12
+ 364              		.cfi_offset 10, -8
+ 365              		.cfi_offset 14, -4
+ 366 0004 82B0     		sub	sp, sp, #8
+ 367              	.LCFI3:
+ 368              		.cfi_def_cfa_offset 40
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 12
+
+
+ 369 0006 0646     		mov	r6, r0
+ 370 0008 8846     		mov	r8, r1
+ 371 000a 1546     		mov	r5, r2
+ 372 000c 9946     		mov	r9, r3
+ 373 000e 0A9F     		ldr	r7, [sp, #40]
+ 374 0010 DDF82CA0 		ldr	r10, [sp, #44]
+ 228:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned Width;
+ 375              		.loc 1 228 3 is_stmt 1 view .LVU113
+ 229:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   int Number;
+ 376              		.loc 1 229 3 view .LVU114
+ 230:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 231:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   Number = (v < 0) ? -v : v;
+ 377              		.loc 1 231 3 view .LVU115
+ 378              		.loc 1 231 10 is_stmt 0 view .LVU116
+ 379 0014 81EAE17C 		eor	ip, r1, r1, asr #31
+ 380 0018 ACEBE17C 		sub	ip, ip, r1, asr #31
+ 381              	.LVL36:
+ 232:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 233:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 234:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   // Get actual field width
+ 235:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 236:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   Width = 1u;
+ 382              		.loc 1 236 3 is_stmt 1 view .LVU117
+ 237:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   while (Number >= (int)Base) {
+ 383              		.loc 1 237 3 view .LVU118
+ 236:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   while (Number >= (int)Base) {
+ 384              		.loc 1 236 9 is_stmt 0 view .LVU119
+ 385 001c 0124     		movs	r4, #1
+ 386              		.loc 1 237 9 view .LVU120
+ 387 001e 02E0     		b	.L32
+ 388              	.LVL37:
+ 389              	.L33:
+ 238:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     Number = (Number / (int)Base);
+ 390              		.loc 1 238 5 is_stmt 1 view .LVU121
+ 391              		.loc 1 238 12 is_stmt 0 view .LVU122
+ 392 0020 9CFBF5FC 		sdiv	ip, ip, r5
+ 393              	.LVL38:
+ 239:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     Width++;
+ 394              		.loc 1 239 5 is_stmt 1 view .LVU123
+ 395              		.loc 1 239 10 is_stmt 0 view .LVU124
+ 396 0024 0134     		adds	r4, r4, #1
+ 397              	.LVL39:
+ 398              	.L32:
+ 237:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     Number = (Number / (int)Base);
+ 399              		.loc 1 237 17 is_stmt 1 view .LVU125
+ 400 0026 6545     		cmp	r5, ip
+ 401 0028 FADD     		ble	.L33
+ 240:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 241:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if (NumDigits > Width) {
+ 402              		.loc 1 241 3 view .LVU126
+ 403              		.loc 1 241 6 is_stmt 0 view .LVU127
+ 404 002a 4C45     		cmp	r4, r9
+ 405 002c 00D2     		bcs	.L34
+ 242:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     Width = NumDigits;
+ 406              		.loc 1 242 11 view .LVU128
+ 407 002e 4C46     		mov	r4, r9
+ 408              	.LVL40:
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 13
+
+
+ 409              	.L34:
+ 243:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 244:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if ((FieldWidth > 0u) && ((v < 0) || ((FormatFlags & FORMAT_FLAG_PRINT_SIGN) == FORMAT_FLAG_PRINT
+ 410              		.loc 1 244 3 is_stmt 1 view .LVU129
+ 411              		.loc 1 244 6 is_stmt 0 view .LVU130
+ 412 0030 37B1     		cbz	r7, .L35
+ 413              		.loc 1 244 25 discriminator 1 view .LVU131
+ 414 0032 B8F1000F 		cmp	r8, #0
+ 415 0036 02DB     		blt	.L36
+ 416              		.loc 1 244 37 discriminator 2 view .LVU132
+ 417 0038 1AF0040F 		tst	r10, #4
+ 418 003c 00D0     		beq	.L35
+ 419              	.L36:
+ 245:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     FieldWidth--;
+ 420              		.loc 1 245 5 is_stmt 1 view .LVU133
+ 421              		.loc 1 245 15 is_stmt 0 view .LVU134
+ 422 003e 013F     		subs	r7, r7, #1
+ 423              	.LVL41:
+ 424              	.L35:
+ 246:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 247:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 248:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 249:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   // Print leading spaces if necessary
+ 250:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 251:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if ((((FormatFlags & FORMAT_FLAG_PAD_ZERO) == 0u) || (NumDigits != 0u)) && ((FormatFlags & FORMAT
+ 425              		.loc 1 251 3 is_stmt 1 view .LVU135
+ 426              		.loc 1 251 6 is_stmt 0 view .LVU136
+ 427 0040 1AF0020F 		tst	r10, #2
+ 428 0044 02D0     		beq	.L37
+ 429              		.loc 1 251 53 discriminator 2 view .LVU137
+ 430 0046 B9F1000F 		cmp	r9, #0
+ 431 004a 03D0     		beq	.L38
+ 432              	.L37:
+ 433              		.loc 1 251 75 discriminator 3 view .LVU138
+ 434 004c 1AF0010F 		tst	r10, #1
+ 435 0050 00D1     		bne	.L38
+ 252:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (FieldWidth != 0u) {
+ 436              		.loc 1 252 5 is_stmt 1 view .LVU139
+ 437              		.loc 1 252 8 is_stmt 0 view .LVU140
+ 438 0052 AFB9     		cbnz	r7, .L39
+ 439              	.LVL42:
+ 440              	.L38:
+ 253:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       while ((FieldWidth != 0u) && (Width < FieldWidth)) {
+ 254:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         FieldWidth--;
+ 255:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _StoreChar(pBufferDesc, ' ');
+ 256:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if (pBufferDesc->ReturnValue < 0) {
+ 257:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 258:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 259:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 260:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 261:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 262:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 263:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   // Print sign if necessary
+ 264:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   //
+ 265:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if (pBufferDesc->ReturnValue >= 0) {
+ 441              		.loc 1 265 3 is_stmt 1 view .LVU141
+ 442              		.loc 1 265 18 is_stmt 0 view .LVU142
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 14
+
+
+ 443 0054 F368     		ldr	r3, [r6, #12]
+ 444              		.loc 1 265 6 view .LVU143
+ 445 0056 002B     		cmp	r3, #0
+ 446 0058 0FDB     		blt	.L31
+ 266:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (v < 0) {
+ 447              		.loc 1 266 5 is_stmt 1 view .LVU144
+ 448              		.loc 1 266 8 is_stmt 0 view .LVU145
+ 449 005a B8F1000F 		cmp	r8, #0
+ 450 005e 1ADB     		blt	.L49
+ 267:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       v = -v;
+ 268:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       _StoreChar(pBufferDesc, '-');
+ 269:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } else if ((FormatFlags & FORMAT_FLAG_PRINT_SIGN) == FORMAT_FLAG_PRINT_SIGN) {
+ 451              		.loc 1 269 12 is_stmt 1 view .LVU146
+ 452              		.loc 1 269 15 is_stmt 0 view .LVU147
+ 453 0060 1AF0040F 		tst	r10, #4
+ 454 0064 1ED1     		bne	.L50
+ 455              	.L43:
+ 270:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       _StoreChar(pBufferDesc, '+');
+ 271:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } else {
+ 272:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 273:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 456              		.loc 1 273 5 is_stmt 1 view .LVU148
+ 274:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (pBufferDesc->ReturnValue >= 0) {
+ 457              		.loc 1 274 5 view .LVU149
+ 458              		.loc 1 274 20 is_stmt 0 view .LVU150
+ 459 0066 F368     		ldr	r3, [r6, #12]
+ 460              		.loc 1 274 8 view .LVU151
+ 461 0068 002B     		cmp	r3, #0
+ 462 006a 06DB     		blt	.L31
+ 275:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 276:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       // Print leading zeros if necessary
+ 277:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 278:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (((FormatFlags & FORMAT_FLAG_PAD_ZERO) == FORMAT_FLAG_PAD_ZERO) && ((FormatFlags & FORMAT_
+ 463              		.loc 1 278 7 is_stmt 1 view .LVU152
+ 464              		.loc 1 278 74 is_stmt 0 view .LVU153
+ 465 006c 0AF00303 		and	r3, r10, #3
+ 466              		.loc 1 278 10 view .LVU154
+ 467 0070 022B     		cmp	r3, #2
+ 468 0072 1CD0     		beq	.L51
+ 469              	.L44:
+ 279:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if (FieldWidth != 0u) {
+ 280:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           while ((FieldWidth != 0u) && (Width < FieldWidth)) {
+ 281:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             FieldWidth--;
+ 282:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             _StoreChar(pBufferDesc, '0');
+ 283:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             if (pBufferDesc->ReturnValue < 0) {
+ 284:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****               break;
+ 285:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             }
+ 286:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           }
+ 287:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 288:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 289:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (pBufferDesc->ReturnValue >= 0) {
+ 470              		.loc 1 289 7 is_stmt 1 view .LVU155
+ 471              		.loc 1 289 22 is_stmt 0 view .LVU156
+ 472 0074 F368     		ldr	r3, [r6, #12]
+ 473              		.loc 1 289 10 view .LVU157
+ 474 0076 002B     		cmp	r3, #0
+ 475 0078 29DA     		bge	.L52
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 15
+
+
+ 476              	.L31:
+ 290:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         //
+ 291:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         // Print number without sign
+ 292:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         //
+ 293:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(pBufferDesc, (unsigned)v, Base, NumDigits, FieldWidth, FormatFlags);
+ 294:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 295:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 296:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 297:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** }
+ 477              		.loc 1 297 1 view .LVU158
+ 478 007a 02B0     		add	sp, sp, #8
+ 479              	.LCFI4:
+ 480              		.cfi_remember_state
+ 481              		.cfi_def_cfa_offset 32
+ 482              		@ sp needed
+ 483 007c BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 484              	.LVL43:
+ 485              	.L39:
+ 486              	.LCFI5:
+ 487              		.cfi_restore_state
+ 253:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         FieldWidth--;
+ 488              		.loc 1 253 33 is_stmt 1 view .LVU159
+ 489 0080 A742     		cmp	r7, r4
+ 490 0082 E7D9     		bls	.L38
+ 254:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _StoreChar(pBufferDesc, ' ');
+ 491              		.loc 1 254 9 view .LVU160
+ 254:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _StoreChar(pBufferDesc, ' ');
+ 492              		.loc 1 254 19 is_stmt 0 view .LVU161
+ 493 0084 013F     		subs	r7, r7, #1
+ 494              	.LVL44:
+ 255:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if (pBufferDesc->ReturnValue < 0) {
+ 495              		.loc 1 255 9 is_stmt 1 view .LVU162
+ 496 0086 2021     		movs	r1, #32
+ 497 0088 3046     		mov	r0, r6
+ 498 008a FFF7FEFF 		bl	_StoreChar
+ 499              	.LVL45:
+ 256:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 500              		.loc 1 256 9 view .LVU163
+ 256:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 501              		.loc 1 256 24 is_stmt 0 view .LVU164
+ 502 008e F368     		ldr	r3, [r6, #12]
+ 256:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 503              		.loc 1 256 12 view .LVU165
+ 504 0090 002B     		cmp	r3, #0
+ 505 0092 F5DA     		bge	.L39
+ 506 0094 DEE7     		b	.L38
+ 507              	.L49:
+ 267:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       _StoreChar(pBufferDesc, '-');
+ 508              		.loc 1 267 7 is_stmt 1 view .LVU166
+ 267:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       _StoreChar(pBufferDesc, '-');
+ 509              		.loc 1 267 9 is_stmt 0 view .LVU167
+ 510 0096 C8F10008 		rsb	r8, r8, #0
+ 511              	.LVL46:
+ 268:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } else if ((FormatFlags & FORMAT_FLAG_PRINT_SIGN) == FORMAT_FLAG_PRINT_SIGN) {
+ 512              		.loc 1 268 7 is_stmt 1 view .LVU168
+ 513 009a 2D21     		movs	r1, #45
+ 514 009c 3046     		mov	r0, r6
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 16
+
+
+ 515 009e FFF7FEFF 		bl	_StoreChar
+ 516              	.LVL47:
+ 517 00a2 E0E7     		b	.L43
+ 518              	.L50:
+ 270:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } else {
+ 519              		.loc 1 270 7 view .LVU169
+ 520 00a4 2B21     		movs	r1, #43
+ 521 00a6 3046     		mov	r0, r6
+ 522 00a8 FFF7FEFF 		bl	_StoreChar
+ 523              	.LVL48:
+ 524 00ac DBE7     		b	.L43
+ 525              	.L51:
+ 278:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if (FieldWidth != 0u) {
+ 526              		.loc 1 278 126 is_stmt 0 discriminator 1 view .LVU170
+ 527 00ae B9F1000F 		cmp	r9, #0
+ 528 00b2 DFD1     		bne	.L44
+ 279:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           while ((FieldWidth != 0u) && (Width < FieldWidth)) {
+ 529              		.loc 1 279 9 is_stmt 1 view .LVU171
+ 279:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           while ((FieldWidth != 0u) && (Width < FieldWidth)) {
+ 530              		.loc 1 279 12 is_stmt 0 view .LVU172
+ 531 00b4 002F     		cmp	r7, #0
+ 532 00b6 DDD0     		beq	.L44
+ 533              	.L45:
+ 280:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             FieldWidth--;
+ 534              		.loc 1 280 37 is_stmt 1 view .LVU173
+ 535 00b8 A742     		cmp	r7, r4
+ 536 00ba DBD9     		bls	.L44
+ 281:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             _StoreChar(pBufferDesc, '0');
+ 537              		.loc 1 281 13 view .LVU174
+ 281:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             _StoreChar(pBufferDesc, '0');
+ 538              		.loc 1 281 23 is_stmt 0 view .LVU175
+ 539 00bc 013F     		subs	r7, r7, #1
+ 540              	.LVL49:
+ 282:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             if (pBufferDesc->ReturnValue < 0) {
+ 541              		.loc 1 282 13 is_stmt 1 view .LVU176
+ 542 00be 3021     		movs	r1, #48
+ 543 00c0 3046     		mov	r0, r6
+ 544 00c2 FFF7FEFF 		bl	_StoreChar
+ 545              	.LVL50:
+ 283:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****               break;
+ 546              		.loc 1 283 13 view .LVU177
+ 283:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****               break;
+ 547              		.loc 1 283 28 is_stmt 0 view .LVU178
+ 548 00c6 F368     		ldr	r3, [r6, #12]
+ 283:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****               break;
+ 549              		.loc 1 283 16 view .LVU179
+ 550 00c8 002B     		cmp	r3, #0
+ 551 00ca F5DA     		bge	.L45
+ 552 00cc D2E7     		b	.L44
+ 553              	.L52:
+ 293:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 554              		.loc 1 293 9 is_stmt 1 view .LVU180
+ 555 00ce CDF804A0 		str	r10, [sp, #4]
+ 556 00d2 0097     		str	r7, [sp]
+ 557 00d4 4B46     		mov	r3, r9
+ 558 00d6 2A46     		mov	r2, r5
+ 559 00d8 4146     		mov	r1, r8
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 17
+
+
+ 560 00da 3046     		mov	r0, r6
+ 561 00dc FFF7FEFF 		bl	_PrintUnsigned
+ 562              	.LVL51:
+ 563              		.loc 1 297 1 is_stmt 0 view .LVU181
+ 564 00e0 CBE7     		b	.L31
+ 565              		.cfi_endproc
+ 566              	.LFE2:
+ 568              		.section	.text.SEGGER_RTT_vprintf,"ax",%progbits
+ 569              		.align	1
+ 570              		.global	SEGGER_RTT_vprintf
+ 571              		.syntax unified
+ 572              		.thumb
+ 573              		.thumb_func
+ 575              	SEGGER_RTT_vprintf:
+ 576              	.LVL52:
+ 577              	.LFB3:
+ 298:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 299:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+ 300:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 301:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       Public code
+ 302:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 303:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** **********************************************************************
+ 304:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+ 305:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+ 306:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 307:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       SEGGER_RTT_vprintf
+ 308:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 309:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *  Function description
+ 310:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    Stores a formatted string in SEGGER RTT control block.
+ 311:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    This data is read by the host.
+ 312:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 313:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *  Parameters
+ 314:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    BufferIndex  Index of "Up"-buffer to be used. (e.g. 0 for "Terminal")
+ 315:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    sFormat      Pointer to format string
+ 316:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    pParamList   Pointer to the list of arguments for the format string
+ 317:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 318:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *  Return values
+ 319:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    >= 0:  Number of bytes which have been stored in the "Up"-buffer.
+ 320:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *     < 0:  Error
+ 321:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+ 322:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** int SEGGER_RTT_vprintf(unsigned BufferIndex, const char * sFormat, va_list * pParamList) {
+ 578              		.loc 1 322 90 is_stmt 1 view -0
+ 579              		.cfi_startproc
+ 580              		@ args = 0, pretend = 0, frame = 88
+ 581              		@ frame_needed = 0, uses_anonymous_args = 0
+ 582              		.loc 1 322 90 is_stmt 0 view .LVU183
+ 583 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 584              	.LCFI6:
+ 585              		.cfi_def_cfa_offset 20
+ 586              		.cfi_offset 4, -20
+ 587              		.cfi_offset 5, -16
+ 588              		.cfi_offset 6, -12
+ 589              		.cfi_offset 7, -8
+ 590              		.cfi_offset 14, -4
+ 591 0002 99B0     		sub	sp, sp, #100
+ 592              	.LCFI7:
+ 593              		.cfi_def_cfa_offset 120
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 18
+
+
+ 594 0004 0746     		mov	r7, r0
+ 595 0006 0C46     		mov	r4, r1
+ 596 0008 1646     		mov	r6, r2
+ 323:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   char c;
+ 597              		.loc 1 323 3 is_stmt 1 view .LVU184
+ 324:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   SEGGER_RTT_PRINTF_DESC BufferDesc;
+ 598              		.loc 1 324 3 view .LVU185
+ 325:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   int v;
+ 599              		.loc 1 325 3 view .LVU186
+ 326:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned NumDigits;
+ 600              		.loc 1 326 3 view .LVU187
+ 327:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned FormatFlags;
+ 601              		.loc 1 327 3 view .LVU188
+ 328:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   unsigned FieldWidth;
+ 602              		.loc 1 328 3 view .LVU189
+ 329:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   char acBuffer[SEGGER_RTT_PRINTF_BUFFER_SIZE];
+ 603              		.loc 1 329 3 view .LVU190
+ 330:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 331:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   BufferDesc.pBuffer        = acBuffer;
+ 604              		.loc 1 331 3 view .LVU191
+ 605              		.loc 1 331 29 is_stmt 0 view .LVU192
+ 606 000a 03AB     		add	r3, sp, #12
+ 607 000c 1393     		str	r3, [sp, #76]
+ 332:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   BufferDesc.BufferSize     = SEGGER_RTT_PRINTF_BUFFER_SIZE;
+ 608              		.loc 1 332 3 is_stmt 1 view .LVU193
+ 609              		.loc 1 332 29 is_stmt 0 view .LVU194
+ 610 000e 4023     		movs	r3, #64
+ 611 0010 1493     		str	r3, [sp, #80]
+ 333:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   BufferDesc.Cnt            = 0u;
+ 612              		.loc 1 333 3 is_stmt 1 view .LVU195
+ 613              		.loc 1 333 29 is_stmt 0 view .LVU196
+ 614 0012 0023     		movs	r3, #0
+ 615 0014 1593     		str	r3, [sp, #84]
+ 334:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   BufferDesc.RTTBufferIndex = BufferIndex;
+ 616              		.loc 1 334 3 is_stmt 1 view .LVU197
+ 617              		.loc 1 334 29 is_stmt 0 view .LVU198
+ 618 0016 1790     		str	r0, [sp, #92]
+ 335:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   BufferDesc.ReturnValue    = 0;
+ 619              		.loc 1 335 3 is_stmt 1 view .LVU199
+ 620              		.loc 1 335 29 is_stmt 0 view .LVU200
+ 621 0018 1693     		str	r3, [sp, #88]
+ 622 001a 89E0     		b	.L80
+ 623              	.LVL53:
+ 624              	.L91:
+ 336:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 337:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   do {
+ 338:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     c = *sFormat;
+ 339:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     sFormat++;
+ 340:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (c == 0u) {
+ 341:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       break;
+ 342:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 343:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (c == '%') {
+ 344:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 345:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       // Filter out flags
+ 346:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 347:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       FormatFlags = 0u;
+ 625              		.loc 1 347 19 view .LVU201
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 19
+
+
+ 626 001c 0020     		movs	r0, #0
+ 348:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       v = 1;
+ 627              		.loc 1 348 9 view .LVU202
+ 628 001e 0122     		movs	r2, #1
+ 629 0020 11E0     		b	.L62
+ 630              	.LVL54:
+ 631              	.L59:
+ 349:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       do {
+ 350:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         c = *sFormat;
+ 351:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         switch (c) {
+ 352:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         case '-': FormatFlags |= FORMAT_FLAG_LEFT_JUSTIFY; sFormat++; break;
+ 632              		.loc 1 352 19 is_stmt 1 view .LVU203
+ 633              		.loc 1 352 31 is_stmt 0 view .LVU204
+ 634 0022 40F00100 		orr	r0, r0, #1
+ 635              	.LVL55:
+ 636              		.loc 1 352 60 is_stmt 1 view .LVU205
+ 637              		.loc 1 352 67 is_stmt 0 view .LVU206
+ 638 0026 0134     		adds	r4, r4, #1
+ 639              	.LVL56:
+ 640              		.loc 1 352 71 is_stmt 1 view .LVU207
+ 641 0028 0CE0     		b	.L56
+ 642              	.LVL57:
+ 643              	.L57:
+ 353:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         case '0': FormatFlags |= FORMAT_FLAG_PAD_ZERO;     sFormat++; break;
+ 644              		.loc 1 353 19 view .LVU208
+ 645              		.loc 1 353 31 is_stmt 0 view .LVU209
+ 646 002a 40F00200 		orr	r0, r0, #2
+ 647              	.LVL58:
+ 648              		.loc 1 353 60 is_stmt 1 view .LVU210
+ 649              		.loc 1 353 67 is_stmt 0 view .LVU211
+ 650 002e 0134     		adds	r4, r4, #1
+ 651              	.LVL59:
+ 652              		.loc 1 353 71 is_stmt 1 view .LVU212
+ 653 0030 08E0     		b	.L56
+ 654              	.LVL60:
+ 655              	.L60:
+ 354:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         case '+': FormatFlags |= FORMAT_FLAG_PRINT_SIGN;   sFormat++; break;
+ 656              		.loc 1 354 19 view .LVU213
+ 657              		.loc 1 354 31 is_stmt 0 view .LVU214
+ 658 0032 40F00400 		orr	r0, r0, #4
+ 659              	.LVL61:
+ 660              		.loc 1 354 60 is_stmt 1 view .LVU215
+ 661              		.loc 1 354 67 is_stmt 0 view .LVU216
+ 662 0036 0134     		adds	r4, r4, #1
+ 663              	.LVL62:
+ 664              		.loc 1 354 71 is_stmt 1 view .LVU217
+ 665 0038 04E0     		b	.L56
+ 666              	.LVL63:
+ 667              	.L61:
+ 355:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         case '#': FormatFlags |= FORMAT_FLAG_ALTERNATE;    sFormat++; break;
+ 668              		.loc 1 355 19 view .LVU218
+ 669              		.loc 1 355 31 is_stmt 0 view .LVU219
+ 670 003a 40F00800 		orr	r0, r0, #8
+ 671              	.LVL64:
+ 672              		.loc 1 355 60 is_stmt 1 view .LVU220
+ 673              		.loc 1 355 67 is_stmt 0 view .LVU221
+ 674 003e 0134     		adds	r4, r4, #1
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 20
+
+
+ 675              	.LVL65:
+ 676              		.loc 1 355 71 is_stmt 1 view .LVU222
+ 677 0040 00E0     		b	.L56
+ 678              	.LVL66:
+ 679              	.L83:
+ 351:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         case '-': FormatFlags |= FORMAT_FLAG_LEFT_JUSTIFY; sFormat++; break;
+ 680              		.loc 1 351 9 is_stmt 0 view .LVU223
+ 681 0042 0022     		movs	r2, #0
+ 682              	.LVL67:
+ 683              	.L56:
+ 356:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         default:  v = 0; break;
+ 357:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 358:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       } while (v);
+ 684              		.loc 1 358 16 is_stmt 1 view .LVU224
+ 685 0044 12B3     		cbz	r2, .L87
+ 686              	.LVL68:
+ 687              	.L62:
+ 349:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         c = *sFormat;
+ 688              		.loc 1 349 7 view .LVU225
+ 350:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         switch (c) {
+ 689              		.loc 1 350 9 view .LVU226
+ 350:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         switch (c) {
+ 690              		.loc 1 350 11 is_stmt 0 view .LVU227
+ 691 0046 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 692              	.LVL69:
+ 351:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         case '-': FormatFlags |= FORMAT_FLAG_LEFT_JUSTIFY; sFormat++; break;
+ 693              		.loc 1 351 9 is_stmt 1 view .LVU228
+ 694 0048 233B     		subs	r3, r3, #35
+ 695 004a 0D2B     		cmp	r3, #13
+ 696 004c F9D8     		bhi	.L83
+ 697 004e 01A1     		adr	r1, .L58
+ 698 0050 51F823F0 		ldr	pc, [r1, r3, lsl #2]
+ 699              		.p2align 2
+ 700              	.L58:
+ 701 0054 3B000000 		.word	.L61+1
+ 702 0058 43000000 		.word	.L83+1
+ 703 005c 43000000 		.word	.L83+1
+ 704 0060 43000000 		.word	.L83+1
+ 705 0064 43000000 		.word	.L83+1
+ 706 0068 43000000 		.word	.L83+1
+ 707 006c 43000000 		.word	.L83+1
+ 708 0070 43000000 		.word	.L83+1
+ 709 0074 33000000 		.word	.L60+1
+ 710 0078 43000000 		.word	.L83+1
+ 711 007c 23000000 		.word	.L59+1
+ 712 0080 43000000 		.word	.L83+1
+ 713 0084 43000000 		.word	.L83+1
+ 714 0088 2B000000 		.word	.L57+1
+ 715              	.LVL70:
+ 716              		.p2align 1
+ 717              	.L87:
+ 359:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 360:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       // filter out field with
+ 361:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 362:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       FieldWidth = 0u;
+ 718              		.loc 1 362 18 is_stmt 0 view .LVU229
+ 719 008c 0025     		movs	r5, #0
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 21
+
+
+ 720 008e 06E0     		b	.L64
+ 721              	.LVL71:
+ 722              	.L88:
+ 363:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       do {
+ 364:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         c = *sFormat;
+ 365:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if ((c < '0') || (c > '9')) {
+ 366:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 367:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 368:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         sFormat++;
+ 723              		.loc 1 368 9 is_stmt 1 view .LVU230
+ 724              		.loc 1 368 16 is_stmt 0 view .LVU231
+ 725 0090 0134     		adds	r4, r4, #1
+ 726              	.LVL72:
+ 369:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         FieldWidth = (FieldWidth * 10u) + ((unsigned)c - '0');
+ 727              		.loc 1 369 9 is_stmt 1 view .LVU232
+ 728              		.loc 1 369 34 is_stmt 0 view .LVU233
+ 729 0092 05EB8505 		add	r5, r5, r5, lsl #2
+ 730              	.LVL73:
+ 731              		.loc 1 369 41 view .LVU234
+ 732 0096 03EB4503 		add	r3, r3, r5, lsl #1
+ 733              	.LVL74:
+ 734              		.loc 1 369 20 view .LVU235
+ 735 009a A3F13005 		sub	r5, r3, #48
+ 736              	.LVL75:
+ 363:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       do {
+ 737              		.loc 1 363 10 is_stmt 1 view .LVU236
+ 738              	.L64:
+ 363:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       do {
+ 739              		.loc 1 363 7 view .LVU237
+ 364:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if ((c < '0') || (c > '9')) {
+ 740              		.loc 1 364 9 view .LVU238
+ 364:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if ((c < '0') || (c > '9')) {
+ 741              		.loc 1 364 11 is_stmt 0 view .LVU239
+ 742 009e 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 743              	.LVL76:
+ 365:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 744              		.loc 1 365 9 is_stmt 1 view .LVU240
+ 365:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 745              		.loc 1 365 23 is_stmt 0 view .LVU241
+ 746 00a0 A3F13002 		sub	r2, r3, #48
+ 747 00a4 D2B2     		uxtb	r2, r2
+ 365:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 748              		.loc 1 365 12 view .LVU242
+ 749 00a6 092A     		cmp	r2, #9
+ 750 00a8 F2D9     		bls	.L88
+ 370:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       } while (1);
+ 371:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 372:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 373:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       // Filter out precision (number of digits to display)
+ 374:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 375:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       NumDigits = 0u;
+ 751              		.loc 1 375 7 is_stmt 1 view .LVU243
+ 752              	.LVL77:
+ 376:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       c = *sFormat;
+ 753              		.loc 1 376 7 view .LVU244
+ 377:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       if (c == '.') {
+ 754              		.loc 1 377 7 view .LVU245
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 22
+
+
+ 755              		.loc 1 377 10 is_stmt 0 view .LVU246
+ 756 00aa 2E2B     		cmp	r3, #46
+ 757 00ac 02D0     		beq	.L89
+ 375:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       c = *sFormat;
+ 758              		.loc 1 375 17 view .LVU247
+ 759 00ae 0023     		movs	r3, #0
+ 760              	.LVL78:
+ 761              	.L65:
+ 378:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         sFormat++;
+ 379:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         do {
+ 380:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           c = *sFormat;
+ 381:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           if ((c < '0') || (c > '9')) {
+ 382:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             break;
+ 383:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           }
+ 384:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           sFormat++;
+ 385:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           NumDigits = NumDigits * 10u + ((unsigned)c - '0');
+ 386:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         } while (1);
+ 387:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 388:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 389:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       // Filter out length modifier
+ 390:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 391:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       c = *sFormat;
+ 762              		.loc 1 391 7 is_stmt 1 view .LVU248
+ 763              		.loc 1 391 9 is_stmt 0 view .LVU249
+ 764 00b0 2278     		ldrb	r2, [r4]	@ zero_extendqisi2
+ 765              	.LVL79:
+ 766              		.loc 1 391 9 view .LVU250
+ 767 00b2 11E0     		b	.L68
+ 768              	.LVL80:
+ 769              	.L89:
+ 378:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         sFormat++;
+ 770              		.loc 1 378 9 is_stmt 1 view .LVU251
+ 378:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         sFormat++;
+ 771              		.loc 1 378 16 is_stmt 0 view .LVU252
+ 772 00b4 0134     		adds	r4, r4, #1
+ 773              	.LVL81:
+ 375:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       c = *sFormat;
+ 774              		.loc 1 375 17 view .LVU253
+ 775 00b6 0023     		movs	r3, #0
+ 776              	.LVL82:
+ 777              	.L66:
+ 379:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           c = *sFormat;
+ 778              		.loc 1 379 9 is_stmt 1 view .LVU254
+ 380:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           if ((c < '0') || (c > '9')) {
+ 779              		.loc 1 380 11 view .LVU255
+ 380:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           if ((c < '0') || (c > '9')) {
+ 780              		.loc 1 380 13 is_stmt 0 view .LVU256
+ 781 00b8 2278     		ldrb	r2, [r4]	@ zero_extendqisi2
+ 782              	.LVL83:
+ 381:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             break;
+ 783              		.loc 1 381 11 is_stmt 1 view .LVU257
+ 381:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             break;
+ 784              		.loc 1 381 25 is_stmt 0 view .LVU258
+ 785 00ba A2F13001 		sub	r1, r2, #48
+ 786 00be C9B2     		uxtb	r1, r1
+ 381:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             break;
+ 787              		.loc 1 381 14 view .LVU259
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 23
+
+
+ 788 00c0 0929     		cmp	r1, #9
+ 789 00c2 F5D8     		bhi	.L65
+ 384:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           NumDigits = NumDigits * 10u + ((unsigned)c - '0');
+ 790              		.loc 1 384 11 is_stmt 1 view .LVU260
+ 384:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           NumDigits = NumDigits * 10u + ((unsigned)c - '0');
+ 791              		.loc 1 384 18 is_stmt 0 view .LVU261
+ 792 00c4 0134     		adds	r4, r4, #1
+ 793              	.LVL84:
+ 385:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         } while (1);
+ 794              		.loc 1 385 11 is_stmt 1 view .LVU262
+ 385:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         } while (1);
+ 795              		.loc 1 385 33 is_stmt 0 view .LVU263
+ 796 00c6 03EB8303 		add	r3, r3, r3, lsl #2
+ 797              	.LVL85:
+ 385:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         } while (1);
+ 798              		.loc 1 385 39 view .LVU264
+ 799 00ca 02EB4302 		add	r2, r2, r3, lsl #1
+ 800              	.LVL86:
+ 385:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         } while (1);
+ 801              		.loc 1 385 21 view .LVU265
+ 802 00ce A2F13003 		sub	r3, r2, #48
+ 803              	.LVL87:
+ 379:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           c = *sFormat;
+ 804              		.loc 1 379 12 is_stmt 1 view .LVU266
+ 380:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           if ((c < '0') || (c > '9')) {
+ 805              		.loc 1 380 13 is_stmt 0 view .LVU267
+ 806 00d2 F1E7     		b	.L66
+ 807              	.LVL88:
+ 808              	.L90:
+ 392:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       do {
+ 393:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         if ((c == 'l') || (c == 'h')) {
+ 394:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           sFormat++;
+ 809              		.loc 1 394 11 is_stmt 1 view .LVU268
+ 395:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           c = *sFormat;
+ 810              		.loc 1 395 11 view .LVU269
+ 811              		.loc 1 395 13 is_stmt 0 view .LVU270
+ 812 00d4 14F8012F 		ldrb	r2, [r4, #1]!	@ zero_extendqisi2
+ 813              	.LVL89:
+ 392:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       do {
+ 814              		.loc 1 392 10 is_stmt 1 view .LVU271
+ 815              	.L68:
+ 392:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       do {
+ 816              		.loc 1 392 7 view .LVU272
+ 393:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           sFormat++;
+ 817              		.loc 1 393 9 view .LVU273
+ 393:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           sFormat++;
+ 818              		.loc 1 393 12 is_stmt 0 view .LVU274
+ 819 00d8 682A     		cmp	r2, #104
+ 820 00da 18BF     		it	ne
+ 821 00dc 6C2A     		cmpne	r2, #108
+ 822 00de F9D0     		beq	.L90
+ 396:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         } else {
+ 397:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           break;
+ 398:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 399:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       } while (1);
+ 400:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 401:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       // Handle specifiers
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 24
+
+
+ 402:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 403:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       switch (c) {
+ 823              		.loc 1 403 7 is_stmt 1 view .LVU275
+ 824 00e0 252A     		cmp	r2, #37
+ 825 00e2 6DD0     		beq	.L69
+ 826 00e4 20D3     		bcc	.L70
+ 827 00e6 782A     		cmp	r2, #120
+ 828 00e8 1ED8     		bhi	.L70
+ 829 00ea 582A     		cmp	r2, #88
+ 830 00ec 1CD3     		bcc	.L70
+ 831 00ee 583A     		subs	r2, r2, #88
+ 832              	.LVL90:
+ 833              		.loc 1 403 7 is_stmt 0 view .LVU276
+ 834 00f0 202A     		cmp	r2, #32
+ 835 00f2 19D8     		bhi	.L70
+ 836 00f4 DFE802F0 		tbb	[pc, r2]
+ 837              	.L72:
+ 838 00f8 3D       		.byte	(.L71-.L72)/2
+ 839 00f9 18       		.byte	(.L70-.L72)/2
+ 840 00fa 18       		.byte	(.L70-.L72)/2
+ 841 00fb 18       		.byte	(.L70-.L72)/2
+ 842 00fc 18       		.byte	(.L70-.L72)/2
+ 843 00fd 18       		.byte	(.L70-.L72)/2
+ 844 00fe 18       		.byte	(.L70-.L72)/2
+ 845 00ff 18       		.byte	(.L70-.L72)/2
+ 846 0100 18       		.byte	(.L70-.L72)/2
+ 847 0101 18       		.byte	(.L70-.L72)/2
+ 848 0102 18       		.byte	(.L70-.L72)/2
+ 849 0103 11       		.byte	(.L77-.L72)/2
+ 850 0104 27       		.byte	(.L76-.L72)/2
+ 851 0105 18       		.byte	(.L70-.L72)/2
+ 852 0106 18       		.byte	(.L70-.L72)/2
+ 853 0107 18       		.byte	(.L70-.L72)/2
+ 854 0108 18       		.byte	(.L70-.L72)/2
+ 855 0109 18       		.byte	(.L70-.L72)/2
+ 856 010a 18       		.byte	(.L70-.L72)/2
+ 857 010b 18       		.byte	(.L70-.L72)/2
+ 858 010c 18       		.byte	(.L70-.L72)/2
+ 859 010d 18       		.byte	(.L70-.L72)/2
+ 860 010e 18       		.byte	(.L70-.L72)/2
+ 861 010f 18       		.byte	(.L70-.L72)/2
+ 862 0110 57       		.byte	(.L75-.L72)/2
+ 863 0111 18       		.byte	(.L70-.L72)/2
+ 864 0112 18       		.byte	(.L70-.L72)/2
+ 865 0113 48       		.byte	(.L74-.L72)/2
+ 866 0114 18       		.byte	(.L70-.L72)/2
+ 867 0115 32       		.byte	(.L73-.L72)/2
+ 868 0116 18       		.byte	(.L70-.L72)/2
+ 869 0117 18       		.byte	(.L70-.L72)/2
+ 870 0118 3D       		.byte	(.L71-.L72)/2
+ 871 0119 00       		.p2align 1
+ 872              	.L77:
+ 873              	.LBB2:
+ 404:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 'c': {
+ 405:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         char c0;
+ 874              		.loc 1 405 9 is_stmt 1 view .LVU277
+ 406:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         v = va_arg(*pParamList, int);
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 25
+
+
+ 875              		.loc 1 406 9 view .LVU278
+ 876              		.loc 1 406 11 is_stmt 0 view .LVU279
+ 877 011a 3368     		ldr	r3, [r6]
+ 878              	.LVL91:
+ 879              		.loc 1 406 11 view .LVU280
+ 880 011c 1A1D     		adds	r2, r3, #4
+ 881              	.LVL92:
+ 882              		.loc 1 406 11 view .LVU281
+ 883 011e 3260     		str	r2, [r6]
+ 884              	.LVL93:
+ 407:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         c0 = (char)v;
+ 885              		.loc 1 407 9 is_stmt 1 view .LVU282
+ 408:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _StoreChar(&BufferDesc, c0);
+ 886              		.loc 1 408 9 view .LVU283
+ 887 0120 1978     		ldrb	r1, [r3]	@ zero_extendqisi2
+ 888 0122 13A8     		add	r0, sp, #76
+ 889              	.LVL94:
+ 890              		.loc 1 408 9 is_stmt 0 view .LVU284
+ 891 0124 FFF7FEFF 		bl	_StoreChar
+ 892              	.LVL95:
+ 409:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 893              		.loc 1 409 9 is_stmt 1 view .LVU285
+ 894              	.L70:
+ 895              		.loc 1 409 9 is_stmt 0 view .LVU286
+ 896              	.LBE2:
+ 410:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 411:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 'd':
+ 412:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         v = va_arg(*pParamList, int);
+ 413:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintInt(&BufferDesc, v, 10u, NumDigits, FieldWidth, FormatFlags);
+ 414:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 415:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 'u':
+ 416:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         v = va_arg(*pParamList, int);
+ 417:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 10u, NumDigits, FieldWidth, FormatFlags);
+ 418:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 419:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 'x':
+ 420:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 'X':
+ 421:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         v = va_arg(*pParamList, int);
+ 422:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, NumDigits, FieldWidth, FormatFlags);
+ 423:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 424:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 's':
+ 425:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         {
+ 426:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           const char * s = va_arg(*pParamList, const char *);
+ 427:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           do {
+ 428:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             c = *s;
+ 429:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             s++;
+ 430:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             if (c == '\0') {
+ 431:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****               break;
+ 432:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             }
+ 433:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****            _StoreChar(&BufferDesc, c);
+ 434:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           } while (BufferDesc.ReturnValue >= 0);
+ 435:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 436:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 437:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 'p':
+ 438:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         v = va_arg(*pParamList, int);
+ 439:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, 8u, 8u, 0u);
+ 440:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 441:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case '%':
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 26
+
+
+ 442:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _StoreChar(&BufferDesc, '%');
+ 443:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 444:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       default:
+ 445:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 446:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       }
+ 447:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       sFormat++;
+ 897              		.loc 1 447 7 is_stmt 1 view .LVU287
+ 898              		.loc 1 447 14 is_stmt 0 view .LVU288
+ 899 0128 0134     		adds	r4, r4, #1
+ 900              	.LVL96:
+ 901              	.L79:
+ 448:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     } else {
+ 449:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       _StoreChar(&BufferDesc, c);
+ 450:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 451:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   } while (BufferDesc.ReturnValue >= 0);
+ 902              		.loc 1 451 35 is_stmt 1 view .LVU289
+ 903              		.loc 1 451 22 is_stmt 0 view .LVU290
+ 904 012a 169B     		ldr	r3, [sp, #88]
+ 905              		.loc 1 451 35 view .LVU291
+ 906 012c 002B     		cmp	r3, #0
+ 907 012e 4CDB     		blt	.L54
+ 908              	.L80:
+ 337:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     c = *sFormat;
+ 909              		.loc 1 337 3 is_stmt 1 view .LVU292
+ 338:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     sFormat++;
+ 910              		.loc 1 338 5 view .LVU293
+ 338:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     sFormat++;
+ 911              		.loc 1 338 7 is_stmt 0 view .LVU294
+ 912 0130 14F8011B 		ldrb	r1, [r4], #1	@ zero_extendqisi2
+ 913              	.LVL97:
+ 339:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (c == 0u) {
+ 914              		.loc 1 339 5 is_stmt 1 view .LVU295
+ 340:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       break;
+ 915              		.loc 1 340 5 view .LVU296
+ 340:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       break;
+ 916              		.loc 1 340 8 is_stmt 0 view .LVU297
+ 917 0134 0029     		cmp	r1, #0
+ 918 0136 48D0     		beq	.L54
+ 343:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 919              		.loc 1 343 5 is_stmt 1 view .LVU298
+ 343:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       //
+ 920              		.loc 1 343 8 is_stmt 0 view .LVU299
+ 921 0138 2529     		cmp	r1, #37
+ 922 013a 3FF46FAF 		beq	.L91
+ 449:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 923              		.loc 1 449 7 is_stmt 1 view .LVU300
+ 924 013e 13A8     		add	r0, sp, #76
+ 925 0140 FFF7FEFF 		bl	_StoreChar
+ 926              	.LVL98:
+ 449:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 927              		.loc 1 449 7 is_stmt 0 view .LVU301
+ 928 0144 F1E7     		b	.L79
+ 929              	.LVL99:
+ 930              	.L76:
+ 412:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintInt(&BufferDesc, v, 10u, NumDigits, FieldWidth, FormatFlags);
+ 931              		.loc 1 412 9 is_stmt 1 view .LVU302
+ 412:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintInt(&BufferDesc, v, 10u, NumDigits, FieldWidth, FormatFlags);
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 27
+
+
+ 932              		.loc 1 412 11 is_stmt 0 view .LVU303
+ 933 0146 3268     		ldr	r2, [r6]
+ 934              	.LVL100:
+ 412:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintInt(&BufferDesc, v, 10u, NumDigits, FieldWidth, FormatFlags);
+ 935              		.loc 1 412 11 view .LVU304
+ 936 0148 111D     		adds	r1, r2, #4
+ 937 014a 3160     		str	r1, [r6]
+ 938 014c 1168     		ldr	r1, [r2]
+ 939              	.LVL101:
+ 413:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 940              		.loc 1 413 9 is_stmt 1 view .LVU305
+ 941 014e 0190     		str	r0, [sp, #4]
+ 942 0150 0095     		str	r5, [sp]
+ 943 0152 0A22     		movs	r2, #10
+ 944 0154 13A8     		add	r0, sp, #76
+ 945              	.LVL102:
+ 413:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 946              		.loc 1 413 9 is_stmt 0 view .LVU306
+ 947 0156 FFF7FEFF 		bl	_PrintInt
+ 948              	.LVL103:
+ 414:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 'u':
+ 949              		.loc 1 414 9 is_stmt 1 view .LVU307
+ 950 015a E5E7     		b	.L70
+ 951              	.LVL104:
+ 952              	.L73:
+ 416:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 10u, NumDigits, FieldWidth, FormatFlags);
+ 953              		.loc 1 416 9 view .LVU308
+ 416:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 10u, NumDigits, FieldWidth, FormatFlags);
+ 954              		.loc 1 416 11 is_stmt 0 view .LVU309
+ 955 015c 3268     		ldr	r2, [r6]
+ 956              	.LVL105:
+ 416:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 10u, NumDigits, FieldWidth, FormatFlags);
+ 957              		.loc 1 416 11 view .LVU310
+ 958 015e 111D     		adds	r1, r2, #4
+ 959 0160 3160     		str	r1, [r6]
+ 960 0162 1168     		ldr	r1, [r2]
+ 961              	.LVL106:
+ 417:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 962              		.loc 1 417 9 is_stmt 1 view .LVU311
+ 963 0164 0190     		str	r0, [sp, #4]
+ 964 0166 0095     		str	r5, [sp]
+ 965 0168 0A22     		movs	r2, #10
+ 966 016a 13A8     		add	r0, sp, #76
+ 967              	.LVL107:
+ 417:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 968              		.loc 1 417 9 is_stmt 0 view .LVU312
+ 969 016c FFF7FEFF 		bl	_PrintUnsigned
+ 970              	.LVL108:
+ 418:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 'x':
+ 971              		.loc 1 418 9 is_stmt 1 view .LVU313
+ 972 0170 DAE7     		b	.L70
+ 973              	.LVL109:
+ 974              	.L71:
+ 421:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, NumDigits, FieldWidth, FormatFlags);
+ 975              		.loc 1 421 9 view .LVU314
+ 421:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, NumDigits, FieldWidth, FormatFlags);
+ 976              		.loc 1 421 11 is_stmt 0 view .LVU315
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 28
+
+
+ 977 0172 3268     		ldr	r2, [r6]
+ 978              	.LVL110:
+ 421:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, NumDigits, FieldWidth, FormatFlags);
+ 979              		.loc 1 421 11 view .LVU316
+ 980 0174 111D     		adds	r1, r2, #4
+ 981 0176 3160     		str	r1, [r6]
+ 982 0178 1168     		ldr	r1, [r2]
+ 983              	.LVL111:
+ 422:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 984              		.loc 1 422 9 is_stmt 1 view .LVU317
+ 985 017a 0190     		str	r0, [sp, #4]
+ 986 017c 0095     		str	r5, [sp]
+ 987 017e 1022     		movs	r2, #16
+ 988 0180 13A8     		add	r0, sp, #76
+ 989              	.LVL112:
+ 422:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 990              		.loc 1 422 9 is_stmt 0 view .LVU318
+ 991 0182 FFF7FEFF 		bl	_PrintUnsigned
+ 992              	.LVL113:
+ 423:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case 's':
+ 993              		.loc 1 423 9 is_stmt 1 view .LVU319
+ 994 0186 CFE7     		b	.L70
+ 995              	.LVL114:
+ 996              	.L74:
+ 997              	.LBB3:
+ 426:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           do {
+ 998              		.loc 1 426 11 view .LVU320
+ 426:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           do {
+ 999              		.loc 1 426 24 is_stmt 0 view .LVU321
+ 1000 0188 3368     		ldr	r3, [r6]
+ 1001              	.LVL115:
+ 426:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           do {
+ 1002              		.loc 1 426 24 view .LVU322
+ 1003 018a 1A1D     		adds	r2, r3, #4
+ 1004              	.LVL116:
+ 426:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           do {
+ 1005              		.loc 1 426 24 view .LVU323
+ 1006 018c 3260     		str	r2, [r6]
+ 1007 018e 1D68     		ldr	r5, [r3]
+ 1008              	.LVL117:
+ 1009              	.L78:
+ 427:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             c = *s;
+ 1010              		.loc 1 427 11 is_stmt 1 view .LVU324
+ 428:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             s++;
+ 1011              		.loc 1 428 13 view .LVU325
+ 428:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             s++;
+ 1012              		.loc 1 428 15 is_stmt 0 view .LVU326
+ 1013 0190 15F8011B 		ldrb	r1, [r5], #1	@ zero_extendqisi2
+ 1014              	.LVL118:
+ 429:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****             if (c == '\0') {
+ 1015              		.loc 1 429 13 is_stmt 1 view .LVU327
+ 430:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****               break;
+ 1016              		.loc 1 430 13 view .LVU328
+ 430:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****               break;
+ 1017              		.loc 1 430 16 is_stmt 0 view .LVU329
+ 1018 0194 0029     		cmp	r1, #0
+ 1019 0196 C7D0     		beq	.L70
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 29
+
+
+ 433:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****           } while (BufferDesc.ReturnValue >= 0);
+ 1020              		.loc 1 433 12 is_stmt 1 view .LVU330
+ 1021 0198 13A8     		add	r0, sp, #76
+ 1022 019a FFF7FEFF 		bl	_StoreChar
+ 1023              	.LVL119:
+ 434:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 1024              		.loc 1 434 43 view .LVU331
+ 434:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 1025              		.loc 1 434 30 is_stmt 0 view .LVU332
+ 1026 019e 169B     		ldr	r3, [sp, #88]
+ 434:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 1027              		.loc 1 434 43 view .LVU333
+ 1028 01a0 002B     		cmp	r3, #0
+ 1029 01a2 F5DA     		bge	.L78
+ 1030 01a4 C0E7     		b	.L70
+ 1031              	.LVL120:
+ 1032              	.L75:
+ 434:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         }
+ 1033              		.loc 1 434 43 view .LVU334
+ 1034              	.LBE3:
+ 438:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, 8u, 8u, 0u);
+ 1035              		.loc 1 438 9 is_stmt 1 view .LVU335
+ 438:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, 8u, 8u, 0u);
+ 1036              		.loc 1 438 11 is_stmt 0 view .LVU336
+ 1037 01a6 3368     		ldr	r3, [r6]
+ 1038              	.LVL121:
+ 438:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, 8u, 8u, 0u);
+ 1039              		.loc 1 438 11 view .LVU337
+ 1040 01a8 1A1D     		adds	r2, r3, #4
+ 1041              	.LVL122:
+ 438:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         _PrintUnsigned(&BufferDesc, (unsigned)v, 16u, 8u, 8u, 0u);
+ 1042              		.loc 1 438 11 view .LVU338
+ 1043 01aa 3260     		str	r2, [r6]
+ 1044 01ac 1968     		ldr	r1, [r3]
+ 1045              	.LVL123:
+ 439:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 1046              		.loc 1 439 9 is_stmt 1 view .LVU339
+ 1047 01ae 0023     		movs	r3, #0
+ 1048 01b0 0193     		str	r3, [sp, #4]
+ 1049 01b2 0823     		movs	r3, #8
+ 1050 01b4 0093     		str	r3, [sp]
+ 1051 01b6 1022     		movs	r2, #16
+ 1052 01b8 13A8     		add	r0, sp, #76
+ 1053              	.LVL124:
+ 439:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 1054              		.loc 1 439 9 is_stmt 0 view .LVU340
+ 1055 01ba FFF7FEFF 		bl	_PrintUnsigned
+ 1056              	.LVL125:
+ 440:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       case '%':
+ 1057              		.loc 1 440 9 is_stmt 1 view .LVU341
+ 1058 01be B3E7     		b	.L70
+ 1059              	.LVL126:
+ 1060              	.L69:
+ 442:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 1061              		.loc 1 442 9 view .LVU342
+ 1062 01c0 2521     		movs	r1, #37
+ 1063 01c2 13A8     		add	r0, sp, #76
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 30
+
+
+ 1064              	.LVL127:
+ 442:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****         break;
+ 1065              		.loc 1 442 9 is_stmt 0 view .LVU343
+ 1066 01c4 FFF7FEFF 		bl	_StoreChar
+ 1067              	.LVL128:
+ 443:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       default:
+ 1068              		.loc 1 443 9 is_stmt 1 view .LVU344
+ 1069 01c8 AEE7     		b	.L70
+ 1070              	.LVL129:
+ 1071              	.L54:
+ 452:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 453:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   if (BufferDesc.ReturnValue > 0) {
+ 1072              		.loc 1 453 3 view .LVU345
+ 1073              		.loc 1 453 17 is_stmt 0 view .LVU346
+ 1074 01ca 169B     		ldr	r3, [sp, #88]
+ 1075              		.loc 1 453 6 view .LVU347
+ 1076 01cc 002B     		cmp	r3, #0
+ 1077 01ce 05DD     		ble	.L81
+ 454:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     //
+ 455:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     // Write remaining data, if any
+ 456:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     //
+ 457:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     if (BufferDesc.Cnt != 0u) {
+ 1078              		.loc 1 457 5 is_stmt 1 view .LVU348
+ 1079              		.loc 1 457 19 is_stmt 0 view .LVU349
+ 1080 01d0 159A     		ldr	r2, [sp, #84]
+ 1081              		.loc 1 457 8 view .LVU350
+ 1082 01d2 32B9     		cbnz	r2, .L92
+ 1083              	.L82:
+ 458:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       SEGGER_RTT_Write(BufferIndex, acBuffer, BufferDesc.Cnt);
+ 459:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     }
+ 460:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****     BufferDesc.ReturnValue += (int)BufferDesc.Cnt;
+ 1084              		.loc 1 460 5 is_stmt 1 view .LVU351
+ 1085              		.loc 1 460 28 is_stmt 0 view .LVU352
+ 1086 01d4 169B     		ldr	r3, [sp, #88]
+ 1087 01d6 159A     		ldr	r2, [sp, #84]
+ 1088 01d8 1344     		add	r3, r3, r2
+ 1089 01da 1693     		str	r3, [sp, #88]
+ 1090              	.L81:
+ 461:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   }
+ 462:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   return BufferDesc.ReturnValue;
+ 1091              		.loc 1 462 3 is_stmt 1 view .LVU353
+ 463:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** }
+ 1092              		.loc 1 463 1 is_stmt 0 view .LVU354
+ 1093 01dc 1698     		ldr	r0, [sp, #88]
+ 1094 01de 19B0     		add	sp, sp, #100
+ 1095              	.LCFI8:
+ 1096              		.cfi_remember_state
+ 1097              		.cfi_def_cfa_offset 20
+ 1098              		@ sp needed
+ 1099 01e0 F0BD     		pop	{r4, r5, r6, r7, pc}
+ 1100              	.LVL130:
+ 1101              	.L92:
+ 1102              	.LCFI9:
+ 1103              		.cfi_restore_state
+ 458:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****       SEGGER_RTT_Write(BufferIndex, acBuffer, BufferDesc.Cnt);
+ 1104              		.loc 1 458 7 is_stmt 1 view .LVU355
+ 1105 01e2 03A9     		add	r1, sp, #12
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 31
+
+
+ 1106 01e4 3846     		mov	r0, r7
+ 1107 01e6 FFF7FEFF 		bl	SEGGER_RTT_Write
+ 1108              	.LVL131:
+ 1109 01ea F3E7     		b	.L82
+ 1110              		.cfi_endproc
+ 1111              	.LFE3:
+ 1113              		.section	.text.SEGGER_RTT_printf,"ax",%progbits
+ 1114              		.align	1
+ 1115              		.global	SEGGER_RTT_printf
+ 1116              		.syntax unified
+ 1117              		.thumb
+ 1118              		.thumb_func
+ 1120              	SEGGER_RTT_printf:
+ 1121              	.LVL132:
+ 1122              	.LFB4:
+ 464:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 465:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** /*********************************************************************
+ 466:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 467:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *       SEGGER_RTT_printf
+ 468:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 469:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *  Function description
+ 470:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    Stores a formatted string in SEGGER RTT control block.
+ 471:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    This data is read by the host.
+ 472:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 473:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *  Parameters
+ 474:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    BufferIndex  Index of "Up"-buffer to be used. (e.g. 0 for "Terminal")
+ 475:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    sFormat      Pointer to format string, followed by the arguments for conversion
+ 476:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 477:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *  Return values
+ 478:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    >= 0:  Number of bytes which have been stored in the "Up"-buffer.
+ 479:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *     < 0:  Error
+ 480:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *
+ 481:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *  Notes
+ 482:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    (1) Conversion specifications have following syntax:
+ 483:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          %[flags][FieldWidth][.Precision]ConversionSpecifier
+ 484:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *    (2) Supported flags:
+ 485:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          -: Left justify within the field width
+ 486:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          +: Always print sign extension for signed conversions
+ 487:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          0: Pad with 0 instead of spaces. Ignored when using '-'-flag or precision
+ 488:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *        Supported conversion specifiers:
+ 489:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          c: Print the argument as one char
+ 490:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          d: Print the argument as a signed integer
+ 491:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          u: Print the argument as an unsigned integer
+ 492:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          x: Print the argument as an hexadecimal integer
+ 493:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          s: Print the string pointed to by the argument
+ 494:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** *          p: Print the argument as an 8-digit hexadecimal integer. (Argument shall be a pointer to
+ 495:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** */
+ 496:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** int SEGGER_RTT_printf(unsigned BufferIndex, const char * sFormat, ...) {
+ 1123              		.loc 1 496 72 view -0
+ 1124              		.cfi_startproc
+ 1125              		@ args = 4, pretend = 12, frame = 8
+ 1126              		@ frame_needed = 0, uses_anonymous_args = 1
+ 1127              		.loc 1 496 72 is_stmt 0 view .LVU357
+ 1128 0000 0EB4     		push	{r1, r2, r3}
+ 1129              	.LCFI10:
+ 1130              		.cfi_def_cfa_offset 12
+ 1131              		.cfi_offset 1, -12
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 32
+
+
+ 1132              		.cfi_offset 2, -8
+ 1133              		.cfi_offset 3, -4
+ 1134 0002 00B5     		push	{lr}
+ 1135              	.LCFI11:
+ 1136              		.cfi_def_cfa_offset 16
+ 1137              		.cfi_offset 14, -16
+ 1138 0004 82B0     		sub	sp, sp, #8
+ 1139              	.LCFI12:
+ 1140              		.cfi_def_cfa_offset 24
+ 1141 0006 03AB     		add	r3, sp, #12
+ 1142 0008 53F8041B 		ldr	r1, [r3], #4
+ 497:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   int r;
+ 1143              		.loc 1 497 3 is_stmt 1 view .LVU358
+ 498:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   va_list ParamList;
+ 1144              		.loc 1 498 3 view .LVU359
+ 499:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** 
+ 500:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   va_start(ParamList, sFormat);
+ 1145              		.loc 1 500 3 view .LVU360
+ 1146 000c 0193     		str	r3, [sp, #4]
+ 501:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   r = SEGGER_RTT_vprintf(BufferIndex, sFormat, &ParamList);
+ 1147              		.loc 1 501 3 view .LVU361
+ 1148              		.loc 1 501 7 is_stmt 0 view .LVU362
+ 1149 000e 01AA     		add	r2, sp, #4
+ 1150 0010 FFF7FEFF 		bl	SEGGER_RTT_vprintf
+ 1151              	.LVL133:
+ 502:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   va_end(ParamList);
+ 1152              		.loc 1 502 3 is_stmt 1 view .LVU363
+ 503:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c ****   return r;
+ 1153              		.loc 1 503 3 view .LVU364
+ 504:Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT_printf.c **** }
+ 1154              		.loc 1 504 1 is_stmt 0 view .LVU365
+ 1155 0014 02B0     		add	sp, sp, #8
+ 1156              	.LCFI13:
+ 1157              		.cfi_def_cfa_offset 16
+ 1158              		@ sp needed
+ 1159 0016 5DF804EB 		ldr	lr, [sp], #4
+ 1160              	.LCFI14:
+ 1161              		.cfi_restore 14
+ 1162              		.cfi_def_cfa_offset 12
+ 1163 001a 03B0     		add	sp, sp, #12
+ 1164              	.LCFI15:
+ 1165              		.cfi_restore 3
+ 1166              		.cfi_restore 2
+ 1167              		.cfi_restore 1
+ 1168              		.cfi_def_cfa_offset 0
+ 1169 001c 7047     		bx	lr
+ 1170              		.cfi_endproc
+ 1171              	.LFE4:
+ 1173              		.section	.rodata._aV2C.0,"a"
+ 1174              		.align	2
+ 1177              	_aV2C.0:
+ 1178 0000 30313233 		.ascii	"0123456789ABCDEF"
+ 1178      34353637 
+ 1178      38394142 
+ 1178      43444546 
+ 1179              		.text
+ 1180              	.Letext0:
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 33
+
+
+ 1181              		.file 2 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stdarg.h"
+ 1182              		.file 3 "<built-in>"
+ 1183              		.file 4 "Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT.h"
+ARM GAS  C:\WINDOWS\ccWqvptg.s 			page 34
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 SEGGER_RTT_printf.c
+C:\WINDOWS\ccWqvptg.s:20     .text._StoreChar:00000000 $t
+C:\WINDOWS\ccWqvptg.s:25     .text._StoreChar:00000000 _StoreChar
+C:\WINDOWS\ccWqvptg.s:112    .text._PrintUnsigned:00000000 $t
+C:\WINDOWS\ccWqvptg.s:117    .text._PrintUnsigned:00000000 _PrintUnsigned
+C:\WINDOWS\ccWqvptg.s:337    .text._PrintUnsigned:000000d0 $d
+C:\WINDOWS\ccWqvptg.s:1177   .rodata._aV2C.0:00000000 _aV2C.0
+C:\WINDOWS\ccWqvptg.s:342    .text._PrintInt:00000000 $t
+C:\WINDOWS\ccWqvptg.s:347    .text._PrintInt:00000000 _PrintInt
+C:\WINDOWS\ccWqvptg.s:569    .text.SEGGER_RTT_vprintf:00000000 $t
+C:\WINDOWS\ccWqvptg.s:575    .text.SEGGER_RTT_vprintf:00000000 SEGGER_RTT_vprintf
+C:\WINDOWS\ccWqvptg.s:701    .text.SEGGER_RTT_vprintf:00000054 $d
+C:\WINDOWS\ccWqvptg.s:716    .text.SEGGER_RTT_vprintf:0000008c $t
+C:\WINDOWS\ccWqvptg.s:838    .text.SEGGER_RTT_vprintf:000000f8 $d
+C:\WINDOWS\ccWqvptg.s:1114   .text.SEGGER_RTT_printf:00000000 $t
+C:\WINDOWS\ccWqvptg.s:1120   .text.SEGGER_RTT_printf:00000000 SEGGER_RTT_printf
+C:\WINDOWS\ccWqvptg.s:1174   .rodata._aV2C.0:00000000 $d
+C:\WINDOWS\ccWqvptg.s:871    .text.SEGGER_RTT_vprintf:00000119 $d
+C:\WINDOWS\ccWqvptg.s:871    .text.SEGGER_RTT_vprintf:0000011a $t
+
+UNDEFINED SYMBOLS
+SEGGER_RTT_Write

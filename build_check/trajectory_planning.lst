@@ -1,0 +1,772 @@
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"trajectory_planning.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/algorithm/trajectory_planning.c"
+  19              		.section	.text.compute_segment_time,"ax",%progbits
+  20              		.align	1
+  21              		.global	compute_segment_time
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	compute_segment_time:
+  27              	.LVL0:
+  28              	.LFB397:
+   1:modules/algorithm/trajectory_planning.c **** /**
+   2:modules/algorithm/trajectory_planning.c ****  ******************************************************************************
+   3:modules/algorithm/trajectory_planning.c ****  * @file	 trajectory_planning.c
+   4:modules/algorithm/trajectory_planning.c ****  * @author  li hao
+   5:modules/algorithm/trajectory_planning.c ****  * @version V1.0
+   6:modules/algorithm/trajectory_planning.c ****  * @date    2026/4/10
+   7:modules/algorithm/trajectory_planning.c ****  * @brief
+   8:modules/algorithm/trajectory_planning.c ****  */
+   9:modules/algorithm/trajectory_planning.c **** #include "trajectory_planning.h"
+  10:modules/algorithm/trajectory_planning.c **** #include <arm_math.h>
+  11:modules/algorithm/trajectory_planning.c **** #include "bsp_dwt.h"
+  12:modules/algorithm/trajectory_planning.c **** 
+  13:modules/algorithm/trajectory_planning.c **** /*
+  14:modules/algorithm/trajectory_planning.c ****  * 反推一段轨迹的运动时间 T.
+  15:modules/algorithm/trajectory_planning.c ****  *
+  16:modules/algorithm/trajectory_planning.c ****  * ! 下面两个常数是"平均速度",不是"峰值速度",名字里的 max 是历史遗留.
+  17:modules/algorithm/trajectory_planning.c ****  *   五次多项式 rest-to-rest 的峰值速度是平均速度的 1.875 倍(三次曲线是 1.5 �
+  18:modules/algorithm/trajectory_planning.c ****  *   所以实际峰值 ≈ 1.875 * max_diff / T. 以 max_diff = 2.0rad 为例:
+  19:modules/algorithm/trajectory_planning.c ****  *   T = 2.0/1.8 + 0.1 = 1.21s,峰值约 3.10 rad/s —— 是名义值 1.8 的 1.72 倍.
+  20:modules/algorithm/trajectory_planning.c ****  *   +0.1 的缓冲对大位移还能摊薄一点,位移越小超出越多.
+  21:modules/algorithm/trajectory_planning.c ****  *
+  22:modules/algorithm/trajectory_planning.c ****  *   要真正把峰值限到某个值 v_peak,得用 T = 1.875 * max_diff / v_peak,
+  23:modules/algorithm/trajectory_planning.c ****  *   但那会让每段动作时长增加约 70%(1.21s -> 2.08s),是能直接感觉到的变化.
+  24:modules/algorithm/trajectory_planning.c ****  *   改之前先用示波器看几段动作的 measure.speed 峰值,确认现在实际跑到多少
+  25:modules/algorithm/trajectory_planning.c ****  */
+  26:modules/algorithm/trajectory_planning.c **** float compute_segment_time(float *q1, float *q2)
+  27:modules/algorithm/trajectory_planning.c **** {
+  29              		.loc 1 27 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 2
+
+
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  28:modules/algorithm/trajectory_planning.c ****     float max_diff = 0.0f;
+  34              		.loc 1 28 5 view .LVU1
+  29:modules/algorithm/trajectory_planning.c **** 
+  30:modules/algorithm/trajectory_planning.c ****     for (int i = 0; i < DOF; i++)
+  35              		.loc 1 30 5 view .LVU2
+  36              	.LBB2:
+  37              		.loc 1 30 10 view .LVU3
+  38              		.loc 1 30 14 is_stmt 0 view .LVU4
+  39 0000 0023     		movs	r3, #0
+  40              	.LBE2:
+  28:modules/algorithm/trajectory_planning.c ****     float max_diff = 0.0f;
+  41              		.loc 1 28 11 view .LVU5
+  42 0002 9FED167A 		vldr.32	s14, .L12
+  43              	.LBB4:
+  44              		.loc 1 30 5 view .LVU6
+  45 0006 00E0     		b	.L2
+  46              	.LVL1:
+  47              	.L3:
+  48              		.loc 1 30 31 is_stmt 1 discriminator 2 view .LVU7
+  49 0008 0133     		adds	r3, r3, #1
+  50              	.LVL2:
+  51              	.L2:
+  52              		.loc 1 30 23 discriminator 1 view .LVU8
+  53 000a 012B     		cmp	r3, #1
+  54 000c 13DC     		bgt	.L11
+  55              	.LBB3:
+  31:modules/algorithm/trajectory_planning.c ****     {
+  32:modules/algorithm/trajectory_planning.c ****         float diff = fabs(q2[i] - q1[i]);
+  56              		.loc 1 32 9 view .LVU9
+  57              		.loc 1 32 29 is_stmt 0 view .LVU10
+  58 000e 01EB8302 		add	r2, r1, r3, lsl #2
+  59 0012 D2ED007A 		vldr.32	s15, [r2]
+  60              		.loc 1 32 37 view .LVU11
+  61 0016 00EB8302 		add	r2, r0, r3, lsl #2
+  62 001a D2ED006A 		vldr.32	s13, [r2]
+  63              		.loc 1 32 33 view .LVU12
+  64 001e 77EEE67A 		vsub.f32	s15, s15, s13
+  65              		.loc 1 32 15 view .LVU13
+  66 0022 F0EEE77A 		vabs.f32	s15, s15
+  67              	.LVL3:
+  33:modules/algorithm/trajectory_planning.c ****         if (diff > max_diff)
+  68              		.loc 1 33 9 is_stmt 1 view .LVU14
+  69              		.loc 1 33 12 is_stmt 0 view .LVU15
+  70 0026 B4EEE77A 		vcmpe.f32	s14, s15
+  71 002a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  72 002e EBD5     		bpl	.L3
+  34:modules/algorithm/trajectory_planning.c ****             max_diff = diff;
+  73              		.loc 1 34 22 view .LVU16
+  74 0030 B0EE677A 		vmov.f32	s14, s15
+  75              	.LVL4:
+  76              		.loc 1 34 22 view .LVU17
+  77 0034 E8E7     		b	.L3
+  78              	.LVL5:
+  79              	.L11:
+  80              		.loc 1 34 22 view .LVU18
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 3
+
+
+  81              	.LBE3:
+  82              	.LBE4:
+  35:modules/algorithm/trajectory_planning.c ****     }
+  36:modules/algorithm/trajectory_planning.c **** 
+  37:modules/algorithm/trajectory_planning.c ****     float v_avg = 0;
+  83              		.loc 1 37 5 is_stmt 1 view .LVU19
+  38:modules/algorithm/trajectory_planning.c ****     if (max_diff < 0.8f) // 如果关节移动较小，降低速度以提高控制精度
+  84              		.loc 1 38 5 view .LVU20
+  85              		.loc 1 38 8 is_stmt 0 view .LVU21
+  86 0036 DFED0A7A 		vldr.32	s15, .L12+4
+  87 003a B4EEE77A 		vcmpe.f32	s14, s15
+  88 003e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  89 0042 08D5     		bpl	.L10
+  39:modules/algorithm/trajectory_planning.c ****     {
+  40:modules/algorithm/trajectory_planning.c ****         v_avg = 0.5f;
+  90              		.loc 1 40 15 view .LVU22
+  91 0044 F6EE007A 		vmov.f32	s15, #5.0e-1
+  92              	.L5:
+  93              	.LVL6:
+  41:modules/algorithm/trajectory_planning.c ****     }
+  42:modules/algorithm/trajectory_planning.c ****     else
+  43:modules/algorithm/trajectory_planning.c ****     {
+  44:modules/algorithm/trajectory_planning.c ****         v_avg = 1.8f; // 平均关节速度(rad/s),峰值是它的 1.875 倍
+  45:modules/algorithm/trajectory_planning.c ****     }
+  46:modules/algorithm/trajectory_planning.c **** 
+  47:modules/algorithm/trajectory_planning.c ****     return max_diff / v_avg + 0.1f;  // 留一点缓冲
+  94              		.loc 1 47 5 is_stmt 1 view .LVU23
+  95              		.loc 1 47 21 is_stmt 0 view .LVU24
+  96 0048 87EE270A 		vdiv.f32	s0, s14, s15
+  48:modules/algorithm/trajectory_planning.c **** }
+  97              		.loc 1 48 1 view .LVU25
+  98 004c DFED057A 		vldr.32	s15, .L12+8
+  99              	.LVL7:
+ 100              		.loc 1 48 1 view .LVU26
+ 101 0050 30EE270A 		vadd.f32	s0, s0, s15
+ 102 0054 7047     		bx	lr
+ 103              	.LVL8:
+ 104              	.L10:
+  44:modules/algorithm/trajectory_planning.c ****     }
+ 105              		.loc 1 44 15 view .LVU27
+ 106 0056 DFED047A 		vldr.32	s15, .L12+12
+ 107 005a F5E7     		b	.L5
+ 108              	.L13:
+ 109              		.align	2
+ 110              	.L12:
+ 111 005c 00000000 		.word	0
+ 112 0060 CDCC4C3F 		.word	1061997773
+ 113 0064 CDCCCC3D 		.word	1036831949
+ 114 0068 6666E63F 		.word	1072064102
+ 115              		.cfi_endproc
+ 116              	.LFE397:
+ 118              		.section	.text.QuinticTrajectory_Init,"ax",%progbits
+ 119              		.align	1
+ 120              		.global	QuinticTrajectory_Init
+ 121              		.syntax unified
+ 122              		.thumb
+ 123              		.thumb_func
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 4
+
+
+ 125              	QuinticTrajectory_Init:
+ 126              	.LVL9:
+ 127              	.LFB398:
+  49:modules/algorithm/trajectory_planning.c **** 
+  50:modules/algorithm/trajectory_planning.c **** /**
+  51:modules/algorithm/trajectory_planning.c ****  * @brief  初始化五次多项式轨迹规划
+  52:modules/algorithm/trajectory_planning.c ****  *
+  53:modules/algorithm/trajectory_planning.c ****  * @param traj: 轨迹规划参数结构体
+  54:modules/algorithm/trajectory_planning.c ****  * @param p0: 初始位置
+  55:modules/algorithm/trajectory_planning.c ****  * @param pf: 末端位置
+  56:modules/algorithm/trajectory_planning.c ****  * @param T: 运动总时间
+  57:modules/algorithm/trajectory_planning.c ****  * @note  初始速度取自结构体里上一次分段结束时的速度(首段为 0),末端速度
+  58:modules/algorithm/trajectory_planning.c ****  *        两端加速度固定为 0
+  59:modules/algorithm/trajectory_planning.c ****  */
+  60:modules/algorithm/trajectory_planning.c **** void QuinticTrajectory_Init(QuinticTrajectory *traj,
+  61:modules/algorithm/trajectory_planning.c ****                           float* p0, float* pf,
+  62:modules/algorithm/trajectory_planning.c ****                           float T)
+  63:modules/algorithm/trajectory_planning.c **** {
+ 128              		.loc 1 63 1 is_stmt 1 view -0
+ 129              		.cfi_startproc
+ 130              		@ args = 0, pretend = 0, frame = 0
+ 131              		@ frame_needed = 0, uses_anonymous_args = 0
+  64:modules/algorithm/trajectory_planning.c ****     if (T <= 0)
+ 132              		.loc 1 64 5 view .LVU29
+ 133              		.loc 1 64 8 is_stmt 0 view .LVU30
+ 134 0000 B5EEC00A 		vcmpe.f32	s0, #0
+ 135 0004 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 136 0008 40F2AB80 		bls	.L19
+  65:modules/algorithm/trajectory_planning.c ****         return;
+  66:modules/algorithm/trajectory_planning.c **** 
+  67:modules/algorithm/trajectory_planning.c ****     traj->T  = T;
+ 137              		.loc 1 67 5 is_stmt 1 view .LVU31
+ 138              		.loc 1 67 14 is_stmt 0 view .LVU32
+ 139 000c 80ED090A 		vstr.32	s0, [r0, #36]
+  68:modules/algorithm/trajectory_planning.c ****     traj->t  = 0.0f;
+ 140              		.loc 1 68 5 is_stmt 1 view .LVU33
+ 141              		.loc 1 68 14 is_stmt 0 view .LVU34
+ 142 0010 0023     		movs	r3, #0
+ 143 0012 8362     		str	r3, [r0, #40]	@ float
+  69:modules/algorithm/trajectory_planning.c **** 
+  70:modules/algorithm/trajectory_planning.c ****     for (uint8_t i = 0; i < DOF; i++)
+ 144              		.loc 1 70 5 is_stmt 1 view .LVU35
+ 145              	.LBB5:
+ 146              		.loc 1 70 10 view .LVU36
+ 147              	.LVL10:
+ 148              		.loc 1 70 18 is_stmt 0 view .LVU37
+ 149 0014 0023     		movs	r3, #0
+ 150              	.LVL11:
+ 151              		.loc 1 70 27 is_stmt 1 discriminator 1 view .LVU38
+ 152 0016 012B     		cmp	r3, #1
+ 153 0018 00F2A080 		bhi	.L24
+ 154              	.LBE5:
+  63:modules/algorithm/trajectory_planning.c ****     if (T <= 0)
+ 155              		.loc 1 63 1 is_stmt 0 view .LVU39
+ 156 001c 30B5     		push	{r4, r5, lr}
+ 157              	.LCFI0:
+ 158              		.cfi_def_cfa_offset 12
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 5
+
+
+ 159              		.cfi_offset 4, -12
+ 160              		.cfi_offset 5, -8
+ 161              		.cfi_offset 14, -4
+ 162              	.L17:
+ 163              	.LBB7:
+ 164              	.LBB6:
+  71:modules/algorithm/trajectory_planning.c ****     {
+  72:modules/algorithm/trajectory_planning.c ****         float h = pf[i] - p0[i]; // 本段位移
+ 165              		.loc 1 72 9 is_stmt 1 view .LVU40
+ 166              		.loc 1 72 21 is_stmt 0 view .LVU41
+ 167 001e 02EB8304 		add	r4, r2, r3, lsl #2
+ 168 0022 D4ED007A 		vldr.32	s15, [r4]
+ 169              		.loc 1 72 29 view .LVU42
+ 170 0026 01EB830C 		add	ip, r1, r3, lsl #2
+ 171 002a 9CED007A 		vldr.32	s14, [ip]
+ 172              		.loc 1 72 15 view .LVU43
+ 173 002e 77EEC77A 		vsub.f32	s15, s15, s14
+ 174              	.LVL12:
+  73:modules/algorithm/trajectory_planning.c ****         float T2 = T*T;
+ 175              		.loc 1 73 9 is_stmt 1 view .LVU44
+ 176              		.loc 1 73 15 is_stmt 0 view .LVU45
+ 177 0032 60EE005A 		vmul.f32	s11, s0, s0
+ 178              	.LVL13:
+  74:modules/algorithm/trajectory_planning.c ****         float T3 = T2*T;
+ 179              		.loc 1 74 9 is_stmt 1 view .LVU46
+ 180              		.loc 1 74 15 is_stmt 0 view .LVU47
+ 181 0036 20EE255A 		vmul.f32	s10, s0, s11
+ 182              	.LVL14:
+  75:modules/algorithm/trajectory_planning.c **** 
+  76:modules/algorithm/trajectory_planning.c ****         // 中心差分计算末端速度，保证连续性
+  77:modules/algorithm/trajectory_planning.c ****         traj->p_prev[i] = traj->p_curr[i];
+ 183              		.loc 1 77 9 is_stmt 1 view .LVU48
+ 184              		.loc 1 77 39 is_stmt 0 view .LVU49
+ 185 003a 03F1020E 		add	lr, r3, #2
+ 186 003e 00EB8E0E 		add	lr, r0, lr, lsl #2
+ 187 0042 9EED017A 		vldr.32	s14, [lr, #4]
+ 188              		.loc 1 77 25 view .LVU50
+ 189 0046 00EB8305 		add	r5, r0, r3, lsl #2
+ 190 004a 85ED017A 		vstr.32	s14, [r5, #4]
+  78:modules/algorithm/trajectory_planning.c ****         traj->p_curr[i] = p0[i];   // traj->p_next[i];
+ 191              		.loc 1 78 9 is_stmt 1 view .LVU51
+ 192              		.loc 1 78 29 is_stmt 0 view .LVU52
+ 193 004e 9CED007A 		vldr.32	s14, [ip]
+ 194              		.loc 1 78 25 view .LVU53
+ 195 0052 8EED017A 		vstr.32	s14, [lr, #4]
+  79:modules/algorithm/trajectory_planning.c ****         traj->p_next[i] = pf[i];
+ 196              		.loc 1 79 9 is_stmt 1 view .LVU54
+ 197              		.loc 1 79 29 is_stmt 0 view .LVU55
+ 198 0056 D4F800E0 		ldr	lr, [r4]	@ float
+ 199              		.loc 1 79 25 view .LVU56
+ 200 005a 1C1D     		adds	r4, r3, #4
+ 201 005c 00EB8404 		add	r4, r0, r4, lsl #2
+ 202 0060 C4F804E0 		str	lr, [r4, #4]	@ float
+  80:modules/algorithm/trajectory_planning.c ****         traj->v0[i] = traj->vel[i];//(traj->p_next - traj->p_prev) / (2.0f * T);
+ 203              		.loc 1 80 9 is_stmt 1 view .LVU57
+ 204              		.loc 1 80 32 is_stmt 0 view .LVU58
+ 205 0064 03F11C04 		add	r4, r3, #28
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 6
+
+
+ 206 0068 00EB8404 		add	r4, r0, r4, lsl #2
+ 207 006c 94ED017A 		vldr.32	s14, [r4, #4]
+ 208              		.loc 1 80 21 view .LVU59
+ 209 0070 03F10A04 		add	r4, r3, #10
+ 210 0074 00EB8404 		add	r4, r0, r4, lsl #2
+ 211 0078 84ED017A 		vstr.32	s14, [r4, #4]
+  81:modules/algorithm/trajectory_planning.c ****         traj->vf[i] = 0.0f;// 末段速度固定为 0,所以每段都是"静止->静止". 想让途
+ 212              		.loc 1 81 9 is_stmt 1 view .LVU60
+ 213              		.loc 1 81 21 is_stmt 0 view .LVU61
+ 214 007c 03F10C04 		add	r4, r3, #12
+ 215 0080 00EB8404 		add	r4, r0, r4, lsl #2
+ 216 0084 4FF0000E 		mov	lr, #0
+ 217 0088 C4F804E0 		str	lr, [r4, #4]	@ float
+  82:modules/algorithm/trajectory_planning.c ****                            // 就把这里改成 ((traj->p_next[i] - traj->p_curr[i]) / T)
+  83:modules/algorithm/trajectory_planning.c **** 
+  84:modules/algorithm/trajectory_planning.c ****         /* 五次多项式系数. 由 Craig 的通式代入 acc0 = accf = 0 化简得到:
+  85:modules/algorithm/trajectory_planning.c ****          *   a_3 = ( 20h - (8vf+12v0)T - (3acc0-accf)T^2) / (2T^3)  ->  ( 10h - 6v0*T) / T^3
+  86:modules/algorithm/trajectory_planning.c ****          *   a_4 = (-30h + (14vf+16v0)T + (3acc0-2accf)T^2) / (2T^4) ->  (-15h + 8v0*T) / T^4
+  87:modules/algorithm/trajectory_planning.c ****          *   a_5 = ( 12h -  6(vf+ v0)T - (  acc0-accf)T^2) / (2T^5)  ->  (  6h - 3v0*T) / T^5
+  88:modules/algorithm/trajectory_planning.c ****          * 通式里的 v0 项保留: 当前每段都是静止->静止所以 v0 恒为 0, 但 Init 
+  89:modules/algorithm/trajectory_planning.c ****          * 从任意初速出发, 砍掉就不是通式了 */
+  90:modules/algorithm/trajectory_planning.c ****         traj->a_0[i] = p0[i];
+ 218              		.loc 1 90 9 is_stmt 1 view .LVU62
+ 219              		.loc 1 90 26 is_stmt 0 view .LVU63
+ 220 008c DCED006A 		vldr.32	s13, [ip]
+ 221              		.loc 1 90 22 view .LVU64
+ 222 0090 03F10E04 		add	r4, r3, #14
+ 223 0094 00EB8404 		add	r4, r0, r4, lsl #2
+ 224 0098 C4ED016A 		vstr.32	s13, [r4, #4]
+  91:modules/algorithm/trajectory_planning.c ****         traj->a_1[i] = traj->v0[i];
+ 225              		.loc 1 91 9 is_stmt 1 view .LVU65
+ 226              		.loc 1 91 22 is_stmt 0 view .LVU66
+ 227 009c 03F11004 		add	r4, r3, #16
+ 228 00a0 00EB8404 		add	r4, r0, r4, lsl #2
+ 229 00a4 84ED017A 		vstr.32	s14, [r4, #4]
+  92:modules/algorithm/trajectory_planning.c ****         traj->a_2[i] = 0.0f; // = acc0/2, 加速度边界固定为 0
+ 230              		.loc 1 92 9 is_stmt 1 view .LVU67
+ 231              		.loc 1 92 22 is_stmt 0 view .LVU68
+ 232 00a8 03F11204 		add	r4, r3, #18
+ 233 00ac 00EB8404 		add	r4, r0, r4, lsl #2
+ 234 00b0 C4F804E0 		str	lr, [r4, #4]	@ float
+  93:modules/algorithm/trajectory_planning.c ****         traj->a_3[i] = ( 10.0f*h - 6.0f*traj->v0[i]*T) / T3;
+ 235              		.loc 1 93 9 is_stmt 1 view .LVU69
+ 236              		.loc 1 93 31 is_stmt 0 view .LVU70
+ 237 00b4 F2EE046A 		vmov.f32	s13, #1.0e+1
+ 238 00b8 67EEA66A 		vmul.f32	s13, s15, s13
+ 239              		.loc 1 93 40 view .LVU71
+ 240 00bc F1EE084A 		vmov.f32	s9, #6.0e+0
+ 241 00c0 27EE246A 		vmul.f32	s12, s14, s9
+ 242              		.loc 1 93 52 view .LVU72
+ 243 00c4 26EE006A 		vmul.f32	s12, s12, s0
+ 244              		.loc 1 93 34 view .LVU73
+ 245 00c8 76EEC66A 		vsub.f32	s13, s13, s12
+ 246              		.loc 1 93 56 view .LVU74
+ 247 00cc 86EE856A 		vdiv.f32	s12, s13, s10
+ 248              		.loc 1 93 22 view .LVU75
+ 249 00d0 03F11404 		add	r4, r3, #20
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 7
+
+
+ 250 00d4 00EB8404 		add	r4, r0, r4, lsl #2
+ 251 00d8 84ED016A 		vstr.32	s12, [r4, #4]
+  94:modules/algorithm/trajectory_planning.c ****         traj->a_4[i] = (-15.0f*h + 8.0f*traj->v0[i]*T) / (T3*T);
+ 252              		.loc 1 94 9 is_stmt 1 view .LVU76
+ 253              		.loc 1 94 31 is_stmt 0 view .LVU77
+ 254 00dc FAEE0E6A 		vmov.f32	s13, #-1.5e+1
+ 255 00e0 67EEA66A 		vmul.f32	s13, s15, s13
+ 256              		.loc 1 94 40 view .LVU78
+ 257 00e4 B2EE006A 		vmov.f32	s12, #8.0e+0
+ 258 00e8 27EE066A 		vmul.f32	s12, s14, s12
+ 259              		.loc 1 94 52 view .LVU79
+ 260 00ec 26EE006A 		vmul.f32	s12, s12, s0
+ 261              		.loc 1 94 34 view .LVU80
+ 262 00f0 76EE866A 		vadd.f32	s13, s13, s12
+ 263              		.loc 1 94 61 view .LVU81
+ 264 00f4 20EE054A 		vmul.f32	s8, s0, s10
+ 265              		.loc 1 94 56 view .LVU82
+ 266 00f8 86EE846A 		vdiv.f32	s12, s13, s8
+ 267              		.loc 1 94 22 view .LVU83
+ 268 00fc 03F11604 		add	r4, r3, #22
+ 269 0100 00EB8404 		add	r4, r0, r4, lsl #2
+ 270 0104 84ED016A 		vstr.32	s12, [r4, #4]
+  95:modules/algorithm/trajectory_planning.c ****         traj->a_5[i] = (  6.0f*h - 3.0f*traj->v0[i]*T) / (T3*T2);
+ 271              		.loc 1 95 9 is_stmt 1 view .LVU84
+ 272              		.loc 1 95 31 is_stmt 0 view .LVU85
+ 273 0108 67EEA47A 		vmul.f32	s15, s15, s9
+ 274              	.LVL15:
+ 275              		.loc 1 95 40 view .LVU86
+ 276 010c F0EE086A 		vmov.f32	s13, #3.0e+0
+ 277 0110 27EE267A 		vmul.f32	s14, s14, s13
+ 278              		.loc 1 95 52 view .LVU87
+ 279 0114 27EE007A 		vmul.f32	s14, s14, s0
+ 280              		.loc 1 95 34 view .LVU88
+ 281 0118 77EEC77A 		vsub.f32	s15, s15, s14
+ 282              		.loc 1 95 61 view .LVU89
+ 283 011c 65EE855A 		vmul.f32	s11, s11, s10
+ 284              	.LVL16:
+ 285              		.loc 1 95 56 view .LVU90
+ 286 0120 87EEA57A 		vdiv.f32	s14, s15, s11
+ 287              		.loc 1 95 22 view .LVU91
+ 288 0124 03F11804 		add	r4, r3, #24
+ 289 0128 00EB8404 		add	r4, r0, r4, lsl #2
+ 290 012c 84ED017A 		vstr.32	s14, [r4, #4]
+  96:modules/algorithm/trajectory_planning.c **** 
+  97:modules/algorithm/trajectory_planning.c ****         // 初始化当前输出位置和速度
+  98:modules/algorithm/trajectory_planning.c ****         traj->pos[i] = p0[i];
+ 291              		.loc 1 98 9 is_stmt 1 view .LVU92
+ 292              		.loc 1 98 26 is_stmt 0 view .LVU93
+ 293 0130 DCF80040 		ldr	r4, [ip]	@ float
+ 294              		.loc 1 98 22 view .LVU94
+ 295 0134 03F11A0C 		add	ip, r3, #26
+ 296 0138 00EB8C0C 		add	ip, r0, ip, lsl #2
+ 297 013c CCF80440 		str	r4, [ip, #4]	@ float
+  99:modules/algorithm/trajectory_planning.c ****         traj->acc[i] = 0.0f; // a(0) = 2*a_2 = 0
+ 298              		.loc 1 99 9 is_stmt 1 view .LVU95
+ 299              		.loc 1 99 22 is_stmt 0 view .LVU96
+ 300 0140 03F11E0C 		add	ip, r3, #30
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 8
+
+
+ 301 0144 00EB8C0C 		add	ip, r0, ip, lsl #2
+ 302 0148 CCF804E0 		str	lr, [ip, #4]	@ float
+ 303              	.LBE6:
+  70:modules/algorithm/trajectory_planning.c ****     {
+ 304              		.loc 1 70 35 is_stmt 1 discriminator 3 view .LVU97
+ 305 014c 0133     		adds	r3, r3, #1
+ 306              	.LVL17:
+  70:modules/algorithm/trajectory_planning.c ****     {
+ 307              		.loc 1 70 35 is_stmt 0 discriminator 3 view .LVU98
+ 308 014e DBB2     		uxtb	r3, r3
+ 309              	.LVL18:
+  70:modules/algorithm/trajectory_planning.c ****     {
+ 310              		.loc 1 70 27 is_stmt 1 discriminator 1 view .LVU99
+ 311 0150 012B     		cmp	r3, #1
+ 312 0152 7FF664AF 		bls	.L17
+ 313              	.LBE7:
+ 100:modules/algorithm/trajectory_planning.c ****     }
+ 101:modules/algorithm/trajectory_planning.c **** 
+ 102:modules/algorithm/trajectory_planning.c ****     traj->is_active = 1; // 轨迹有效
+ 314              		.loc 1 102 5 view .LVU100
+ 315              		.loc 1 102 21 is_stmt 0 view .LVU101
+ 316 0156 0123     		movs	r3, #1
+ 317              	.LVL19:
+ 318              		.loc 1 102 21 view .LVU102
+ 319 0158 0370     		strb	r3, [r0]
+ 103:modules/algorithm/trajectory_planning.c **** }
+ 320              		.loc 1 103 1 view .LVU103
+ 321 015a 30BD     		pop	{r4, r5, pc}
+ 322              	.LVL20:
+ 323              	.L24:
+ 324              	.LCFI1:
+ 325              		.cfi_def_cfa_offset 0
+ 326              		.cfi_restore 4
+ 327              		.cfi_restore 5
+ 328              		.cfi_restore 14
+ 102:modules/algorithm/trajectory_planning.c **** }
+ 329              		.loc 1 102 5 is_stmt 1 view .LVU104
+ 102:modules/algorithm/trajectory_planning.c **** }
+ 330              		.loc 1 102 21 is_stmt 0 view .LVU105
+ 331 015c 0123     		movs	r3, #1
+ 332              	.LVL21:
+ 102:modules/algorithm/trajectory_planning.c **** }
+ 333              		.loc 1 102 21 view .LVU106
+ 334 015e 0370     		strb	r3, [r0]
+ 335 0160 7047     		bx	lr
+ 336              	.LVL22:
+ 337              	.L19:
+ 102:modules/algorithm/trajectory_planning.c **** }
+ 338              		.loc 1 102 21 view .LVU107
+ 339 0162 7047     		bx	lr
+ 340              		.cfi_endproc
+ 341              	.LFE398:
+ 343              		.section	.text.QuinticTrajectory_Update,"ax",%progbits
+ 344              		.align	1
+ 345              		.global	QuinticTrajectory_Update
+ 346              		.syntax unified
+ 347              		.thumb
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 9
+
+
+ 348              		.thumb_func
+ 350              	QuinticTrajectory_Update:
+ 351              	.LVL23:
+ 352              	.LFB399:
+ 104:modules/algorithm/trajectory_planning.c **** 
+ 105:modules/algorithm/trajectory_planning.c **** void QuinticTrajectory_Update(QuinticTrajectory *traj)
+ 106:modules/algorithm/trajectory_planning.c **** {
+ 353              		.loc 1 106 1 is_stmt 1 view -0
+ 354              		.cfi_startproc
+ 355              		@ args = 0, pretend = 0, frame = 0
+ 356              		@ frame_needed = 0, uses_anonymous_args = 0
+ 357              		.loc 1 106 1 is_stmt 0 view .LVU109
+ 358 0000 10B5     		push	{r4, lr}
+ 359              	.LCFI2:
+ 360              		.cfi_def_cfa_offset 8
+ 361              		.cfi_offset 4, -8
+ 362              		.cfi_offset 14, -4
+ 363 0002 0446     		mov	r4, r0
+ 107:modules/algorithm/trajectory_planning.c ****     traj->dt = DWT_GetDeltaT(&traj->DWT_CNT);
+ 364              		.loc 1 107 5 is_stmt 1 view .LVU110
+ 365              		.loc 1 107 16 is_stmt 0 view .LVU111
+ 366 0004 2030     		adds	r0, r0, #32
+ 367              	.LVL24:
+ 368              		.loc 1 107 16 view .LVU112
+ 369 0006 FFF7FEFF 		bl	DWT_GetDeltaT
+ 370              	.LVL25:
+ 371              		.loc 1 107 14 discriminator 1 view .LVU113
+ 372 000a 84ED070A 		vstr.32	s0, [r4, #28]
+ 108:modules/algorithm/trajectory_planning.c **** 
+ 109:modules/algorithm/trajectory_planning.c ****     if (!traj->is_active)
+ 373              		.loc 1 109 5 is_stmt 1 view .LVU114
+ 374              		.loc 1 109 14 is_stmt 0 view .LVU115
+ 375 000e 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 376              		.loc 1 109 8 view .LVU116
+ 377 0010 002B     		cmp	r3, #0
+ 378 0012 00F0A280 		beq	.L25
+ 110:modules/algorithm/trajectory_planning.c ****         return;
+ 111:modules/algorithm/trajectory_planning.c **** 
+ 112:modules/algorithm/trajectory_planning.c ****     traj->t += traj->dt;//dt;
+ 379              		.loc 1 112 5 is_stmt 1 view .LVU117
+ 380              		.loc 1 112 9 is_stmt 0 view .LVU118
+ 381 0016 D4ED0A7A 		vldr.32	s15, [r4, #40]
+ 382              		.loc 1 112 13 view .LVU119
+ 383 001a 30EE270A 		vadd.f32	s0, s0, s15
+ 384 001e 84ED0A0A 		vstr.32	s0, [r4, #40]
+ 113:modules/algorithm/trajectory_planning.c **** 
+ 114:modules/algorithm/trajectory_planning.c ****     if (traj->t > traj->T)
+ 385              		.loc 1 114 5 is_stmt 1 view .LVU120
+ 386              		.loc 1 114 23 is_stmt 0 view .LVU121
+ 387 0022 D4ED097A 		vldr.32	s15, [r4, #36]
+ 388              		.loc 1 114 8 view .LVU122
+ 389 0026 B4EEE70A 		vcmpe.f32	s0, s15
+ 390 002a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 391 002e 03DD     		ble	.L27
+ 115:modules/algorithm/trajectory_planning.c ****     {
+ 116:modules/algorithm/trajectory_planning.c ****         traj->t = traj->T;
+ 392              		.loc 1 116 9 is_stmt 1 view .LVU123
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 10
+
+
+ 393              		.loc 1 116 17 is_stmt 0 view .LVU124
+ 394 0030 C4ED0A7A 		vstr.32	s15, [r4, #40]
+ 117:modules/algorithm/trajectory_planning.c ****         traj->is_active = 0; // 轨迹完成，设置为无效
+ 395              		.loc 1 117 9 is_stmt 1 view .LVU125
+ 396              		.loc 1 117 25 is_stmt 0 view .LVU126
+ 397 0034 0023     		movs	r3, #0
+ 398 0036 2370     		strb	r3, [r4]
+ 399              	.L27:
+ 118:modules/algorithm/trajectory_planning.c ****     }
+ 119:modules/algorithm/trajectory_planning.c **** 
+ 120:modules/algorithm/trajectory_planning.c ****     float t = traj->t;
+ 400              		.loc 1 120 5 is_stmt 1 view .LVU127
+ 401              		.loc 1 120 11 is_stmt 0 view .LVU128
+ 402 0038 D4ED0A4A 		vldr.32	s9, [r4, #40]
+ 403              	.LVL26:
+ 121:modules/algorithm/trajectory_planning.c ****     float t2 = t*t;
+ 404              		.loc 1 121 5 is_stmt 1 view .LVU129
+ 405              		.loc 1 121 11 is_stmt 0 view .LVU130
+ 406 003c 64EEA43A 		vmul.f32	s7, s9, s9
+ 407              	.LVL27:
+ 122:modules/algorithm/trajectory_planning.c ****     float t3 = t2*t;
+ 408              		.loc 1 122 5 is_stmt 1 view .LVU131
+ 409              		.loc 1 122 11 is_stmt 0 view .LVU132
+ 410 0040 24EEA34A 		vmul.f32	s8, s9, s7
+ 411              	.LVL28:
+ 123:modules/algorithm/trajectory_planning.c ****     float t4 = t3*t;
+ 412              		.loc 1 123 5 is_stmt 1 view .LVU133
+ 413              		.loc 1 123 11 is_stmt 0 view .LVU134
+ 414 0044 24EE843A 		vmul.f32	s6, s9, s8
+ 415              	.LVL29:
+ 124:modules/algorithm/trajectory_planning.c ****     float t5 = t4*t;
+ 416              		.loc 1 124 5 is_stmt 1 view .LVU135
+ 417              		.loc 1 124 11 is_stmt 0 view .LVU136
+ 418 0048 64EE832A 		vmul.f32	s5, s9, s6
+ 419              	.LVL30:
+ 125:modules/algorithm/trajectory_planning.c **** 
+ 126:modules/algorithm/trajectory_planning.c ****     for (uint8_t i = 0; i < DOF; i++)
+ 420              		.loc 1 126 5 is_stmt 1 view .LVU137
+ 421              	.LBB8:
+ 422              		.loc 1 126 10 view .LVU138
+ 423              		.loc 1 126 18 is_stmt 0 view .LVU139
+ 424 004c 0023     		movs	r3, #0
+ 425              		.loc 1 126 5 view .LVU140
+ 426 004e 81E0     		b	.L29
+ 427              	.LVL31:
+ 428              	.L30:
+ 127:modules/algorithm/trajectory_planning.c ****     {
+ 128:modules/algorithm/trajectory_planning.c ****         traj->pos[i] = traj->a_0[i]
+ 429              		.loc 1 128 9 is_stmt 1 view .LVU141
+ 430              		.loc 1 128 33 is_stmt 0 view .LVU142
+ 431 0050 03F10E02 		add	r2, r3, #14
+ 432 0054 04EB8202 		add	r2, r4, r2, lsl #2
+ 433 0058 92ED017A 		vldr.32	s14, [r2, #4]
+ 129:modules/algorithm/trajectory_planning.c ****                 + traj->a_1[i]*t
+ 434              		.loc 1 129 28 view .LVU143
+ 435 005c 03F11002 		add	r2, r3, #16
+ 436 0060 04EB8202 		add	r2, r4, r2, lsl #2
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 11
+
+
+ 437 0064 D2ED016A 		vldr.32	s13, [r2, #4]
+ 438              		.loc 1 129 31 view .LVU144
+ 439 0068 66EEA47A 		vmul.f32	s15, s13, s9
+ 440              		.loc 1 129 17 view .LVU145
+ 441 006c 37EE277A 		vadd.f32	s14, s14, s15
+ 130:modules/algorithm/trajectory_planning.c ****                 + traj->a_2[i]*t2
+ 442              		.loc 1 130 28 view .LVU146
+ 443 0070 03F11202 		add	r2, r3, #18
+ 444 0074 04EB8202 		add	r2, r4, r2, lsl #2
+ 445 0078 D2ED017A 		vldr.32	s15, [r2, #4]
+ 446              		.loc 1 130 31 view .LVU147
+ 447 007c 27EEA36A 		vmul.f32	s12, s15, s7
+ 448              		.loc 1 130 17 view .LVU148
+ 449 0080 37EE067A 		vadd.f32	s14, s14, s12
+ 131:modules/algorithm/trajectory_planning.c ****                 + traj->a_3[i]*t3
+ 450              		.loc 1 131 28 view .LVU149
+ 451 0084 03F11402 		add	r2, r3, #20
+ 452 0088 04EB8202 		add	r2, r4, r2, lsl #2
+ 453 008c 92ED015A 		vldr.32	s10, [r2, #4]
+ 454              		.loc 1 131 31 view .LVU150
+ 455 0090 25EE046A 		vmul.f32	s12, s10, s8
+ 456              		.loc 1 131 17 view .LVU151
+ 457 0094 37EE067A 		vadd.f32	s14, s14, s12
+ 132:modules/algorithm/trajectory_planning.c ****                 + traj->a_4[i]*t4
+ 458              		.loc 1 132 28 view .LVU152
+ 459 0098 03F11602 		add	r2, r3, #22
+ 460 009c 04EB8202 		add	r2, r4, r2, lsl #2
+ 461 00a0 D2ED015A 		vldr.32	s11, [r2, #4]
+ 462              		.loc 1 132 31 view .LVU153
+ 463 00a4 25EE836A 		vmul.f32	s12, s11, s6
+ 464              		.loc 1 132 17 view .LVU154
+ 465 00a8 37EE067A 		vadd.f32	s14, s14, s12
+ 133:modules/algorithm/trajectory_planning.c ****                 + traj->a_5[i]*t5;
+ 466              		.loc 1 133 28 view .LVU155
+ 467 00ac 03F11802 		add	r2, r3, #24
+ 468 00b0 04EB8202 		add	r2, r4, r2, lsl #2
+ 469 00b4 92ED016A 		vldr.32	s12, [r2, #4]
+ 470              		.loc 1 133 31 view .LVU156
+ 471 00b8 26EE222A 		vmul.f32	s4, s12, s5
+ 472              		.loc 1 133 17 view .LVU157
+ 473 00bc 37EE027A 		vadd.f32	s14, s14, s4
+ 128:modules/algorithm/trajectory_planning.c ****                 + traj->a_1[i]*t
+ 474              		.loc 1 128 22 view .LVU158
+ 475 00c0 03F11A02 		add	r2, r3, #26
+ 476 00c4 04EB8202 		add	r2, r4, r2, lsl #2
+ 477 00c8 82ED017A 		vstr.32	s14, [r2, #4]
+ 134:modules/algorithm/trajectory_planning.c **** 
+ 135:modules/algorithm/trajectory_planning.c ****         traj->vel[i] = traj->a_1[i]
+ 478              		.loc 1 135 9 is_stmt 1 view .LVU159
+ 136:modules/algorithm/trajectory_planning.c ****                 + 2.0f*traj->a_2[i]*t
+ 479              		.loc 1 136 23 is_stmt 0 view .LVU160
+ 480 00cc 77EEA77A 		vadd.f32	s15, s15, s15
+ 481              		.loc 1 136 36 view .LVU161
+ 482 00d0 27EEA47A 		vmul.f32	s14, s15, s9
+ 483              		.loc 1 136 17 view .LVU162
+ 484 00d4 76EE876A 		vadd.f32	s13, s13, s14
+ 137:modules/algorithm/trajectory_planning.c ****                 + 3.0f*traj->a_3[i]*t2
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 12
+
+
+ 485              		.loc 1 137 23 view .LVU163
+ 486 00d8 B0EE087A 		vmov.f32	s14, #3.0e+0
+ 487 00dc 25EE077A 		vmul.f32	s14, s10, s14
+ 488              		.loc 1 137 36 view .LVU164
+ 489 00e0 27EE237A 		vmul.f32	s14, s14, s7
+ 490              		.loc 1 137 17 view .LVU165
+ 491 00e4 76EE876A 		vadd.f32	s13, s13, s14
+ 138:modules/algorithm/trajectory_planning.c ****                 + 4.0f*traj->a_4[i]*t3
+ 492              		.loc 1 138 23 view .LVU166
+ 493 00e8 B1EE007A 		vmov.f32	s14, #4.0e+0
+ 494 00ec 25EE877A 		vmul.f32	s14, s11, s14
+ 495              		.loc 1 138 36 view .LVU167
+ 496 00f0 27EE047A 		vmul.f32	s14, s14, s8
+ 497              		.loc 1 138 17 view .LVU168
+ 498 00f4 76EE876A 		vadd.f32	s13, s13, s14
+ 139:modules/algorithm/trajectory_planning.c ****                 + 5.0f*traj->a_5[i]*t4;
+ 499              		.loc 1 139 23 view .LVU169
+ 500 00f8 B1EE047A 		vmov.f32	s14, #5.0e+0
+ 501 00fc 26EE077A 		vmul.f32	s14, s12, s14
+ 502              		.loc 1 139 36 view .LVU170
+ 503 0100 27EE037A 		vmul.f32	s14, s14, s6
+ 504              		.loc 1 139 17 view .LVU171
+ 505 0104 76EE876A 		vadd.f32	s13, s13, s14
+ 135:modules/algorithm/trajectory_planning.c ****                 + 2.0f*traj->a_2[i]*t
+ 506              		.loc 1 135 22 view .LVU172
+ 507 0108 03F11C02 		add	r2, r3, #28
+ 508 010c 04EB8202 		add	r2, r4, r2, lsl #2
+ 509 0110 C2ED016A 		vstr.32	s13, [r2, #4]
+ 140:modules/algorithm/trajectory_planning.c **** 
+ 141:modules/algorithm/trajectory_planning.c ****         traj->acc[i] = 2.0f*traj->a_2[i]
+ 510              		.loc 1 141 9 is_stmt 1 view .LVU173
+ 142:modules/algorithm/trajectory_planning.c ****                 + 6.0f*traj->a_3[i]*t
+ 511              		.loc 1 142 23 is_stmt 0 view .LVU174
+ 512 0114 B1EE087A 		vmov.f32	s14, #6.0e+0
+ 513 0118 25EE075A 		vmul.f32	s10, s10, s14
+ 514              		.loc 1 142 36 view .LVU175
+ 515 011c 25EE245A 		vmul.f32	s10, s10, s9
+ 516              		.loc 1 142 17 view .LVU176
+ 517 0120 77EE857A 		vadd.f32	s15, s15, s10
+ 143:modules/algorithm/trajectory_planning.c ****                 + 12.0f*traj->a_4[i]*t2
+ 518              		.loc 1 143 24 view .LVU177
+ 519 0124 B2EE087A 		vmov.f32	s14, #1.2e+1
+ 520 0128 65EE875A 		vmul.f32	s11, s11, s14
+ 521              		.loc 1 143 37 view .LVU178
+ 522 012c 65EEA35A 		vmul.f32	s11, s11, s7
+ 523              		.loc 1 143 17 view .LVU179
+ 524 0130 77EEA57A 		vadd.f32	s15, s15, s11
+ 144:modules/algorithm/trajectory_planning.c ****                 + 20.0f*traj->a_5[i]*t3;
+ 525              		.loc 1 144 24 view .LVU180
+ 526 0134 B3EE047A 		vmov.f32	s14, #2.0e+1
+ 527 0138 26EE076A 		vmul.f32	s12, s12, s14
+ 528              		.loc 1 144 37 view .LVU181
+ 529 013c 26EE046A 		vmul.f32	s12, s12, s8
+ 530              		.loc 1 144 17 view .LVU182
+ 531 0140 77EE867A 		vadd.f32	s15, s15, s12
+ 141:modules/algorithm/trajectory_planning.c ****                 + 6.0f*traj->a_3[i]*t
+ 532              		.loc 1 141 22 view .LVU183
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 13
+
+
+ 533 0144 03F11E02 		add	r2, r3, #30
+ 534 0148 04EB8202 		add	r2, r4, r2, lsl #2
+ 535 014c C2ED017A 		vstr.32	s15, [r2, #4]
+ 126:modules/algorithm/trajectory_planning.c ****     {
+ 536              		.loc 1 126 35 is_stmt 1 discriminator 3 view .LVU184
+ 537 0150 0133     		adds	r3, r3, #1
+ 538              	.LVL32:
+ 126:modules/algorithm/trajectory_planning.c ****     {
+ 539              		.loc 1 126 35 is_stmt 0 discriminator 3 view .LVU185
+ 540 0152 DBB2     		uxtb	r3, r3
+ 541              	.LVL33:
+ 542              	.L29:
+ 126:modules/algorithm/trajectory_planning.c ****     {
+ 543              		.loc 1 126 27 is_stmt 1 discriminator 1 view .LVU186
+ 544 0154 012B     		cmp	r3, #1
+ 545 0156 7FF67BAF 		bls	.L30
+ 546              	.LVL34:
+ 547              	.L25:
+ 126:modules/algorithm/trajectory_planning.c ****     {
+ 548              		.loc 1 126 27 is_stmt 0 discriminator 1 view .LVU187
+ 549              	.LBE8:
+ 145:modules/algorithm/trajectory_planning.c ****     }
+ 146:modules/algorithm/trajectory_planning.c **** }
+ 550              		.loc 1 146 1 view .LVU188
+ 551 015a 10BD     		pop	{r4, pc}
+ 552              		.loc 1 146 1 view .LVU189
+ 553              		.cfi_endproc
+ 554              	.LFE399:
+ 556              		.text
+ 557              	.Letext0:
+ 558              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 559              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 560              		.file 4 "modules/algorithm/trajectory_planning.h"
+ 561              		.file 5 "bsp/dwt/bsp_dwt.h"
+ARM GAS  C:\WINDOWS\ccNtUuf6.s 			page 14
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 trajectory_planning.c
+C:\WINDOWS\ccNtUuf6.s:20     .text.compute_segment_time:00000000 $t
+C:\WINDOWS\ccNtUuf6.s:26     .text.compute_segment_time:00000000 compute_segment_time
+C:\WINDOWS\ccNtUuf6.s:111    .text.compute_segment_time:0000005c $d
+C:\WINDOWS\ccNtUuf6.s:119    .text.QuinticTrajectory_Init:00000000 $t
+C:\WINDOWS\ccNtUuf6.s:125    .text.QuinticTrajectory_Init:00000000 QuinticTrajectory_Init
+C:\WINDOWS\ccNtUuf6.s:344    .text.QuinticTrajectory_Update:00000000 $t
+C:\WINDOWS\ccNtUuf6.s:350    .text.QuinticTrajectory_Update:00000000 QuinticTrajectory_Update
+
+UNDEFINED SYMBOLS
+DWT_GetDeltaT

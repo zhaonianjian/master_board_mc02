@@ -1,0 +1,2642 @@
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"referee_UI.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/referee/referee_UI.c"
+  19              		.section	.text.UIDelete,"ax",%progbits
+  20              		.align	1
+  21              		.global	UIDelete
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	UIDelete:
+  27              	.LVL0:
+  28              	.LFB404:
+   1:modules/referee/referee_UI.c **** /**
+   2:modules/referee/referee_UI.c ****  * @file referee_UI.C
+   3:modules/referee/referee_UI.c ****  * @author kidneygood (you@domain.com)
+   4:modules/referee/referee_UI.c ****  * @brief
+   5:modules/referee/referee_UI.c ****  * @version 0.1
+   6:modules/referee/referee_UI.c ****  * @date 2023-1-18
+   7:modules/referee/referee_UI.c ****  *
+   8:modules/referee/referee_UI.c ****  * @copyright Copyright (c) 2022
+   9:modules/referee/referee_UI.c ****  *
+  10:modules/referee/referee_UI.c ****  */
+  11:modules/referee/referee_UI.c **** #include "referee_UI.h"
+  12:modules/referee/referee_UI.c **** #include "string.h"
+  13:modules/referee/referee_UI.c **** #include "crc_ref.h"
+  14:modules/referee/referee_UI.c **** #include "stdio.h"
+  15:modules/referee/referee_UI.c **** #include "rm_referee.h"
+  16:modules/referee/referee_UI.c **** 
+  17:modules/referee/referee_UI.c **** // 包序号
+  18:modules/referee/referee_UI.c **** /********************************************删除操作*************************************
+  19:modules/referee/referee_UI.c **** **参数：_id 对应的id结构体
+  20:modules/referee/referee_UI.c **** 		Del_Operate  对应头文件删除操作
+  21:modules/referee/referee_UI.c **** 		Del_Layer    要删除的层 取值0-9
+  22:modules/referee/referee_UI.c **** *****************************************************************************************/
+  23:modules/referee/referee_UI.c **** void UIDelete(referee_id_t *_id, uint8_t Del_Operate, uint8_t Del_Layer)
+  24:modules/referee/referee_UI.c **** {
+  29              		.loc 1 24 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 24 1 is_stmt 0 view .LVU1
+  34 0000 2DE9F843 		push	{r3, r4, r5, r6, r7, r8, r9, lr}
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 2
+
+
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 32
+  37              		.cfi_offset 3, -32
+  38              		.cfi_offset 4, -28
+  39              		.cfi_offset 5, -24
+  40              		.cfi_offset 6, -20
+  41              		.cfi_offset 7, -16
+  42              		.cfi_offset 8, -12
+  43              		.cfi_offset 9, -8
+  44              		.cfi_offset 14, -4
+  45 0004 0546     		mov	r5, r0
+  46 0006 8846     		mov	r8, r1
+  47 0008 1746     		mov	r7, r2
+  25:modules/referee/referee_UI.c **** 	static UI_delete_t UI_delete_data;
+  48              		.loc 1 25 2 is_stmt 1 view .LVU2
+  26:modules/referee/referee_UI.c **** 	uint8_t temp_datalength = Interactive_Data_LEN_Head + UI_Operate_LEN_Del; // 计算交互数据长
+  49              		.loc 1 26 2 view .LVU3
+  50              	.LVL1:
+  27:modules/referee/referee_UI.c **** 
+  28:modules/referee/referee_UI.c **** 	UI_delete_data.FrameHeader.SOF = REFEREE_SOF;
+  51              		.loc 1 28 2 view .LVU4
+  52              		.loc 1 28 33 is_stmt 0 view .LVU5
+  53 000a 1A4C     		ldr	r4, .L3
+  54 000c A523     		movs	r3, #165
+  55 000e 2370     		strb	r3, [r4]
+  29:modules/referee/referee_UI.c **** 	UI_delete_data.FrameHeader.DataLength = temp_datalength;
+  56              		.loc 1 29 2 is_stmt 1 view .LVU6
+  57              		.loc 1 29 40 is_stmt 0 view .LVU7
+  58 0010 4FF00009 		mov	r9, #0
+  59 0014 0823     		movs	r3, #8
+  60 0016 6370     		strb	r3, [r4, #1]
+  61 0018 84F80290 		strb	r9, [r4, #2]
+  30:modules/referee/referee_UI.c **** 	UI_delete_data.FrameHeader.Seq = UI_Seq;
+  62              		.loc 1 30 2 is_stmt 1 view .LVU8
+  63              		.loc 1 30 33 is_stmt 0 view .LVU9
+  64 001c 164E     		ldr	r6, .L3+4
+  65 001e 3378     		ldrb	r3, [r6]	@ zero_extendqisi2
+  66 0020 E370     		strb	r3, [r4, #3]
+  31:modules/referee/referee_UI.c **** 	UI_delete_data.FrameHeader.CRC8 = Get_CRC8_Check_Sum((uint8_t *)&UI_delete_data, LEN_CRC8, 0xFF);
+  67              		.loc 1 31 2 is_stmt 1 view .LVU10
+  68              		.loc 1 31 36 is_stmt 0 view .LVU11
+  69 0022 FF22     		movs	r2, #255
+  70              	.LVL2:
+  71              		.loc 1 31 36 view .LVU12
+  72 0024 0421     		movs	r1, #4
+  73              	.LVL3:
+  74              		.loc 1 31 36 view .LVU13
+  75 0026 2046     		mov	r0, r4
+  76              	.LVL4:
+  77              		.loc 1 31 36 view .LVU14
+  78 0028 FFF7FEFF 		bl	Get_CRC8_Check_Sum
+  79              	.LVL5:
+  80              		.loc 1 31 34 discriminator 1 view .LVU15
+  81 002c 2071     		strb	r0, [r4, #4]
+  32:modules/referee/referee_UI.c **** 
+  33:modules/referee/referee_UI.c **** 	UI_delete_data.CmdID = ID_student_interactive;
+  82              		.loc 1 33 2 is_stmt 1 view .LVU16
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 3
+
+
+  83              		.loc 1 33 23 is_stmt 0 view .LVU17
+  84 002e 0123     		movs	r3, #1
+  85 0030 6371     		strb	r3, [r4, #5]
+  86 0032 0322     		movs	r2, #3
+  87 0034 A271     		strb	r2, [r4, #6]
+  34:modules/referee/referee_UI.c **** 
+  35:modules/referee/referee_UI.c **** 	UI_delete_data.datahead.data_cmd_id = UI_Data_ID_Del;
+  88              		.loc 1 35 2 is_stmt 1 view .LVU18
+  89              		.loc 1 35 38 is_stmt 0 view .LVU19
+  90 0036 84F80790 		strb	r9, [r4, #7]
+  91 003a 2372     		strb	r3, [r4, #8]
+  36:modules/referee/referee_UI.c **** 	UI_delete_data.datahead.receiver_ID = _id->Cilent_ID;
+  92              		.loc 1 36 2 is_stmt 1 view .LVU20
+  93              		.loc 1 36 43 is_stmt 0 view .LVU21
+  94 003c B5F80330 		ldrh	r3, [r5, #3]	@ unaligned
+  95              		.loc 1 36 38 view .LVU22
+  96 0040 A4F80B30 		strh	r3, [r4, #11]	@ unaligned
+  37:modules/referee/referee_UI.c **** 	UI_delete_data.datahead.sender_ID = _id->Robot_ID;
+  97              		.loc 1 37 2 is_stmt 1 view .LVU23
+  98              		.loc 1 37 41 is_stmt 0 view .LVU24
+  99 0044 B5F80130 		ldrh	r3, [r5, #1]	@ unaligned
+ 100              		.loc 1 37 36 view .LVU25
+ 101 0048 A4F80930 		strh	r3, [r4, #9]	@ unaligned
+  38:modules/referee/referee_UI.c **** 
+  39:modules/referee/referee_UI.c **** 	UI_delete_data.Delete_Operate = Del_Operate; // 删除操作
+ 102              		.loc 1 39 2 is_stmt 1 view .LVU26
+ 103              		.loc 1 39 32 is_stmt 0 view .LVU27
+ 104 004c 84F80D80 		strb	r8, [r4, #13]
+  40:modules/referee/referee_UI.c **** 	UI_delete_data.Layer = Del_Layer;
+ 105              		.loc 1 40 2 is_stmt 1 view .LVU28
+ 106              		.loc 1 40 23 is_stmt 0 view .LVU29
+ 107 0050 A773     		strb	r7, [r4, #14]
+  41:modules/referee/referee_UI.c **** 
+  42:modules/referee/referee_UI.c **** 	UI_delete_data.frametail = Get_CRC16_Check_Sum((uint8_t *)&UI_delete_data, LEN_HEADER + LEN_CMDID 
+ 108              		.loc 1 42 2 is_stmt 1 view .LVU30
+ 109              		.loc 1 42 29 is_stmt 0 view .LVU31
+ 110 0052 4FF6FF72 		movw	r2, #65535
+ 111 0056 0F21     		movs	r1, #15
+ 112 0058 2046     		mov	r0, r4
+ 113 005a FFF7FEFF 		bl	Get_CRC16_Check_Sum
+ 114              	.LVL6:
+ 115              		.loc 1 42 27 discriminator 1 view .LVU32
+ 116 005e A4F80F00 		strh	r0, [r4, #15]	@ unaligned
+  43:modules/referee/referee_UI.c **** 	/* 填入0xFFFF,关于crc校验 */
+  44:modules/referee/referee_UI.c **** 
+  45:modules/referee/referee_UI.c **** 	RefereeSend((uint8_t *)&UI_delete_data, LEN_HEADER + LEN_CMDID + temp_datalength + LEN_TAIL); // �
+ 117              		.loc 1 45 2 is_stmt 1 view .LVU33
+ 118 0062 1121     		movs	r1, #17
+ 119 0064 2046     		mov	r0, r4
+ 120 0066 FFF7FEFF 		bl	RefereeSend
+ 121              	.LVL7:
+  46:modules/referee/referee_UI.c **** 
+  47:modules/referee/referee_UI.c **** 	UI_Seq++; // 包序号+1
+ 122              		.loc 1 47 2 view .LVU34
+ 123              		.loc 1 47 8 is_stmt 0 view .LVU35
+ 124 006a 3378     		ldrb	r3, [r6]	@ zero_extendqisi2
+ 125 006c 0133     		adds	r3, r3, #1
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 4
+
+
+ 126 006e 3370     		strb	r3, [r6]
+  48:modules/referee/referee_UI.c **** }
+ 127              		.loc 1 48 1 view .LVU36
+ 128 0070 BDE8F883 		pop	{r3, r4, r5, r6, r7, r8, r9, pc}
+ 129              	.LVL8:
+ 130              	.L4:
+ 131              		.loc 1 48 1 view .LVU37
+ 132              		.align	2
+ 133              	.L3:
+ 134 0074 00000000 		.word	UI_delete_data.2
+ 135 0078 00000000 		.word	UI_Seq
+ 136              		.cfi_endproc
+ 137              	.LFE404:
+ 139              		.section	.text.UILineDraw,"ax",%progbits
+ 140              		.align	1
+ 141              		.global	UILineDraw
+ 142              		.syntax unified
+ 143              		.thumb
+ 144              		.thumb_func
+ 146              	UILineDraw:
+ 147              	.LVL9:
+ 148              	.LFB405:
+  49:modules/referee/referee_UI.c **** /************************************************绘制直线**************************************
+  50:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+  51:modules/referee/referee_UI.c **** 		graphname[3]   图片名称，用于标识更改
+  52:modules/referee/referee_UI.c **** 		Graph_Operate   图片操作，见头文件
+  53:modules/referee/referee_UI.c **** 		Graph_Layer    图层0-9
+  54:modules/referee/referee_UI.c **** 		Graph_Color    图形颜色
+  55:modules/referee/referee_UI.c **** 		Graph_Width    图形线宽
+  56:modules/referee/referee_UI.c **** 		Start_x、Start_y  起点xy坐标
+  57:modules/referee/referee_UI.c **** 		End_x、End_y   终点xy坐标
+  58:modules/referee/referee_UI.c **** ***************************************************************************************************
+  59:modules/referee/referee_UI.c **** 
+  60:modules/referee/referee_UI.c **** void UILineDraw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Laye
+  61:modules/referee/referee_UI.c **** 				uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, uint32_t End_x, uint32_t End_y)
+  62:modules/referee/referee_UI.c **** {
+ 149              		.loc 1 62 1 is_stmt 1 view -0
+ 150              		.cfi_startproc
+ 151              		@ args = 24, pretend = 0, frame = 0
+ 152              		@ frame_needed = 0, uses_anonymous_args = 0
+ 153              		.loc 1 62 1 is_stmt 0 view .LVU39
+ 154 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+ 155              	.LCFI1:
+ 156              		.cfi_def_cfa_offset 28
+ 157              		.cfi_offset 4, -28
+ 158              		.cfi_offset 5, -24
+ 159              		.cfi_offset 6, -20
+ 160              		.cfi_offset 7, -16
+ 161              		.cfi_offset 8, -12
+ 162              		.cfi_offset 9, -8
+ 163              		.cfi_offset 14, -4
+ 164 0004 8846     		mov	r8, r1
+ 165 0006 DDF820E0 		ldr	lr, [sp, #32]
+ 166 000a 0999     		ldr	r1, [sp, #36]
+ 167              	.LVL10:
+ 168              		.loc 1 62 1 view .LVU40
+ 169 000c 0A9F     		ldr	r7, [sp, #40]
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 5
+
+
+ 170 000e 0B9E     		ldr	r6, [sp, #44]
+ 171 0010 0C9D     		ldr	r5, [sp, #48]
+  63:modules/referee/referee_UI.c **** 	int i;
+ 172              		.loc 1 63 2 is_stmt 1 view .LVU41
+  64:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++) // 填充至‘0’为止
+ 173              		.loc 1 64 2 view .LVU42
+ 174              	.LVL11:
+ 175              		.loc 1 64 9 is_stmt 0 view .LVU43
+ 176 0012 4FF0000C 		mov	ip, #0
+ 177              		.loc 1 64 2 view .LVU44
+ 178 0016 05E0     		b	.L6
+ 179              	.LVL12:
+ 180              	.L8:
+  65:modules/referee/referee_UI.c **** 	{
+  66:modules/referee/referee_UI.c **** 		graph->graphic_name[2 - i] = graphname[i]; // 按内存地址增大方向填充，所以会有i�
+ 181              		.loc 1 66 3 is_stmt 1 view .LVU45
+ 182              		.loc 1 66 25 is_stmt 0 view .LVU46
+ 183 0018 CCF10209 		rsb	r9, ip, #2
+ 184              		.loc 1 66 30 view .LVU47
+ 185 001c 00F80940 		strb	r4, [r0, r9]
+  64:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++) // 填充至‘0’为止
+ 186              		.loc 1 64 46 is_stmt 1 discriminator 4 view .LVU48
+ 187 0020 0CF1010C 		add	ip, ip, #1
+ 188              	.LVL13:
+ 189              	.L6:
+  64:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++) // 填充至‘0’为止
+ 190              		.loc 1 64 20 discriminator 1 view .LVU49
+ 191 0024 BCF1020F 		cmp	ip, #2
+ 192 0028 03DC     		bgt	.L7
+  64:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++) // 填充至‘0’为止
+ 193              		.loc 1 64 32 is_stmt 0 discriminator 3 view .LVU50
+ 194 002a 18F80C40 		ldrb	r4, [r8, ip]	@ zero_extendqisi2
+  64:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++) // 填充至‘0’为止
+ 195              		.loc 1 64 20 discriminator 3 view .LVU51
+ 196 002e 002C     		cmp	r4, #0
+ 197 0030 F2D1     		bne	.L8
+ 198              	.L7:
+  67:modules/referee/referee_UI.c **** 	}
+  68:modules/referee/referee_UI.c **** 
+  69:modules/referee/referee_UI.c **** 	graph->operate_tpye = Graph_Operate;
+ 199              		.loc 1 69 2 is_stmt 1 view .LVU52
+ 200              		.loc 1 69 22 is_stmt 0 view .LVU53
+ 201 0032 C478     		ldrb	r4, [r0, #3]	@ zero_extendqisi2
+ 202 0034 62F30204 		bfi	r4, r2, #0, #3
+ 203 0038 C470     		strb	r4, [r0, #3]
+  70:modules/referee/referee_UI.c **** 	graph->graphic_tpye = UI_Graph_Line;
+ 204              		.loc 1 70 2 is_stmt 1 view .LVU54
+ 205              		.loc 1 70 22 is_stmt 0 view .LVU55
+ 206 003a E2B2     		uxtb	r2, r4
+ 207              	.LVL14:
+ 208              		.loc 1 70 22 view .LVU56
+ 209 003c 22F03802 		bic	r2, r2, #56
+ 210 0040 C270     		strb	r2, [r0, #3]
+  71:modules/referee/referee_UI.c **** 	graph->layer = Graph_Layer;
+ 211              		.loc 1 71 2 is_stmt 1 view .LVU57
+ 212              		.loc 1 71 15 is_stmt 0 view .LVU58
+ 213 0042 03F00304 		and	r4, r3, #3
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 6
+
+
+ 214 0046 D2B2     		uxtb	r2, r2
+ 215 0048 02F03F02 		and	r2, r2, #63
+ 216 004c 42EA8412 		orr	r2, r2, r4, lsl #6
+ 217 0050 C270     		strb	r2, [r0, #3]
+ 218              	.LVL15:
+ 219              		.loc 1 71 15 view .LVU59
+ 220 0052 C3F38102 		ubfx	r2, r3, #2, #2
+ 221 0056 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 222              	.LVL16:
+ 223              		.loc 1 71 15 view .LVU60
+ 224 0058 23F00303 		bic	r3, r3, #3
+ 225 005c 1343     		orrs	r3, r3, r2
+ 226 005e 0371     		strb	r3, [r0, #4]
+  72:modules/referee/referee_UI.c **** 	graph->color = Graph_Color;
+ 227              		.loc 1 72 2 is_stmt 1 view .LVU61
+ 228              		.loc 1 72 15 is_stmt 0 view .LVU62
+ 229 0060 DBB2     		uxtb	r3, r3
+ 230 0062 079A     		ldr	r2, [sp, #28]
+ 231 0064 62F38503 		bfi	r3, r2, #2, #4
+ 232              	.LVL17:
+ 233              		.loc 1 72 15 view .LVU63
+ 234 0068 0371     		strb	r3, [r0, #4]
+  73:modules/referee/referee_UI.c **** 
+  74:modules/referee/referee_UI.c **** 	graph->start_angle = 0;
+ 235              		.loc 1 74 2 is_stmt 1 view .LVU64
+ 236              		.loc 1 74 21 is_stmt 0 view .LVU65
+ 237 006a DBB2     		uxtb	r3, r3
+ 238 006c 03F03F03 		and	r3, r3, #63
+ 239 0070 0371     		strb	r3, [r0, #4]
+ 240 0072 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 241 0074 23F07F03 		bic	r3, r3, #127
+ 242 0078 4371     		strb	r3, [r0, #5]
+  75:modules/referee/referee_UI.c **** 	graph->end_angle = 0;
+ 243              		.loc 1 75 2 is_stmt 1 view .LVU66
+ 244              		.loc 1 75 19 is_stmt 0 view .LVU67
+ 245 007a DBB2     		uxtb	r3, r3
+ 246 007c 03F07F03 		and	r3, r3, #127
+ 247 0080 4371     		strb	r3, [r0, #5]
+ 248 0082 0022     		movs	r2, #0
+ 249 0084 8271     		strb	r2, [r0, #6]
+  76:modules/referee/referee_UI.c **** 	graph->width = Graph_Width;
+ 250              		.loc 1 76 2 is_stmt 1 view .LVU68
+ 251              		.loc 1 76 15 is_stmt 0 view .LVU69
+ 252 0086 80F807E0 		strb	lr, [r0, #7]
+ 253 008a CEF3012E 		ubfx	lr, lr, #8, #2
+ 254 008e 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ 255 0090 23F00303 		bic	r3, r3, #3
+ 256 0094 43EA0E03 		orr	r3, r3, lr
+ 257 0098 0372     		strb	r3, [r0, #8]
+  77:modules/referee/referee_UI.c **** 	graph->start_x = Start_x;
+ 258              		.loc 1 77 2 is_stmt 1 view .LVU70
+ 259              		.loc 1 77 17 is_stmt 0 view .LVU71
+ 260 009a 01F03F04 		and	r4, r1, #63
+ 261 009e DBB2     		uxtb	r3, r3
+ 262 00a0 03F00303 		and	r3, r3, #3
+ 263 00a4 43EA8403 		orr	r3, r3, r4, lsl #2
+ 264 00a8 0372     		strb	r3, [r0, #8]
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 7
+
+
+ 265 00aa C1F38411 		ubfx	r1, r1, #6, #5
+ 266 00ae 437A     		ldrb	r3, [r0, #9]	@ zero_extendqisi2
+ 267 00b0 23F01F03 		bic	r3, r3, #31
+ 268 00b4 0B43     		orrs	r3, r3, r1
+ 269 00b6 4372     		strb	r3, [r0, #9]
+  78:modules/referee/referee_UI.c **** 	graph->start_y = Start_y;
+ 270              		.loc 1 78 2 is_stmt 1 view .LVU72
+ 271              		.loc 1 78 17 is_stmt 0 view .LVU73
+ 272 00b8 07F00701 		and	r1, r7, #7
+ 273 00bc DBB2     		uxtb	r3, r3
+ 274 00be 03F01F03 		and	r3, r3, #31
+ 275 00c2 43EA4113 		orr	r3, r3, r1, lsl #5
+ 276 00c6 4372     		strb	r3, [r0, #9]
+ 277 00c8 C7F3C707 		ubfx	r7, r7, #3, #8
+ 278 00cc 8772     		strb	r7, [r0, #10]
+  79:modules/referee/referee_UI.c **** 	graph->radius = 0;
+ 279              		.loc 1 79 2 is_stmt 1 view .LVU74
+ 280              		.loc 1 79 16 is_stmt 0 view .LVU75
+ 281 00ce C272     		strb	r2, [r0, #11]
+ 282 00d0 037B     		ldrb	r3, [r0, #12]	@ zero_extendqisi2
+ 283 00d2 23F00303 		bic	r3, r3, #3
+ 284 00d6 0373     		strb	r3, [r0, #12]
+  80:modules/referee/referee_UI.c **** 	graph->end_x = End_x;
+ 285              		.loc 1 80 2 is_stmt 1 view .LVU76
+ 286              		.loc 1 80 15 is_stmt 0 view .LVU77
+ 287 00d8 06F03F02 		and	r2, r6, #63
+ 288 00dc DBB2     		uxtb	r3, r3
+ 289 00de 03F00303 		and	r3, r3, #3
+ 290 00e2 43EA8203 		orr	r3, r3, r2, lsl #2
+ 291 00e6 0373     		strb	r3, [r0, #12]
+ 292 00e8 C6F38416 		ubfx	r6, r6, #6, #5
+ 293 00ec 437B     		ldrb	r3, [r0, #13]	@ zero_extendqisi2
+ 294 00ee 23F01F03 		bic	r3, r3, #31
+ 295 00f2 3343     		orrs	r3, r3, r6
+ 296 00f4 4373     		strb	r3, [r0, #13]
+  81:modules/referee/referee_UI.c **** 	graph->end_y = End_y;
+ 297              		.loc 1 81 2 is_stmt 1 view .LVU78
+ 298              		.loc 1 81 15 is_stmt 0 view .LVU79
+ 299 00f6 05F00702 		and	r2, r5, #7
+ 300 00fa DBB2     		uxtb	r3, r3
+ 301 00fc 03F01F03 		and	r3, r3, #31
+ 302 0100 43EA4213 		orr	r3, r3, r2, lsl #5
+ 303 0104 4373     		strb	r3, [r0, #13]
+ 304 0106 C5F3C705 		ubfx	r5, r5, #3, #8
+ 305 010a 8573     		strb	r5, [r0, #14]
+  82:modules/referee/referee_UI.c **** }
+ 306              		.loc 1 82 1 view .LVU80
+ 307 010c BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 308              		.loc 1 82 1 view .LVU81
+ 309              		.cfi_endproc
+ 310              	.LFE405:
+ 312              		.section	.text.UIRectangleDraw,"ax",%progbits
+ 313              		.align	1
+ 314              		.global	UIRectangleDraw
+ 315              		.syntax unified
+ 316              		.thumb
+ 317              		.thumb_func
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 8
+
+
+ 319              	UIRectangleDraw:
+ 320              	.LVL18:
+ 321              	.LFB406:
+  83:modules/referee/referee_UI.c **** 
+  84:modules/referee/referee_UI.c **** /************************************************绘制矩形**************************************
+  85:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+  86:modules/referee/referee_UI.c **** 		graphname[3]   图片名称，用于标识更改
+  87:modules/referee/referee_UI.c **** 		Graph_Operate   图片操作，见头文件
+  88:modules/referee/referee_UI.c **** 		Graph_Layer    图层0-9
+  89:modules/referee/referee_UI.c **** 		Graph_Color    图形颜色
+  90:modules/referee/referee_UI.c **** 		Graph_Width    图形线宽
+  91:modules/referee/referee_UI.c **** 		Start_x、Start_y    起点xy坐标
+  92:modules/referee/referee_UI.c **** 		End_x、End_y        对角顶点xy坐标
+  93:modules/referee/referee_UI.c **** ***************************************************************************************************
+  94:modules/referee/referee_UI.c **** void UIRectangleDraw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph
+  95:modules/referee/referee_UI.c **** 					 uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, uint32_t End_x, uint32_t End_y)
+  96:modules/referee/referee_UI.c **** {
+ 322              		.loc 1 96 1 is_stmt 1 view -0
+ 323              		.cfi_startproc
+ 324              		@ args = 24, pretend = 0, frame = 0
+ 325              		@ frame_needed = 0, uses_anonymous_args = 0
+ 326              		.loc 1 96 1 is_stmt 0 view .LVU83
+ 327 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+ 328              	.LCFI2:
+ 329              		.cfi_def_cfa_offset 28
+ 330              		.cfi_offset 4, -28
+ 331              		.cfi_offset 5, -24
+ 332              		.cfi_offset 6, -20
+ 333              		.cfi_offset 7, -16
+ 334              		.cfi_offset 8, -12
+ 335              		.cfi_offset 9, -8
+ 336              		.cfi_offset 14, -4
+ 337 0004 8846     		mov	r8, r1
+ 338 0006 DDF820E0 		ldr	lr, [sp, #32]
+ 339 000a 0999     		ldr	r1, [sp, #36]
+ 340              	.LVL19:
+ 341              		.loc 1 96 1 view .LVU84
+ 342 000c 0A9F     		ldr	r7, [sp, #40]
+ 343 000e 0B9E     		ldr	r6, [sp, #44]
+ 344 0010 0C9D     		ldr	r5, [sp, #48]
+  97:modules/referee/referee_UI.c **** 	int i;
+ 345              		.loc 1 97 2 is_stmt 1 view .LVU85
+  98:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 346              		.loc 1 98 2 view .LVU86
+ 347              	.LVL20:
+ 348              		.loc 1 98 9 is_stmt 0 view .LVU87
+ 349 0012 4FF0000C 		mov	ip, #0
+ 350              		.loc 1 98 2 view .LVU88
+ 351 0016 05E0     		b	.L11
+ 352              	.LVL21:
+ 353              	.L13:
+  99:modules/referee/referee_UI.c **** 	{
+ 100:modules/referee/referee_UI.c **** 		graph->graphic_name[2 - i] = graphname[i];
+ 354              		.loc 1 100 3 is_stmt 1 view .LVU89
+ 355              		.loc 1 100 25 is_stmt 0 view .LVU90
+ 356 0018 CCF10209 		rsb	r9, ip, #2
+ 357              		.loc 1 100 30 view .LVU91
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 9
+
+
+ 358 001c 00F80940 		strb	r4, [r0, r9]
+  98:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 359              		.loc 1 98 46 is_stmt 1 discriminator 4 view .LVU92
+ 360 0020 0CF1010C 		add	ip, ip, #1
+ 361              	.LVL22:
+ 362              	.L11:
+  98:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 363              		.loc 1 98 20 discriminator 1 view .LVU93
+ 364 0024 BCF1020F 		cmp	ip, #2
+ 365 0028 03DC     		bgt	.L12
+  98:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 366              		.loc 1 98 32 is_stmt 0 discriminator 3 view .LVU94
+ 367 002a 18F80C40 		ldrb	r4, [r8, ip]	@ zero_extendqisi2
+  98:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 368              		.loc 1 98 20 discriminator 3 view .LVU95
+ 369 002e 002C     		cmp	r4, #0
+ 370 0030 F2D1     		bne	.L13
+ 371              	.L12:
+ 101:modules/referee/referee_UI.c **** 	}
+ 102:modules/referee/referee_UI.c **** 
+ 103:modules/referee/referee_UI.c **** 	graph->graphic_tpye = UI_Graph_Rectangle;
+ 372              		.loc 1 103 2 is_stmt 1 view .LVU96
+ 373              		.loc 1 103 22 is_stmt 0 view .LVU97
+ 374 0032 C478     		ldrb	r4, [r0, #3]	@ zero_extendqisi2
+ 375 0034 4FF0010C 		mov	ip, #1
+ 376              	.LVL23:
+ 377              		.loc 1 103 22 view .LVU98
+ 378 0038 6CF3C504 		bfi	r4, ip, #3, #3
+ 379 003c C470     		strb	r4, [r0, #3]
+ 104:modules/referee/referee_UI.c **** 	graph->operate_tpye = Graph_Operate;
+ 380              		.loc 1 104 2 is_stmt 1 view .LVU99
+ 381              		.loc 1 104 22 is_stmt 0 view .LVU100
+ 382 003e E4B2     		uxtb	r4, r4
+ 383 0040 62F30204 		bfi	r4, r2, #0, #3
+ 384 0044 C470     		strb	r4, [r0, #3]
+ 105:modules/referee/referee_UI.c **** 	graph->layer = Graph_Layer;
+ 385              		.loc 1 105 2 is_stmt 1 view .LVU101
+ 386              		.loc 1 105 15 is_stmt 0 view .LVU102
+ 387 0046 03F00304 		and	r4, r3, #3
+ 388 004a C278     		ldrb	r2, [r0, #3]	@ zero_extendqisi2
+ 389              	.LVL24:
+ 390              		.loc 1 105 15 view .LVU103
+ 391 004c 02F03F02 		and	r2, r2, #63
+ 392 0050 42EA8412 		orr	r2, r2, r4, lsl #6
+ 393 0054 C270     		strb	r2, [r0, #3]
+ 394              	.LVL25:
+ 395              		.loc 1 105 15 view .LVU104
+ 396 0056 C3F38102 		ubfx	r2, r3, #2, #2
+ 397 005a 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 398              	.LVL26:
+ 399              		.loc 1 105 15 view .LVU105
+ 400 005c 23F00303 		bic	r3, r3, #3
+ 401 0060 1343     		orrs	r3, r3, r2
+ 402 0062 0371     		strb	r3, [r0, #4]
+ 106:modules/referee/referee_UI.c **** 	graph->color = Graph_Color;
+ 403              		.loc 1 106 2 is_stmt 1 view .LVU106
+ 404              		.loc 1 106 15 is_stmt 0 view .LVU107
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 10
+
+
+ 405 0064 DBB2     		uxtb	r3, r3
+ 406 0066 079A     		ldr	r2, [sp, #28]
+ 407 0068 62F38503 		bfi	r3, r2, #2, #4
+ 408              	.LVL27:
+ 409              		.loc 1 106 15 view .LVU108
+ 410 006c 0371     		strb	r3, [r0, #4]
+ 107:modules/referee/referee_UI.c **** 
+ 108:modules/referee/referee_UI.c **** 	graph->start_angle = 0;
+ 411              		.loc 1 108 2 is_stmt 1 view .LVU109
+ 412              		.loc 1 108 21 is_stmt 0 view .LVU110
+ 413 006e DBB2     		uxtb	r3, r3
+ 414 0070 03F03F03 		and	r3, r3, #63
+ 415 0074 0371     		strb	r3, [r0, #4]
+ 416 0076 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 417 0078 23F07F03 		bic	r3, r3, #127
+ 418 007c 4371     		strb	r3, [r0, #5]
+ 109:modules/referee/referee_UI.c **** 	graph->end_angle = 0;
+ 419              		.loc 1 109 2 is_stmt 1 view .LVU111
+ 420              		.loc 1 109 19 is_stmt 0 view .LVU112
+ 421 007e DBB2     		uxtb	r3, r3
+ 422 0080 03F07F03 		and	r3, r3, #127
+ 423 0084 4371     		strb	r3, [r0, #5]
+ 424 0086 0022     		movs	r2, #0
+ 425 0088 8271     		strb	r2, [r0, #6]
+ 110:modules/referee/referee_UI.c **** 	graph->width = Graph_Width;
+ 426              		.loc 1 110 2 is_stmt 1 view .LVU113
+ 427              		.loc 1 110 15 is_stmt 0 view .LVU114
+ 428 008a 80F807E0 		strb	lr, [r0, #7]
+ 429 008e CEF3012E 		ubfx	lr, lr, #8, #2
+ 430 0092 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ 431 0094 23F00303 		bic	r3, r3, #3
+ 432 0098 43EA0E03 		orr	r3, r3, lr
+ 433 009c 0372     		strb	r3, [r0, #8]
+ 111:modules/referee/referee_UI.c **** 	graph->start_x = Start_x;
+ 434              		.loc 1 111 2 is_stmt 1 view .LVU115
+ 435              		.loc 1 111 17 is_stmt 0 view .LVU116
+ 436 009e 01F03F04 		and	r4, r1, #63
+ 437 00a2 DBB2     		uxtb	r3, r3
+ 438 00a4 03F00303 		and	r3, r3, #3
+ 439 00a8 43EA8403 		orr	r3, r3, r4, lsl #2
+ 440 00ac 0372     		strb	r3, [r0, #8]
+ 441 00ae C1F38411 		ubfx	r1, r1, #6, #5
+ 442 00b2 437A     		ldrb	r3, [r0, #9]	@ zero_extendqisi2
+ 443 00b4 23F01F03 		bic	r3, r3, #31
+ 444 00b8 0B43     		orrs	r3, r3, r1
+ 445 00ba 4372     		strb	r3, [r0, #9]
+ 112:modules/referee/referee_UI.c **** 	graph->start_y = Start_y;
+ 446              		.loc 1 112 2 is_stmt 1 view .LVU117
+ 447              		.loc 1 112 17 is_stmt 0 view .LVU118
+ 448 00bc 07F00701 		and	r1, r7, #7
+ 449 00c0 DBB2     		uxtb	r3, r3
+ 450 00c2 03F01F03 		and	r3, r3, #31
+ 451 00c6 43EA4113 		orr	r3, r3, r1, lsl #5
+ 452 00ca 4372     		strb	r3, [r0, #9]
+ 453 00cc C7F3C707 		ubfx	r7, r7, #3, #8
+ 454 00d0 8772     		strb	r7, [r0, #10]
+ 113:modules/referee/referee_UI.c **** 	graph->radius = 0;
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 11
+
+
+ 455              		.loc 1 113 2 is_stmt 1 view .LVU119
+ 456              		.loc 1 113 16 is_stmt 0 view .LVU120
+ 457 00d2 C272     		strb	r2, [r0, #11]
+ 458 00d4 037B     		ldrb	r3, [r0, #12]	@ zero_extendqisi2
+ 459 00d6 23F00303 		bic	r3, r3, #3
+ 460 00da 0373     		strb	r3, [r0, #12]
+ 114:modules/referee/referee_UI.c **** 	graph->end_x = End_x;
+ 461              		.loc 1 114 2 is_stmt 1 view .LVU121
+ 462              		.loc 1 114 15 is_stmt 0 view .LVU122
+ 463 00dc 06F03F02 		and	r2, r6, #63
+ 464 00e0 DBB2     		uxtb	r3, r3
+ 465 00e2 03F00303 		and	r3, r3, #3
+ 466 00e6 43EA8203 		orr	r3, r3, r2, lsl #2
+ 467 00ea 0373     		strb	r3, [r0, #12]
+ 468 00ec C6F38416 		ubfx	r6, r6, #6, #5
+ 469 00f0 437B     		ldrb	r3, [r0, #13]	@ zero_extendqisi2
+ 470 00f2 23F01F03 		bic	r3, r3, #31
+ 471 00f6 3343     		orrs	r3, r3, r6
+ 472 00f8 4373     		strb	r3, [r0, #13]
+ 115:modules/referee/referee_UI.c **** 	graph->end_y = End_y;
+ 473              		.loc 1 115 2 is_stmt 1 view .LVU123
+ 474              		.loc 1 115 15 is_stmt 0 view .LVU124
+ 475 00fa 05F00702 		and	r2, r5, #7
+ 476 00fe DBB2     		uxtb	r3, r3
+ 477 0100 03F01F03 		and	r3, r3, #31
+ 478 0104 43EA4213 		orr	r3, r3, r2, lsl #5
+ 479 0108 4373     		strb	r3, [r0, #13]
+ 480 010a C5F3C705 		ubfx	r5, r5, #3, #8
+ 481 010e 8573     		strb	r5, [r0, #14]
+ 116:modules/referee/referee_UI.c **** }
+ 482              		.loc 1 116 1 view .LVU125
+ 483 0110 BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 484              		.loc 1 116 1 view .LVU126
+ 485              		.cfi_endproc
+ 486              	.LFE406:
+ 488              		.section	.text.UICircleDraw,"ax",%progbits
+ 489              		.align	1
+ 490              		.global	UICircleDraw
+ 491              		.syntax unified
+ 492              		.thumb
+ 493              		.thumb_func
+ 495              	UICircleDraw:
+ 496              	.LVL28:
+ 497              	.LFB407:
+ 117:modules/referee/referee_UI.c **** 
+ 118:modules/referee/referee_UI.c **** /************************************************绘制整圆**************************************
+ 119:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+ 120:modules/referee/referee_UI.c **** 		graphname[3]   图片名称，用于标识更改
+ 121:modules/referee/referee_UI.c **** 		Graph_Operate   图片操作，见头文件
+ 122:modules/referee/referee_UI.c **** 		Graph_Layer    图层0-9
+ 123:modules/referee/referee_UI.c **** 		Graph_Color    图形颜色
+ 124:modules/referee/referee_UI.c **** 		Graph_Width    图形线宽
+ 125:modules/referee/referee_UI.c **** 		Start_x、Start_y    圆心xy坐标
+ 126:modules/referee/referee_UI.c **** 		Graph_Radius  圆形半径
+ 127:modules/referee/referee_UI.c **** ***************************************************************************************************
+ 128:modules/referee/referee_UI.c **** 
+ 129:modules/referee/referee_UI.c **** void UICircleDraw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_La
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 12
+
+
+ 130:modules/referee/referee_UI.c **** 				  uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, uint32_t Graph_Radius)
+ 131:modules/referee/referee_UI.c **** {
+ 498              		.loc 1 131 1 is_stmt 1 view -0
+ 499              		.cfi_startproc
+ 500              		@ args = 20, pretend = 0, frame = 0
+ 501              		@ frame_needed = 0, uses_anonymous_args = 0
+ 502              		.loc 1 131 1 is_stmt 0 view .LVU128
+ 503 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 504              	.LCFI3:
+ 505              		.cfi_def_cfa_offset 24
+ 506              		.cfi_offset 4, -24
+ 507              		.cfi_offset 5, -20
+ 508              		.cfi_offset 6, -16
+ 509              		.cfi_offset 7, -12
+ 510              		.cfi_offset 8, -8
+ 511              		.cfi_offset 14, -4
+ 512 0004 8E46     		mov	lr, r1
+ 513 0006 0799     		ldr	r1, [sp, #28]
+ 514              	.LVL29:
+ 515              		.loc 1 131 1 view .LVU129
+ 516 0008 089F     		ldr	r7, [sp, #32]
+ 517 000a 099E     		ldr	r6, [sp, #36]
+ 518 000c 0A9D     		ldr	r5, [sp, #40]
+ 132:modules/referee/referee_UI.c **** 	int i;
+ 519              		.loc 1 132 2 is_stmt 1 view .LVU130
+ 133:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 520              		.loc 1 133 2 view .LVU131
+ 521              	.LVL30:
+ 522              		.loc 1 133 9 is_stmt 0 view .LVU132
+ 523 000e 4FF0000C 		mov	ip, #0
+ 524              		.loc 1 133 2 view .LVU133
+ 525 0012 05E0     		b	.L16
+ 526              	.LVL31:
+ 527              	.L18:
+ 134:modules/referee/referee_UI.c **** 	{
+ 135:modules/referee/referee_UI.c **** 		graph->graphic_name[2 - i] = graphname[i];
+ 528              		.loc 1 135 3 is_stmt 1 view .LVU134
+ 529              		.loc 1 135 25 is_stmt 0 view .LVU135
+ 530 0014 CCF10208 		rsb	r8, ip, #2
+ 531              		.loc 1 135 30 view .LVU136
+ 532 0018 00F80840 		strb	r4, [r0, r8]
+ 133:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 533              		.loc 1 133 46 is_stmt 1 discriminator 4 view .LVU137
+ 534 001c 0CF1010C 		add	ip, ip, #1
+ 535              	.LVL32:
+ 536              	.L16:
+ 133:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 537              		.loc 1 133 20 discriminator 1 view .LVU138
+ 538 0020 BCF1020F 		cmp	ip, #2
+ 539 0024 03DC     		bgt	.L17
+ 133:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 540              		.loc 1 133 32 is_stmt 0 discriminator 3 view .LVU139
+ 541 0026 1EF80C40 		ldrb	r4, [lr, ip]	@ zero_extendqisi2
+ 133:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 542              		.loc 1 133 20 discriminator 3 view .LVU140
+ 543 002a 002C     		cmp	r4, #0
+ 544 002c F2D1     		bne	.L18
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 13
+
+
+ 545              	.L17:
+ 136:modules/referee/referee_UI.c **** 	}
+ 137:modules/referee/referee_UI.c **** 
+ 138:modules/referee/referee_UI.c **** 	graph->graphic_tpye = UI_Graph_Circle;
+ 546              		.loc 1 138 2 is_stmt 1 view .LVU141
+ 547              		.loc 1 138 22 is_stmt 0 view .LVU142
+ 548 002e C478     		ldrb	r4, [r0, #3]	@ zero_extendqisi2
+ 549 0030 4FF0020C 		mov	ip, #2
+ 550              	.LVL33:
+ 551              		.loc 1 138 22 view .LVU143
+ 552 0034 6CF3C504 		bfi	r4, ip, #3, #3
+ 553 0038 C470     		strb	r4, [r0, #3]
+ 139:modules/referee/referee_UI.c **** 	graph->operate_tpye = Graph_Operate;
+ 554              		.loc 1 139 2 is_stmt 1 view .LVU144
+ 555              		.loc 1 139 22 is_stmt 0 view .LVU145
+ 556 003a E4B2     		uxtb	r4, r4
+ 557 003c 62F30204 		bfi	r4, r2, #0, #3
+ 558 0040 C470     		strb	r4, [r0, #3]
+ 140:modules/referee/referee_UI.c **** 	graph->layer = Graph_Layer;
+ 559              		.loc 1 140 2 is_stmt 1 view .LVU146
+ 560              		.loc 1 140 15 is_stmt 0 view .LVU147
+ 561 0042 03F00304 		and	r4, r3, #3
+ 562 0046 C278     		ldrb	r2, [r0, #3]	@ zero_extendqisi2
+ 563              	.LVL34:
+ 564              		.loc 1 140 15 view .LVU148
+ 565 0048 02F03F02 		and	r2, r2, #63
+ 566 004c 42EA8412 		orr	r2, r2, r4, lsl #6
+ 567 0050 C270     		strb	r2, [r0, #3]
+ 568              	.LVL35:
+ 569              		.loc 1 140 15 view .LVU149
+ 570 0052 C3F38102 		ubfx	r2, r3, #2, #2
+ 571 0056 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 572              	.LVL36:
+ 573              		.loc 1 140 15 view .LVU150
+ 574 0058 23F00303 		bic	r3, r3, #3
+ 575 005c 1343     		orrs	r3, r3, r2
+ 576 005e 0371     		strb	r3, [r0, #4]
+ 141:modules/referee/referee_UI.c **** 	graph->color = Graph_Color;
+ 577              		.loc 1 141 2 is_stmt 1 view .LVU151
+ 578              		.loc 1 141 15 is_stmt 0 view .LVU152
+ 579 0060 DBB2     		uxtb	r3, r3
+ 580 0062 069A     		ldr	r2, [sp, #24]
+ 581 0064 62F38503 		bfi	r3, r2, #2, #4
+ 582              	.LVL37:
+ 583              		.loc 1 141 15 view .LVU153
+ 584 0068 0371     		strb	r3, [r0, #4]
+ 142:modules/referee/referee_UI.c **** 
+ 143:modules/referee/referee_UI.c **** 	graph->start_angle = 0;
+ 585              		.loc 1 143 2 is_stmt 1 view .LVU154
+ 586              		.loc 1 143 21 is_stmt 0 view .LVU155
+ 587 006a DBB2     		uxtb	r3, r3
+ 588 006c 03F03F03 		and	r3, r3, #63
+ 589 0070 0371     		strb	r3, [r0, #4]
+ 590 0072 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 591 0074 23F07F03 		bic	r3, r3, #127
+ 592 0078 4371     		strb	r3, [r0, #5]
+ 144:modules/referee/referee_UI.c **** 	graph->end_angle = 0;
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 14
+
+
+ 593              		.loc 1 144 2 is_stmt 1 view .LVU156
+ 594              		.loc 1 144 19 is_stmt 0 view .LVU157
+ 595 007a DBB2     		uxtb	r3, r3
+ 596 007c 03F07F03 		and	r3, r3, #127
+ 597 0080 4371     		strb	r3, [r0, #5]
+ 598 0082 0022     		movs	r2, #0
+ 599 0084 8271     		strb	r2, [r0, #6]
+ 145:modules/referee/referee_UI.c **** 	graph->width = Graph_Width;
+ 600              		.loc 1 145 2 is_stmt 1 view .LVU158
+ 601              		.loc 1 145 15 is_stmt 0 view .LVU159
+ 602 0086 C171     		strb	r1, [r0, #7]
+ 603 0088 C1F30121 		ubfx	r1, r1, #8, #2
+ 604 008c 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ 605 008e 23F00303 		bic	r3, r3, #3
+ 606 0092 0B43     		orrs	r3, r3, r1
+ 607 0094 0372     		strb	r3, [r0, #8]
+ 146:modules/referee/referee_UI.c **** 	graph->start_x = Start_x;
+ 608              		.loc 1 146 2 is_stmt 1 view .LVU160
+ 609              		.loc 1 146 17 is_stmt 0 view .LVU161
+ 610 0096 07F03F01 		and	r1, r7, #63
+ 611 009a DBB2     		uxtb	r3, r3
+ 612 009c 03F00303 		and	r3, r3, #3
+ 613 00a0 43EA8103 		orr	r3, r3, r1, lsl #2
+ 614 00a4 0372     		strb	r3, [r0, #8]
+ 615 00a6 C7F38417 		ubfx	r7, r7, #6, #5
+ 616 00aa 437A     		ldrb	r3, [r0, #9]	@ zero_extendqisi2
+ 617 00ac 23F01F03 		bic	r3, r3, #31
+ 618 00b0 3B43     		orrs	r3, r3, r7
+ 619 00b2 4372     		strb	r3, [r0, #9]
+ 147:modules/referee/referee_UI.c **** 	graph->start_y = Start_y;
+ 620              		.loc 1 147 2 is_stmt 1 view .LVU162
+ 621              		.loc 1 147 17 is_stmt 0 view .LVU163
+ 622 00b4 06F00701 		and	r1, r6, #7
+ 623 00b8 DBB2     		uxtb	r3, r3
+ 624 00ba 03F01F03 		and	r3, r3, #31
+ 625 00be 43EA4113 		orr	r3, r3, r1, lsl #5
+ 626 00c2 4372     		strb	r3, [r0, #9]
+ 627 00c4 C6F3C706 		ubfx	r6, r6, #3, #8
+ 628 00c8 8672     		strb	r6, [r0, #10]
+ 148:modules/referee/referee_UI.c **** 	graph->radius = Graph_Radius;
+ 629              		.loc 1 148 2 is_stmt 1 view .LVU164
+ 630              		.loc 1 148 16 is_stmt 0 view .LVU165
+ 631 00ca C572     		strb	r5, [r0, #11]
+ 632 00cc C5F30125 		ubfx	r5, r5, #8, #2
+ 633 00d0 037B     		ldrb	r3, [r0, #12]	@ zero_extendqisi2
+ 634 00d2 23F00303 		bic	r3, r3, #3
+ 635 00d6 2B43     		orrs	r3, r3, r5
+ 636 00d8 0373     		strb	r3, [r0, #12]
+ 149:modules/referee/referee_UI.c **** 	graph->end_x = 0;
+ 637              		.loc 1 149 2 is_stmt 1 view .LVU166
+ 638              		.loc 1 149 15 is_stmt 0 view .LVU167
+ 639 00da DBB2     		uxtb	r3, r3
+ 640 00dc 03F00303 		and	r3, r3, #3
+ 641 00e0 0373     		strb	r3, [r0, #12]
+ 642 00e2 437B     		ldrb	r3, [r0, #13]	@ zero_extendqisi2
+ 643 00e4 23F01F03 		bic	r3, r3, #31
+ 644 00e8 4373     		strb	r3, [r0, #13]
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 15
+
+
+ 150:modules/referee/referee_UI.c **** 	graph->end_y = 0;
+ 645              		.loc 1 150 2 is_stmt 1 view .LVU168
+ 646              		.loc 1 150 15 is_stmt 0 view .LVU169
+ 647 00ea DBB2     		uxtb	r3, r3
+ 648 00ec 03F01F03 		and	r3, r3, #31
+ 649 00f0 4373     		strb	r3, [r0, #13]
+ 650 00f2 8273     		strb	r2, [r0, #14]
+ 151:modules/referee/referee_UI.c **** }
+ 651              		.loc 1 151 1 view .LVU170
+ 652 00f4 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 653              		.cfi_endproc
+ 654              	.LFE407:
+ 656              		.section	.text.UIOvalDraw,"ax",%progbits
+ 657              		.align	1
+ 658              		.global	UIOvalDraw
+ 659              		.syntax unified
+ 660              		.thumb
+ 661              		.thumb_func
+ 663              	UIOvalDraw:
+ 664              	.LVL38:
+ 665              	.LFB408:
+ 152:modules/referee/referee_UI.c **** /************************************************绘制椭圆**************************************
+ 153:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+ 154:modules/referee/referee_UI.c **** 		graphname[3]   图片名称，用于标识更改
+ 155:modules/referee/referee_UI.c **** 		Graph_Operate   图片操作，见头文件
+ 156:modules/referee/referee_UI.c **** 		Graph_Layer    图层0-9
+ 157:modules/referee/referee_UI.c **** 		Graph_Color    图形颜色
+ 158:modules/referee/referee_UI.c **** 		Graph_Width    图形线宽
+ 159:modules/referee/referee_UI.c **** 		Start_x、Start_y    圆心xy坐标
+ 160:modules/referee/referee_UI.c **** 		End_x、End_y        xy半轴长度
+ 161:modules/referee/referee_UI.c **** ***************************************************************************************************
+ 162:modules/referee/referee_UI.c **** void UIOvalDraw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Laye
+ 163:modules/referee/referee_UI.c **** 				uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, uint32_t end_x, uint32_t end_y)
+ 164:modules/referee/referee_UI.c **** {
+ 666              		.loc 1 164 1 is_stmt 1 view -0
+ 667              		.cfi_startproc
+ 668              		@ args = 24, pretend = 0, frame = 0
+ 669              		@ frame_needed = 0, uses_anonymous_args = 0
+ 670              		.loc 1 164 1 is_stmt 0 view .LVU172
+ 671 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+ 672              	.LCFI4:
+ 673              		.cfi_def_cfa_offset 28
+ 674              		.cfi_offset 4, -28
+ 675              		.cfi_offset 5, -24
+ 676              		.cfi_offset 6, -20
+ 677              		.cfi_offset 7, -16
+ 678              		.cfi_offset 8, -12
+ 679              		.cfi_offset 9, -8
+ 680              		.cfi_offset 14, -4
+ 681 0004 8846     		mov	r8, r1
+ 682 0006 DDF820E0 		ldr	lr, [sp, #32]
+ 683 000a 0999     		ldr	r1, [sp, #36]
+ 684              	.LVL39:
+ 685              		.loc 1 164 1 view .LVU173
+ 686 000c 0A9F     		ldr	r7, [sp, #40]
+ 687 000e 0B9E     		ldr	r6, [sp, #44]
+ 688 0010 0C9D     		ldr	r5, [sp, #48]
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 16
+
+
+ 165:modules/referee/referee_UI.c **** 	int i;
+ 689              		.loc 1 165 2 is_stmt 1 view .LVU174
+ 166:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 690              		.loc 1 166 2 view .LVU175
+ 691              	.LVL40:
+ 692              		.loc 1 166 9 is_stmt 0 view .LVU176
+ 693 0012 4FF0000C 		mov	ip, #0
+ 694              		.loc 1 166 2 view .LVU177
+ 695 0016 05E0     		b	.L21
+ 696              	.LVL41:
+ 697              	.L23:
+ 167:modules/referee/referee_UI.c **** 	{
+ 168:modules/referee/referee_UI.c **** 		graph->graphic_name[2 - i] = graphname[i];
+ 698              		.loc 1 168 3 is_stmt 1 view .LVU178
+ 699              		.loc 1 168 25 is_stmt 0 view .LVU179
+ 700 0018 CCF10209 		rsb	r9, ip, #2
+ 701              		.loc 1 168 30 view .LVU180
+ 702 001c 00F80940 		strb	r4, [r0, r9]
+ 166:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 703              		.loc 1 166 46 is_stmt 1 discriminator 4 view .LVU181
+ 704 0020 0CF1010C 		add	ip, ip, #1
+ 705              	.LVL42:
+ 706              	.L21:
+ 166:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 707              		.loc 1 166 20 discriminator 1 view .LVU182
+ 708 0024 BCF1020F 		cmp	ip, #2
+ 709 0028 03DC     		bgt	.L22
+ 166:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 710              		.loc 1 166 32 is_stmt 0 discriminator 3 view .LVU183
+ 711 002a 18F80C40 		ldrb	r4, [r8, ip]	@ zero_extendqisi2
+ 166:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 712              		.loc 1 166 20 discriminator 3 view .LVU184
+ 713 002e 002C     		cmp	r4, #0
+ 714 0030 F2D1     		bne	.L23
+ 715              	.L22:
+ 169:modules/referee/referee_UI.c **** 	}
+ 170:modules/referee/referee_UI.c **** 
+ 171:modules/referee/referee_UI.c **** 	graph->graphic_tpye = UI_Graph_Ellipse;
+ 716              		.loc 1 171 2 is_stmt 1 view .LVU185
+ 717              		.loc 1 171 22 is_stmt 0 view .LVU186
+ 718 0032 C478     		ldrb	r4, [r0, #3]	@ zero_extendqisi2
+ 719 0034 4FF0030C 		mov	ip, #3
+ 720              	.LVL43:
+ 721              		.loc 1 171 22 view .LVU187
+ 722 0038 6CF3C504 		bfi	r4, ip, #3, #3
+ 723 003c C470     		strb	r4, [r0, #3]
+ 172:modules/referee/referee_UI.c **** 	graph->operate_tpye = Graph_Operate;
+ 724              		.loc 1 172 2 is_stmt 1 view .LVU188
+ 725              		.loc 1 172 22 is_stmt 0 view .LVU189
+ 726 003e E4B2     		uxtb	r4, r4
+ 727 0040 62F30204 		bfi	r4, r2, #0, #3
+ 728 0044 C470     		strb	r4, [r0, #3]
+ 173:modules/referee/referee_UI.c **** 	graph->layer = Graph_Layer;
+ 729              		.loc 1 173 2 is_stmt 1 view .LVU190
+ 730              		.loc 1 173 15 is_stmt 0 view .LVU191
+ 731 0046 03EA0C04 		and	r4, r3, ip
+ 732 004a C278     		ldrb	r2, [r0, #3]	@ zero_extendqisi2
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 17
+
+
+ 733              	.LVL44:
+ 734              		.loc 1 173 15 view .LVU192
+ 735 004c 02F03F02 		and	r2, r2, #63
+ 736 0050 42EA8412 		orr	r2, r2, r4, lsl #6
+ 737 0054 C270     		strb	r2, [r0, #3]
+ 738              	.LVL45:
+ 739              		.loc 1 173 15 view .LVU193
+ 740 0056 C3F38102 		ubfx	r2, r3, #2, #2
+ 741 005a 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 742              	.LVL46:
+ 743              		.loc 1 173 15 view .LVU194
+ 744 005c 23F00303 		bic	r3, r3, #3
+ 745 0060 1343     		orrs	r3, r3, r2
+ 746 0062 0371     		strb	r3, [r0, #4]
+ 174:modules/referee/referee_UI.c **** 	graph->color = Graph_Color;
+ 747              		.loc 1 174 2 is_stmt 1 view .LVU195
+ 748              		.loc 1 174 15 is_stmt 0 view .LVU196
+ 749 0064 DBB2     		uxtb	r3, r3
+ 750 0066 079A     		ldr	r2, [sp, #28]
+ 751 0068 62F38503 		bfi	r3, r2, #2, #4
+ 752              	.LVL47:
+ 753              		.loc 1 174 15 view .LVU197
+ 754 006c 0371     		strb	r3, [r0, #4]
+ 175:modules/referee/referee_UI.c **** 	graph->width = Graph_Width;
+ 755              		.loc 1 175 2 is_stmt 1 view .LVU198
+ 756              		.loc 1 175 15 is_stmt 0 view .LVU199
+ 757 006e 0022     		movs	r2, #0
+ 758 0070 80F807E0 		strb	lr, [r0, #7]
+ 759 0074 CEF3012E 		ubfx	lr, lr, #8, #2
+ 760 0078 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ 761 007a 23F00303 		bic	r3, r3, #3
+ 762 007e 43EA0E03 		orr	r3, r3, lr
+ 763 0082 0372     		strb	r3, [r0, #8]
+ 176:modules/referee/referee_UI.c **** 
+ 177:modules/referee/referee_UI.c **** 	graph->start_angle = 0;
+ 764              		.loc 1 177 2 is_stmt 1 view .LVU200
+ 765              		.loc 1 177 21 is_stmt 0 view .LVU201
+ 766 0084 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 767 0086 03F03F03 		and	r3, r3, #63
+ 768 008a 0371     		strb	r3, [r0, #4]
+ 769 008c 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 770 008e 23F07F03 		bic	r3, r3, #127
+ 771 0092 4371     		strb	r3, [r0, #5]
+ 178:modules/referee/referee_UI.c **** 	graph->end_angle = 0;
+ 772              		.loc 1 178 2 is_stmt 1 view .LVU202
+ 773              		.loc 1 178 19 is_stmt 0 view .LVU203
+ 774 0094 DBB2     		uxtb	r3, r3
+ 775 0096 03F07F03 		and	r3, r3, #127
+ 776 009a 4371     		strb	r3, [r0, #5]
+ 777 009c 8271     		strb	r2, [r0, #6]
+ 179:modules/referee/referee_UI.c **** 	graph->width = Graph_Width;
+ 778              		.loc 1 179 2 is_stmt 1 view .LVU204
+ 180:modules/referee/referee_UI.c **** 	graph->start_x = Start_x;
+ 779              		.loc 1 180 2 view .LVU205
+ 780              		.loc 1 180 17 is_stmt 0 view .LVU206
+ 781 009e 01F03F04 		and	r4, r1, #63
+ 782 00a2 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 18
+
+
+ 783 00a4 03EA0C03 		and	r3, r3, ip
+ 784 00a8 43EA8403 		orr	r3, r3, r4, lsl #2
+ 785 00ac 0372     		strb	r3, [r0, #8]
+ 786 00ae C1F38411 		ubfx	r1, r1, #6, #5
+ 787 00b2 437A     		ldrb	r3, [r0, #9]	@ zero_extendqisi2
+ 788 00b4 23F01F03 		bic	r3, r3, #31
+ 789 00b8 0B43     		orrs	r3, r3, r1
+ 790 00ba 4372     		strb	r3, [r0, #9]
+ 181:modules/referee/referee_UI.c **** 	graph->start_y = Start_y;
+ 791              		.loc 1 181 2 is_stmt 1 view .LVU207
+ 792              		.loc 1 181 17 is_stmt 0 view .LVU208
+ 793 00bc 07F00701 		and	r1, r7, #7
+ 794 00c0 DBB2     		uxtb	r3, r3
+ 795 00c2 03F01F03 		and	r3, r3, #31
+ 796 00c6 43EA4113 		orr	r3, r3, r1, lsl #5
+ 797 00ca 4372     		strb	r3, [r0, #9]
+ 798 00cc C7F3C707 		ubfx	r7, r7, #3, #8
+ 799 00d0 8772     		strb	r7, [r0, #10]
+ 182:modules/referee/referee_UI.c **** 	graph->radius = 0;
+ 800              		.loc 1 182 2 is_stmt 1 view .LVU209
+ 801              		.loc 1 182 16 is_stmt 0 view .LVU210
+ 802 00d2 C272     		strb	r2, [r0, #11]
+ 803 00d4 037B     		ldrb	r3, [r0, #12]	@ zero_extendqisi2
+ 804 00d6 23F00303 		bic	r3, r3, #3
+ 805 00da 0373     		strb	r3, [r0, #12]
+ 183:modules/referee/referee_UI.c **** 	graph->end_x = end_x;
+ 806              		.loc 1 183 2 is_stmt 1 view .LVU211
+ 807              		.loc 1 183 15 is_stmt 0 view .LVU212
+ 808 00dc 06F03F02 		and	r2, r6, #63
+ 809 00e0 DBB2     		uxtb	r3, r3
+ 810 00e2 03EA0C03 		and	r3, r3, ip
+ 811 00e6 43EA8203 		orr	r3, r3, r2, lsl #2
+ 812 00ea 0373     		strb	r3, [r0, #12]
+ 813 00ec C6F38416 		ubfx	r6, r6, #6, #5
+ 814 00f0 437B     		ldrb	r3, [r0, #13]	@ zero_extendqisi2
+ 815 00f2 23F01F03 		bic	r3, r3, #31
+ 816 00f6 3343     		orrs	r3, r3, r6
+ 817 00f8 4373     		strb	r3, [r0, #13]
+ 184:modules/referee/referee_UI.c **** 	graph->end_y = end_y;
+ 818              		.loc 1 184 2 is_stmt 1 view .LVU213
+ 819              		.loc 1 184 15 is_stmt 0 view .LVU214
+ 820 00fa 05F00702 		and	r2, r5, #7
+ 821 00fe DBB2     		uxtb	r3, r3
+ 822 0100 03F01F03 		and	r3, r3, #31
+ 823 0104 43EA4213 		orr	r3, r3, r2, lsl #5
+ 824 0108 4373     		strb	r3, [r0, #13]
+ 825 010a C5F3C705 		ubfx	r5, r5, #3, #8
+ 826 010e 8573     		strb	r5, [r0, #14]
+ 185:modules/referee/referee_UI.c **** }
+ 827              		.loc 1 185 1 view .LVU215
+ 828 0110 BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 829              		.loc 1 185 1 view .LVU216
+ 830              		.cfi_endproc
+ 831              	.LFE408:
+ 833              		.section	.text.UIArcDraw,"ax",%progbits
+ 834              		.align	1
+ 835              		.global	UIArcDraw
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 19
+
+
+ 836              		.syntax unified
+ 837              		.thumb
+ 838              		.thumb_func
+ 840              	UIArcDraw:
+ 841              	.LVL48:
+ 842              	.LFB409:
+ 186:modules/referee/referee_UI.c **** 
+ 187:modules/referee/referee_UI.c **** /************************************************绘制圆弧**************************************
+ 188:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+ 189:modules/referee/referee_UI.c **** 		graphname[3]   图片名称，用于标识更改
+ 190:modules/referee/referee_UI.c **** 		Graph_Operate   图片操作，见头文件
+ 191:modules/referee/referee_UI.c **** 		Graph_Layer    图层0-9
+ 192:modules/referee/referee_UI.c **** 		Graph_Color    图形颜色
+ 193:modules/referee/referee_UI.c **** 		Graph_StartAngle,Graph_EndAngle    起始终止角度
+ 194:modules/referee/referee_UI.c **** 		Graph_Width    图形线宽
+ 195:modules/referee/referee_UI.c **** 		Start_y,Start_y    圆心xy坐标
+ 196:modules/referee/referee_UI.c **** 		x_Length,y_Length   xy半轴长度
+ 197:modules/referee/referee_UI.c **** ***************************************************************************************************
+ 198:modules/referee/referee_UI.c **** 
+ 199:modules/referee/referee_UI.c **** void UIArcDraw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Layer
+ 200:modules/referee/referee_UI.c **** 			   uint32_t Graph_StartAngle, uint32_t Graph_EndAngle, uint32_t Graph_Width, uint32_t Start_x, u
+ 201:modules/referee/referee_UI.c **** 			   uint32_t end_x, uint32_t end_y)
+ 202:modules/referee/referee_UI.c **** {
+ 843              		.loc 1 202 1 is_stmt 1 view -0
+ 844              		.cfi_startproc
+ 845              		@ args = 32, pretend = 0, frame = 0
+ 846              		@ frame_needed = 0, uses_anonymous_args = 0
+ 847              		.loc 1 202 1 is_stmt 0 view .LVU218
+ 848 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 849              	.LCFI5:
+ 850              		.cfi_def_cfa_offset 36
+ 851              		.cfi_offset 4, -36
+ 852              		.cfi_offset 5, -32
+ 853              		.cfi_offset 6, -28
+ 854              		.cfi_offset 7, -24
+ 855              		.cfi_offset 8, -20
+ 856              		.cfi_offset 9, -16
+ 857              		.cfi_offset 10, -12
+ 858              		.cfi_offset 11, -8
+ 859              		.cfi_offset 14, -4
+ 860 0004 8946     		mov	r9, r1
+ 861 0006 9246     		mov	r10, r2
+ 862 0008 DDF82880 		ldr	r8, [sp, #40]
+ 863 000c DDF82CE0 		ldr	lr, [sp, #44]
+ 864 0010 0C99     		ldr	r1, [sp, #48]
+ 865              	.LVL49:
+ 866              		.loc 1 202 1 view .LVU219
+ 867 0012 0D9A     		ldr	r2, [sp, #52]
+ 868              	.LVL50:
+ 869              		.loc 1 202 1 view .LVU220
+ 870 0014 0E9F     		ldr	r7, [sp, #56]
+ 871 0016 0F9E     		ldr	r6, [sp, #60]
+ 872 0018 109D     		ldr	r5, [sp, #64]
+ 203:modules/referee/referee_UI.c **** 	int i;
+ 873              		.loc 1 203 2 is_stmt 1 view .LVU221
+ 204:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 874              		.loc 1 204 2 view .LVU222
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 20
+
+
+ 875              	.LVL51:
+ 876              		.loc 1 204 9 is_stmt 0 view .LVU223
+ 877 001a 4FF0000C 		mov	ip, #0
+ 878              		.loc 1 204 2 view .LVU224
+ 879 001e 05E0     		b	.L26
+ 880              	.LVL52:
+ 881              	.L28:
+ 205:modules/referee/referee_UI.c **** 	{
+ 206:modules/referee/referee_UI.c **** 		graph->graphic_name[2 - i] = graphname[i];
+ 882              		.loc 1 206 3 is_stmt 1 view .LVU225
+ 883              		.loc 1 206 25 is_stmt 0 view .LVU226
+ 884 0020 CCF1020B 		rsb	fp, ip, #2
+ 885              		.loc 1 206 30 view .LVU227
+ 886 0024 00F80B40 		strb	r4, [r0, fp]
+ 204:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 887              		.loc 1 204 46 is_stmt 1 discriminator 4 view .LVU228
+ 888 0028 0CF1010C 		add	ip, ip, #1
+ 889              	.LVL53:
+ 890              	.L26:
+ 204:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 891              		.loc 1 204 20 discriminator 1 view .LVU229
+ 892 002c BCF1020F 		cmp	ip, #2
+ 893 0030 03DC     		bgt	.L27
+ 204:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 894              		.loc 1 204 32 is_stmt 0 discriminator 3 view .LVU230
+ 895 0032 19F80C40 		ldrb	r4, [r9, ip]	@ zero_extendqisi2
+ 204:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 896              		.loc 1 204 20 discriminator 3 view .LVU231
+ 897 0036 002C     		cmp	r4, #0
+ 898 0038 F2D1     		bne	.L28
+ 899              	.L27:
+ 207:modules/referee/referee_UI.c **** 	}
+ 208:modules/referee/referee_UI.c **** 
+ 209:modules/referee/referee_UI.c **** 	graph->graphic_tpye = UI_Graph_Arc;
+ 900              		.loc 1 209 2 is_stmt 1 view .LVU232
+ 901              		.loc 1 209 22 is_stmt 0 view .LVU233
+ 902 003a C478     		ldrb	r4, [r0, #3]	@ zero_extendqisi2
+ 903 003c 4FF0040C 		mov	ip, #4
+ 904              	.LVL54:
+ 905              		.loc 1 209 22 view .LVU234
+ 906 0040 6CF3C504 		bfi	r4, ip, #3, #3
+ 907 0044 C470     		strb	r4, [r0, #3]
+ 210:modules/referee/referee_UI.c **** 	graph->operate_tpye = Graph_Operate;
+ 908              		.loc 1 210 2 is_stmt 1 view .LVU235
+ 909              		.loc 1 210 22 is_stmt 0 view .LVU236
+ 910 0046 E4B2     		uxtb	r4, r4
+ 911 0048 6AF30204 		bfi	r4, r10, #0, #3
+ 912 004c C470     		strb	r4, [r0, #3]
+ 211:modules/referee/referee_UI.c **** 	graph->layer = Graph_Layer;
+ 913              		.loc 1 211 2 is_stmt 1 view .LVU237
+ 914              		.loc 1 211 15 is_stmt 0 view .LVU238
+ 915 004e 03F0030C 		and	ip, r3, #3
+ 916 0052 E4B2     		uxtb	r4, r4
+ 917 0054 04F03F04 		and	r4, r4, #63
+ 918 0058 44EA8C14 		orr	r4, r4, ip, lsl #6
+ 919 005c C470     		strb	r4, [r0, #3]
+ 920              	.LVL55:
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 21
+
+
+ 921              		.loc 1 211 15 view .LVU239
+ 922 005e C3F38104 		ubfx	r4, r3, #2, #2
+ 923 0062 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 924              	.LVL56:
+ 925              		.loc 1 211 15 view .LVU240
+ 926 0064 23F00303 		bic	r3, r3, #3
+ 927 0068 2343     		orrs	r3, r3, r4
+ 928 006a 0371     		strb	r3, [r0, #4]
+ 212:modules/referee/referee_UI.c **** 	graph->color = Graph_Color;
+ 929              		.loc 1 212 2 is_stmt 1 view .LVU241
+ 930              		.loc 1 212 15 is_stmt 0 view .LVU242
+ 931 006c DCB2     		uxtb	r4, r3
+ 932 006e 099B     		ldr	r3, [sp, #36]
+ 933 0070 63F38504 		bfi	r4, r3, #2, #4
+ 934              	.LVL57:
+ 935              		.loc 1 212 15 view .LVU243
+ 936 0074 0471     		strb	r4, [r0, #4]
+ 213:modules/referee/referee_UI.c **** 
+ 214:modules/referee/referee_UI.c **** 	graph->start_angle = Graph_StartAngle;
+ 937              		.loc 1 214 2 is_stmt 1 view .LVU244
+ 938              		.loc 1 214 21 is_stmt 0 view .LVU245
+ 939 0076 08F00304 		and	r4, r8, #3
+ 940 007a 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 941 007c 03F03F03 		and	r3, r3, #63
+ 942 0080 43EA8413 		orr	r3, r3, r4, lsl #6
+ 943 0084 0371     		strb	r3, [r0, #4]
+ 944 0086 C8F38608 		ubfx	r8, r8, #2, #7
+ 945 008a 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 946 008c 23F07F03 		bic	r3, r3, #127
+ 947 0090 43EA0803 		orr	r3, r3, r8
+ 948 0094 4371     		strb	r3, [r0, #5]
+ 215:modules/referee/referee_UI.c **** 	graph->end_angle = Graph_EndAngle;
+ 949              		.loc 1 215 2 is_stmt 1 view .LVU246
+ 950              		.loc 1 215 19 is_stmt 0 view .LVU247
+ 951 0096 0EF00104 		and	r4, lr, #1
+ 952 009a DBB2     		uxtb	r3, r3
+ 953 009c 03F07F03 		and	r3, r3, #127
+ 954 00a0 43EAC413 		orr	r3, r3, r4, lsl #7
+ 955 00a4 4371     		strb	r3, [r0, #5]
+ 956 00a6 CEF3470E 		ubfx	lr, lr, #1, #8
+ 957 00aa 80F806E0 		strb	lr, [r0, #6]
+ 216:modules/referee/referee_UI.c **** 	graph->width = Graph_Width;
+ 958              		.loc 1 216 2 is_stmt 1 view .LVU248
+ 959              		.loc 1 216 15 is_stmt 0 view .LVU249
+ 960 00ae C171     		strb	r1, [r0, #7]
+ 961 00b0 C1F30121 		ubfx	r1, r1, #8, #2
+ 962 00b4 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ 963 00b6 23F00303 		bic	r3, r3, #3
+ 964 00ba 0B43     		orrs	r3, r3, r1
+ 965 00bc 0372     		strb	r3, [r0, #8]
+ 217:modules/referee/referee_UI.c **** 	graph->start_x = Start_x;
+ 966              		.loc 1 217 2 is_stmt 1 view .LVU250
+ 967              		.loc 1 217 17 is_stmt 0 view .LVU251
+ 968 00be 02F03F01 		and	r1, r2, #63
+ 969 00c2 DBB2     		uxtb	r3, r3
+ 970 00c4 03F00303 		and	r3, r3, #3
+ 971 00c8 43EA8103 		orr	r3, r3, r1, lsl #2
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 22
+
+
+ 972 00cc 0372     		strb	r3, [r0, #8]
+ 973 00ce C2F38412 		ubfx	r2, r2, #6, #5
+ 974 00d2 437A     		ldrb	r3, [r0, #9]	@ zero_extendqisi2
+ 975 00d4 23F01F03 		bic	r3, r3, #31
+ 976 00d8 1343     		orrs	r3, r3, r2
+ 977 00da 4372     		strb	r3, [r0, #9]
+ 218:modules/referee/referee_UI.c **** 	graph->start_y = Start_y;
+ 978              		.loc 1 218 2 is_stmt 1 view .LVU252
+ 979              		.loc 1 218 17 is_stmt 0 view .LVU253
+ 980 00dc 07F00702 		and	r2, r7, #7
+ 981 00e0 DBB2     		uxtb	r3, r3
+ 982 00e2 03F01F03 		and	r3, r3, #31
+ 983 00e6 43EA4213 		orr	r3, r3, r2, lsl #5
+ 984 00ea 4372     		strb	r3, [r0, #9]
+ 985 00ec C7F3C707 		ubfx	r7, r7, #3, #8
+ 986 00f0 8772     		strb	r7, [r0, #10]
+ 219:modules/referee/referee_UI.c **** 	graph->radius = 0;
+ 987              		.loc 1 219 2 is_stmt 1 view .LVU254
+ 988              		.loc 1 219 16 is_stmt 0 view .LVU255
+ 989 00f2 0023     		movs	r3, #0
+ 990 00f4 C372     		strb	r3, [r0, #11]
+ 991 00f6 037B     		ldrb	r3, [r0, #12]	@ zero_extendqisi2
+ 992 00f8 23F00303 		bic	r3, r3, #3
+ 993 00fc 0373     		strb	r3, [r0, #12]
+ 220:modules/referee/referee_UI.c **** 	graph->end_x = end_x;
+ 994              		.loc 1 220 2 is_stmt 1 view .LVU256
+ 995              		.loc 1 220 15 is_stmt 0 view .LVU257
+ 996 00fe 06F03F02 		and	r2, r6, #63
+ 997 0102 DBB2     		uxtb	r3, r3
+ 998 0104 03F00303 		and	r3, r3, #3
+ 999 0108 43EA8203 		orr	r3, r3, r2, lsl #2
+ 1000 010c 0373     		strb	r3, [r0, #12]
+ 1001 010e C6F38416 		ubfx	r6, r6, #6, #5
+ 1002 0112 437B     		ldrb	r3, [r0, #13]	@ zero_extendqisi2
+ 1003 0114 23F01F03 		bic	r3, r3, #31
+ 1004 0118 3343     		orrs	r3, r3, r6
+ 1005 011a 4373     		strb	r3, [r0, #13]
+ 221:modules/referee/referee_UI.c **** 	graph->end_y = end_y;
+ 1006              		.loc 1 221 2 is_stmt 1 view .LVU258
+ 1007              		.loc 1 221 15 is_stmt 0 view .LVU259
+ 1008 011c 05F00702 		and	r2, r5, #7
+ 1009 0120 DBB2     		uxtb	r3, r3
+ 1010 0122 03F01F03 		and	r3, r3, #31
+ 1011 0126 43EA4213 		orr	r3, r3, r2, lsl #5
+ 1012 012a 4373     		strb	r3, [r0, #13]
+ 1013 012c C5F3C705 		ubfx	r5, r5, #3, #8
+ 1014 0130 8573     		strb	r5, [r0, #14]
+ 222:modules/referee/referee_UI.c **** }
+ 1015              		.loc 1 222 1 view .LVU260
+ 1016 0132 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 1017              		.loc 1 222 1 view .LVU261
+ 1018              		.cfi_endproc
+ 1019              	.LFE409:
+ 1021              		.section	.text.UIFloatDraw,"ax",%progbits
+ 1022              		.align	1
+ 1023              		.global	UIFloatDraw
+ 1024              		.syntax unified
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 23
+
+
+ 1025              		.thumb
+ 1026              		.thumb_func
+ 1028              	UIFloatDraw:
+ 1029              	.LVL58:
+ 1030              	.LFB410:
+ 223:modules/referee/referee_UI.c **** 
+ 224:modules/referee/referee_UI.c **** /************************************************绘制浮点型数据*****************************
+ 225:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+ 226:modules/referee/referee_UI.c **** 		graphname[3]   图片名称，用于标识更改
+ 227:modules/referee/referee_UI.c **** 		Graph_Operate   图片操作，见头文件
+ 228:modules/referee/referee_UI.c **** 		Graph_Layer    图层0-9
+ 229:modules/referee/referee_UI.c **** 		Graph_Color    图形颜色
+ 230:modules/referee/referee_UI.c **** 		Graph_Size     字号
+ 231:modules/referee/referee_UI.c **** 		Graph_Digit    小数位数
+ 232:modules/referee/referee_UI.c **** 		Graph_Width    图形线宽
+ 233:modules/referee/referee_UI.c **** 		Start_x、Start_y    开始坐标
+ 234:modules/referee/referee_UI.c **** 		radius=a&0x3FF;   a为浮点数乘以1000后的32位整型数
+ 235:modules/referee/referee_UI.c **** 		end_x=(a>>10)&0x7FF;
+ 236:modules/referee/referee_UI.c **** 		end_y=(a>>21)&0x7FF;
+ 237:modules/referee/referee_UI.c **** ***************************************************************************************************
+ 238:modules/referee/referee_UI.c **** 
+ 239:modules/referee/referee_UI.c **** void UIFloatDraw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Lay
+ 240:modules/referee/referee_UI.c **** 				 uint32_t Graph_Size, uint32_t Graph_Digit, uint32_t Graph_Width, uint32_t Start_x, uint32_t St
+ 241:modules/referee/referee_UI.c **** {
+ 1031              		.loc 1 241 1 is_stmt 1 view -0
+ 1032              		.cfi_startproc
+ 1033              		@ args = 28, pretend = 0, frame = 0
+ 1034              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1035              		.loc 1 241 1 is_stmt 0 view .LVU263
+ 1036 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+ 1037              	.LCFI6:
+ 1038              		.cfi_def_cfa_offset 32
+ 1039              		.cfi_offset 4, -32
+ 1040              		.cfi_offset 5, -28
+ 1041              		.cfi_offset 6, -24
+ 1042              		.cfi_offset 7, -20
+ 1043              		.cfi_offset 8, -16
+ 1044              		.cfi_offset 9, -12
+ 1045              		.cfi_offset 10, -8
+ 1046              		.cfi_offset 14, -4
+ 1047 0004 8846     		mov	r8, r1
+ 1048 0006 9246     		mov	r10, r2
+ 1049 0008 099F     		ldr	r7, [sp, #36]
+ 1050 000a 0A9E     		ldr	r6, [sp, #40]
+ 1051 000c DDF82CE0 		ldr	lr, [sp, #44]
+ 1052 0010 0C99     		ldr	r1, [sp, #48]
+ 1053              	.LVL59:
+ 1054              		.loc 1 241 1 view .LVU264
+ 1055 0012 0D9A     		ldr	r2, [sp, #52]
+ 1056              	.LVL60:
+ 1057              		.loc 1 241 1 view .LVU265
+ 1058 0014 0E9C     		ldr	r4, [sp, #56]
+ 242:modules/referee/referee_UI.c **** 
+ 243:modules/referee/referee_UI.c **** 	int i;
+ 1059              		.loc 1 243 2 is_stmt 1 view .LVU266
+ 244:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1060              		.loc 1 244 2 view .LVU267
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 24
+
+
+ 1061              	.LVL61:
+ 1062              		.loc 1 244 9 is_stmt 0 view .LVU268
+ 1063 0016 4FF0000C 		mov	ip, #0
+ 1064              		.loc 1 244 2 view .LVU269
+ 1065 001a 05E0     		b	.L31
+ 1066              	.LVL62:
+ 1067              	.L33:
+ 245:modules/referee/referee_UI.c **** 	{
+ 246:modules/referee/referee_UI.c **** 		graph->graphic_name[2 - i] = graphname[i];
+ 1068              		.loc 1 246 3 is_stmt 1 view .LVU270
+ 1069              		.loc 1 246 25 is_stmt 0 view .LVU271
+ 1070 001c CCF10209 		rsb	r9, ip, #2
+ 1071              		.loc 1 246 30 view .LVU272
+ 1072 0020 00F80950 		strb	r5, [r0, r9]
+ 244:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1073              		.loc 1 244 46 is_stmt 1 discriminator 4 view .LVU273
+ 1074 0024 0CF1010C 		add	ip, ip, #1
+ 1075              	.LVL63:
+ 1076              	.L31:
+ 244:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1077              		.loc 1 244 20 discriminator 1 view .LVU274
+ 1078 0028 BCF1020F 		cmp	ip, #2
+ 1079 002c 03DC     		bgt	.L32
+ 244:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1080              		.loc 1 244 32 is_stmt 0 discriminator 3 view .LVU275
+ 1081 002e 18F80C50 		ldrb	r5, [r8, ip]	@ zero_extendqisi2
+ 244:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1082              		.loc 1 244 20 discriminator 3 view .LVU276
+ 1083 0032 002D     		cmp	r5, #0
+ 1084 0034 F2D1     		bne	.L33
+ 1085              	.L32:
+ 247:modules/referee/referee_UI.c **** 	}
+ 248:modules/referee/referee_UI.c **** 	graph->graphic_tpye = UI_Graph_Float;
+ 1086              		.loc 1 248 2 is_stmt 1 view .LVU277
+ 1087              		.loc 1 248 22 is_stmt 0 view .LVU278
+ 1088 0036 C578     		ldrb	r5, [r0, #3]	@ zero_extendqisi2
+ 1089 0038 4FF0050C 		mov	ip, #5
+ 1090              	.LVL64:
+ 1091              		.loc 1 248 22 view .LVU279
+ 1092 003c 6CF3C505 		bfi	r5, ip, #3, #3
+ 1093 0040 C570     		strb	r5, [r0, #3]
+ 249:modules/referee/referee_UI.c **** 	graph->operate_tpye = Graph_Operate;
+ 1094              		.loc 1 249 2 is_stmt 1 view .LVU280
+ 1095              		.loc 1 249 22 is_stmt 0 view .LVU281
+ 1096 0042 EDB2     		uxtb	r5, r5
+ 1097 0044 6AF30205 		bfi	r5, r10, #0, #3
+ 1098 0048 C570     		strb	r5, [r0, #3]
+ 250:modules/referee/referee_UI.c **** 	graph->layer = Graph_Layer;
+ 1099              		.loc 1 250 2 is_stmt 1 view .LVU282
+ 1100              		.loc 1 250 15 is_stmt 0 view .LVU283
+ 1101 004a 03F0030C 		and	ip, r3, #3
+ 1102 004e EDB2     		uxtb	r5, r5
+ 1103 0050 05F03F05 		and	r5, r5, #63
+ 1104 0054 45EA8C15 		orr	r5, r5, ip, lsl #6
+ 1105 0058 C570     		strb	r5, [r0, #3]
+ 1106              	.LVL65:
+ 1107              		.loc 1 250 15 view .LVU284
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 25
+
+
+ 1108 005a C3F38105 		ubfx	r5, r3, #2, #2
+ 1109 005e 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 1110              	.LVL66:
+ 1111              		.loc 1 250 15 view .LVU285
+ 1112 0060 23F00303 		bic	r3, r3, #3
+ 1113 0064 2B43     		orrs	r3, r3, r5
+ 1114 0066 0371     		strb	r3, [r0, #4]
+ 251:modules/referee/referee_UI.c **** 	graph->color = Graph_Color;
+ 1115              		.loc 1 251 2 is_stmt 1 view .LVU286
+ 1116              		.loc 1 251 15 is_stmt 0 view .LVU287
+ 1117 0068 DDB2     		uxtb	r5, r3
+ 1118 006a 089B     		ldr	r3, [sp, #32]
+ 1119 006c 63F38505 		bfi	r5, r3, #2, #4
+ 1120              	.LVL67:
+ 1121              		.loc 1 251 15 view .LVU288
+ 1122 0070 0571     		strb	r5, [r0, #4]
+ 252:modules/referee/referee_UI.c **** 
+ 253:modules/referee/referee_UI.c **** 	graph->width = Graph_Width;
+ 1123              		.loc 1 253 2 is_stmt 1 view .LVU289
+ 1124              		.loc 1 253 15 is_stmt 0 view .LVU290
+ 1125 0072 80F807E0 		strb	lr, [r0, #7]
+ 1126 0076 CEF3012E 		ubfx	lr, lr, #8, #2
+ 1127 007a 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ 1128 007c 23F00303 		bic	r3, r3, #3
+ 1129 0080 43EA0E03 		orr	r3, r3, lr
+ 1130 0084 0372     		strb	r3, [r0, #8]
+ 254:modules/referee/referee_UI.c **** 	graph->start_x = Start_x;
+ 1131              		.loc 1 254 2 is_stmt 1 view .LVU291
+ 1132              		.loc 1 254 17 is_stmt 0 view .LVU292
+ 1133 0086 01F03F05 		and	r5, r1, #63
+ 1134 008a DBB2     		uxtb	r3, r3
+ 1135 008c 03F00303 		and	r3, r3, #3
+ 1136 0090 43EA8503 		orr	r3, r3, r5, lsl #2
+ 1137 0094 0372     		strb	r3, [r0, #8]
+ 1138 0096 C1F38411 		ubfx	r1, r1, #6, #5
+ 1139 009a 437A     		ldrb	r3, [r0, #9]	@ zero_extendqisi2
+ 1140 009c 23F01F03 		bic	r3, r3, #31
+ 1141 00a0 0B43     		orrs	r3, r3, r1
+ 1142 00a2 4372     		strb	r3, [r0, #9]
+ 255:modules/referee/referee_UI.c **** 	graph->start_y = Start_y;
+ 1143              		.loc 1 255 2 is_stmt 1 view .LVU293
+ 1144              		.loc 1 255 17 is_stmt 0 view .LVU294
+ 1145 00a4 02F00701 		and	r1, r2, #7
+ 1146 00a8 DBB2     		uxtb	r3, r3
+ 1147 00aa 03F01F03 		and	r3, r3, #31
+ 1148 00ae 43EA4113 		orr	r3, r3, r1, lsl #5
+ 1149 00b2 4372     		strb	r3, [r0, #9]
+ 1150 00b4 C2F3C702 		ubfx	r2, r2, #3, #8
+ 1151 00b8 8272     		strb	r2, [r0, #10]
+ 256:modules/referee/referee_UI.c **** 	graph->start_angle = Graph_Size;
+ 1152              		.loc 1 256 2 is_stmt 1 view .LVU295
+ 1153              		.loc 1 256 21 is_stmt 0 view .LVU296
+ 1154 00ba 07F00302 		and	r2, r7, #3
+ 1155 00be 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 1156 00c0 03F03F03 		and	r3, r3, #63
+ 1157 00c4 43EA8213 		orr	r3, r3, r2, lsl #6
+ 1158 00c8 0371     		strb	r3, [r0, #4]
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 26
+
+
+ 1159 00ca C7F38607 		ubfx	r7, r7, #2, #7
+ 1160 00ce 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 1161 00d0 23F07F03 		bic	r3, r3, #127
+ 1162 00d4 3B43     		orrs	r3, r3, r7
+ 1163 00d6 4371     		strb	r3, [r0, #5]
+ 257:modules/referee/referee_UI.c **** 	graph->end_angle = Graph_Digit;
+ 1164              		.loc 1 257 2 is_stmt 1 view .LVU297
+ 1165              		.loc 1 257 19 is_stmt 0 view .LVU298
+ 1166 00d8 06F00102 		and	r2, r6, #1
+ 1167 00dc DBB2     		uxtb	r3, r3
+ 1168 00de 03F07F03 		and	r3, r3, #127
+ 1169 00e2 43EAC213 		orr	r3, r3, r2, lsl #7
+ 1170 00e6 4371     		strb	r3, [r0, #5]
+ 1171 00e8 C6F34706 		ubfx	r6, r6, #1, #8
+ 1172 00ec 8671     		strb	r6, [r0, #6]
+ 258:modules/referee/referee_UI.c **** 
+ 259:modules/referee/referee_UI.c **** 	graph->radius = Graph_Float & 0x3FF;
+ 1173              		.loc 1 259 2 is_stmt 1 view .LVU299
+ 1174              		.loc 1 259 16 is_stmt 0 view .LVU300
+ 1175 00ee C472     		strb	r4, [r0, #11]
+ 1176 00f0 C4F30122 		ubfx	r2, r4, #8, #2
+ 1177 00f4 037B     		ldrb	r3, [r0, #12]	@ zero_extendqisi2
+ 1178 00f6 23F00303 		bic	r3, r3, #3
+ 1179 00fa 1343     		orrs	r3, r3, r2
+ 1180 00fc 0373     		strb	r3, [r0, #12]
+ 260:modules/referee/referee_UI.c **** 	graph->end_x = (Graph_Float >> 10) & 0x7FF;
+ 1181              		.loc 1 260 2 is_stmt 1 view .LVU301
+ 1182              		.loc 1 260 15 is_stmt 0 view .LVU302
+ 1183 00fe C4F38522 		ubfx	r2, r4, #10, #6
+ 1184 0102 DBB2     		uxtb	r3, r3
+ 1185 0104 03F00303 		and	r3, r3, #3
+ 1186 0108 43EA8203 		orr	r3, r3, r2, lsl #2
+ 1187 010c 0373     		strb	r3, [r0, #12]
+ 1188 010e C4F30442 		ubfx	r2, r4, #16, #5
+ 1189 0112 437B     		ldrb	r3, [r0, #13]	@ zero_extendqisi2
+ 1190 0114 23F01F03 		bic	r3, r3, #31
+ 1191 0118 1343     		orrs	r3, r3, r2
+ 1192 011a 4373     		strb	r3, [r0, #13]
+ 261:modules/referee/referee_UI.c **** 	graph->end_y = (Graph_Float >> 21) & 0x7FF;
+ 1193              		.loc 1 261 2 is_stmt 1 view .LVU303
+ 1194              		.loc 1 261 15 is_stmt 0 view .LVU304
+ 1195 011c C4F34252 		ubfx	r2, r4, #21, #3
+ 1196 0120 DBB2     		uxtb	r3, r3
+ 1197 0122 03F01F03 		and	r3, r3, #31
+ 1198 0126 43EA4213 		orr	r3, r3, r2, lsl #5
+ 1199 012a 4373     		strb	r3, [r0, #13]
+ 1200 012c 240E     		lsrs	r4, r4, #24
+ 1201 012e 8473     		strb	r4, [r0, #14]
+ 262:modules/referee/referee_UI.c **** }
+ 1202              		.loc 1 262 1 view .LVU305
+ 1203 0130 BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 1204              		.loc 1 262 1 view .LVU306
+ 1205              		.cfi_endproc
+ 1206              	.LFE410:
+ 1208              		.section	.text.UIIntDraw,"ax",%progbits
+ 1209              		.align	1
+ 1210              		.global	UIIntDraw
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 27
+
+
+ 1211              		.syntax unified
+ 1212              		.thumb
+ 1213              		.thumb_func
+ 1215              	UIIntDraw:
+ 1216              	.LVL68:
+ 1217              	.LFB411:
+ 263:modules/referee/referee_UI.c **** 
+ 264:modules/referee/referee_UI.c **** /************************************************绘制整型数据********************************
+ 265:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+ 266:modules/referee/referee_UI.c **** 		graphname[3]   图片名称，用于标识更改
+ 267:modules/referee/referee_UI.c **** 		Graph_Operate   图片操作，见头文件
+ 268:modules/referee/referee_UI.c **** 		Graph_Layer    图层0-9
+ 269:modules/referee/referee_UI.c **** 		Graph_Color    图形颜色
+ 270:modules/referee/referee_UI.c **** 		Graph_Size     字号
+ 271:modules/referee/referee_UI.c **** 		Graph_Width    图形线宽
+ 272:modules/referee/referee_UI.c **** 		Start_x、Start_y    开始坐标
+ 273:modules/referee/referee_UI.c **** 		radius=a&0x3FF;   a为32位整型数
+ 274:modules/referee/referee_UI.c **** 		end_x=(a>>10)&0x7FF;
+ 275:modules/referee/referee_UI.c **** 		end_y=(a>>21)&0x7FF;
+ 276:modules/referee/referee_UI.c **** ***************************************************************************************************
+ 277:modules/referee/referee_UI.c **** void UIIntDraw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Layer
+ 278:modules/referee/referee_UI.c **** 			   uint32_t Graph_Size, uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, int32_t Graph_
+ 279:modules/referee/referee_UI.c **** {
+ 1218              		.loc 1 279 1 is_stmt 1 view -0
+ 1219              		.cfi_startproc
+ 1220              		@ args = 24, pretend = 0, frame = 0
+ 1221              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1222              		.loc 1 279 1 is_stmt 0 view .LVU308
+ 1223 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+ 1224              	.LCFI7:
+ 1225              		.cfi_def_cfa_offset 28
+ 1226              		.cfi_offset 4, -28
+ 1227              		.cfi_offset 5, -24
+ 1228              		.cfi_offset 6, -20
+ 1229              		.cfi_offset 7, -16
+ 1230              		.cfi_offset 8, -12
+ 1231              		.cfi_offset 9, -8
+ 1232              		.cfi_offset 14, -4
+ 1233 0004 8E46     		mov	lr, r1
+ 1234 0006 9146     		mov	r9, r2
+ 1235 0008 0899     		ldr	r1, [sp, #32]
+ 1236              	.LVL69:
+ 1237              		.loc 1 279 1 view .LVU309
+ 1238 000a 099A     		ldr	r2, [sp, #36]
+ 1239              	.LVL70:
+ 1240              		.loc 1 279 1 view .LVU310
+ 1241 000c 0A9F     		ldr	r7, [sp, #40]
+ 1242 000e 0B9E     		ldr	r6, [sp, #44]
+ 1243 0010 0C9C     		ldr	r4, [sp, #48]
+ 280:modules/referee/referee_UI.c **** 	int i;
+ 1244              		.loc 1 280 2 is_stmt 1 view .LVU311
+ 281:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1245              		.loc 1 281 2 view .LVU312
+ 1246              	.LVL71:
+ 1247              		.loc 1 281 9 is_stmt 0 view .LVU313
+ 1248 0012 4FF0000C 		mov	ip, #0
+ 1249              		.loc 1 281 2 view .LVU314
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 28
+
+
+ 1250 0016 05E0     		b	.L36
+ 1251              	.LVL72:
+ 1252              	.L38:
+ 282:modules/referee/referee_UI.c **** 	{
+ 283:modules/referee/referee_UI.c **** 		graph->graphic_name[2 - i] = graphname[i];
+ 1253              		.loc 1 283 3 is_stmt 1 view .LVU315
+ 1254              		.loc 1 283 25 is_stmt 0 view .LVU316
+ 1255 0018 CCF10208 		rsb	r8, ip, #2
+ 1256              		.loc 1 283 30 view .LVU317
+ 1257 001c 00F80850 		strb	r5, [r0, r8]
+ 281:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1258              		.loc 1 281 46 is_stmt 1 discriminator 4 view .LVU318
+ 1259 0020 0CF1010C 		add	ip, ip, #1
+ 1260              	.LVL73:
+ 1261              	.L36:
+ 281:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1262              		.loc 1 281 20 discriminator 1 view .LVU319
+ 1263 0024 BCF1020F 		cmp	ip, #2
+ 1264 0028 03DC     		bgt	.L37
+ 281:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1265              		.loc 1 281 32 is_stmt 0 discriminator 3 view .LVU320
+ 1266 002a 1EF80C50 		ldrb	r5, [lr, ip]	@ zero_extendqisi2
+ 281:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1267              		.loc 1 281 20 discriminator 3 view .LVU321
+ 1268 002e 002D     		cmp	r5, #0
+ 1269 0030 F2D1     		bne	.L38
+ 1270              	.L37:
+ 284:modules/referee/referee_UI.c **** 	}
+ 285:modules/referee/referee_UI.c **** 	graph->graphic_tpye = UI_Graph_Int;
+ 1271              		.loc 1 285 2 is_stmt 1 view .LVU322
+ 1272              		.loc 1 285 22 is_stmt 0 view .LVU323
+ 1273 0032 C578     		ldrb	r5, [r0, #3]	@ zero_extendqisi2
+ 1274 0034 4FF0060C 		mov	ip, #6
+ 1275              	.LVL74:
+ 1276              		.loc 1 285 22 view .LVU324
+ 1277 0038 6CF3C505 		bfi	r5, ip, #3, #3
+ 1278 003c C570     		strb	r5, [r0, #3]
+ 286:modules/referee/referee_UI.c **** 	graph->operate_tpye = Graph_Operate;
+ 1279              		.loc 1 286 2 is_stmt 1 view .LVU325
+ 1280              		.loc 1 286 22 is_stmt 0 view .LVU326
+ 1281 003e EDB2     		uxtb	r5, r5
+ 1282 0040 69F30205 		bfi	r5, r9, #0, #3
+ 1283 0044 C570     		strb	r5, [r0, #3]
+ 287:modules/referee/referee_UI.c **** 	graph->layer = Graph_Layer;
+ 1284              		.loc 1 287 2 is_stmt 1 view .LVU327
+ 1285              		.loc 1 287 15 is_stmt 0 view .LVU328
+ 1286 0046 03F0030C 		and	ip, r3, #3
+ 1287 004a EDB2     		uxtb	r5, r5
+ 1288 004c 05F03F05 		and	r5, r5, #63
+ 1289 0050 45EA8C15 		orr	r5, r5, ip, lsl #6
+ 1290 0054 C570     		strb	r5, [r0, #3]
+ 1291              	.LVL75:
+ 1292              		.loc 1 287 15 view .LVU329
+ 1293 0056 C3F38105 		ubfx	r5, r3, #2, #2
+ 1294 005a 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 1295              	.LVL76:
+ 1296              		.loc 1 287 15 view .LVU330
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 29
+
+
+ 1297 005c 23F00303 		bic	r3, r3, #3
+ 1298 0060 2B43     		orrs	r3, r3, r5
+ 1299 0062 0371     		strb	r3, [r0, #4]
+ 288:modules/referee/referee_UI.c **** 	graph->color = Graph_Color;
+ 1300              		.loc 1 288 2 is_stmt 1 view .LVU331
+ 1301              		.loc 1 288 15 is_stmt 0 view .LVU332
+ 1302 0064 DBB2     		uxtb	r3, r3
+ 1303 0066 079D     		ldr	r5, [sp, #28]
+ 1304 0068 65F38503 		bfi	r3, r5, #2, #4
+ 1305              	.LVL77:
+ 1306              		.loc 1 288 15 view .LVU333
+ 1307 006c 0371     		strb	r3, [r0, #4]
+ 289:modules/referee/referee_UI.c **** 
+ 290:modules/referee/referee_UI.c **** 	graph->start_angle = Graph_Size;
+ 1308              		.loc 1 290 2 is_stmt 1 view .LVU334
+ 1309              		.loc 1 290 21 is_stmt 0 view .LVU335
+ 1310 006e 01F00305 		and	r5, r1, #3
+ 1311 0072 DBB2     		uxtb	r3, r3
+ 1312 0074 03F03F03 		and	r3, r3, #63
+ 1313 0078 43EA8513 		orr	r3, r3, r5, lsl #6
+ 1314 007c 0371     		strb	r3, [r0, #4]
+ 1315 007e C1F38601 		ubfx	r1, r1, #2, #7
+ 1316 0082 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 1317 0084 23F07F03 		bic	r3, r3, #127
+ 1318 0088 0B43     		orrs	r3, r3, r1
+ 1319 008a 4371     		strb	r3, [r0, #5]
+ 291:modules/referee/referee_UI.c **** 	graph->end_angle = 0;
+ 1320              		.loc 1 291 2 is_stmt 1 view .LVU336
+ 1321              		.loc 1 291 19 is_stmt 0 view .LVU337
+ 1322 008c DBB2     		uxtb	r3, r3
+ 1323 008e 03F07F03 		and	r3, r3, #127
+ 1324 0092 4371     		strb	r3, [r0, #5]
+ 1325 0094 0023     		movs	r3, #0
+ 1326 0096 8371     		strb	r3, [r0, #6]
+ 292:modules/referee/referee_UI.c **** 	graph->width = Graph_Width;
+ 1327              		.loc 1 292 2 is_stmt 1 view .LVU338
+ 1328              		.loc 1 292 15 is_stmt 0 view .LVU339
+ 1329 0098 C271     		strb	r2, [r0, #7]
+ 1330 009a C2F30122 		ubfx	r2, r2, #8, #2
+ 1331 009e 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ 1332 00a0 23F00303 		bic	r3, r3, #3
+ 1333 00a4 1343     		orrs	r3, r3, r2
+ 1334 00a6 0372     		strb	r3, [r0, #8]
+ 293:modules/referee/referee_UI.c **** 	graph->start_x = Start_x;
+ 1335              		.loc 1 293 2 is_stmt 1 view .LVU340
+ 1336              		.loc 1 293 17 is_stmt 0 view .LVU341
+ 1337 00a8 07F03F02 		and	r2, r7, #63
+ 1338 00ac DBB2     		uxtb	r3, r3
+ 1339 00ae 03F00303 		and	r3, r3, #3
+ 1340 00b2 43EA8203 		orr	r3, r3, r2, lsl #2
+ 1341 00b6 0372     		strb	r3, [r0, #8]
+ 1342 00b8 C7F38417 		ubfx	r7, r7, #6, #5
+ 1343 00bc 437A     		ldrb	r3, [r0, #9]	@ zero_extendqisi2
+ 1344 00be 23F01F03 		bic	r3, r3, #31
+ 1345 00c2 3B43     		orrs	r3, r3, r7
+ 1346 00c4 4372     		strb	r3, [r0, #9]
+ 294:modules/referee/referee_UI.c **** 	graph->start_y = Start_y;
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 30
+
+
+ 1347              		.loc 1 294 2 is_stmt 1 view .LVU342
+ 1348              		.loc 1 294 17 is_stmt 0 view .LVU343
+ 1349 00c6 06F00702 		and	r2, r6, #7
+ 1350 00ca DBB2     		uxtb	r3, r3
+ 1351 00cc 03F01F03 		and	r3, r3, #31
+ 1352 00d0 43EA4213 		orr	r3, r3, r2, lsl #5
+ 1353 00d4 4372     		strb	r3, [r0, #9]
+ 1354 00d6 C6F3C706 		ubfx	r6, r6, #3, #8
+ 1355 00da 8672     		strb	r6, [r0, #10]
+ 295:modules/referee/referee_UI.c **** 	graph->radius = Graph_Integer & 0x3FF;
+ 1356              		.loc 1 295 2 is_stmt 1 view .LVU344
+ 1357              		.loc 1 295 16 is_stmt 0 view .LVU345
+ 1358 00dc C472     		strb	r4, [r0, #11]
+ 1359 00de C4F30122 		ubfx	r2, r4, #8, #2
+ 1360 00e2 037B     		ldrb	r3, [r0, #12]	@ zero_extendqisi2
+ 1361 00e4 23F00303 		bic	r3, r3, #3
+ 1362 00e8 1343     		orrs	r3, r3, r2
+ 1363 00ea 0373     		strb	r3, [r0, #12]
+ 296:modules/referee/referee_UI.c **** 	graph->end_x = (Graph_Integer >> 10) & 0x7FF;
+ 1364              		.loc 1 296 2 is_stmt 1 view .LVU346
+ 1365              		.loc 1 296 15 is_stmt 0 view .LVU347
+ 1366 00ec C4F38522 		ubfx	r2, r4, #10, #6
+ 1367 00f0 DBB2     		uxtb	r3, r3
+ 1368 00f2 03F00303 		and	r3, r3, #3
+ 1369 00f6 43EA8203 		orr	r3, r3, r2, lsl #2
+ 1370 00fa 0373     		strb	r3, [r0, #12]
+ 1371 00fc C4F30442 		ubfx	r2, r4, #16, #5
+ 1372 0100 437B     		ldrb	r3, [r0, #13]	@ zero_extendqisi2
+ 1373 0102 23F01F03 		bic	r3, r3, #31
+ 1374 0106 1343     		orrs	r3, r3, r2
+ 1375 0108 4373     		strb	r3, [r0, #13]
+ 297:modules/referee/referee_UI.c **** 	graph->end_y = (Graph_Integer >> 21) & 0x7FF;
+ 1376              		.loc 1 297 2 is_stmt 1 view .LVU348
+ 1377              		.loc 1 297 15 is_stmt 0 view .LVU349
+ 1378 010a C4F34252 		ubfx	r2, r4, #21, #3
+ 1379 010e DBB2     		uxtb	r3, r3
+ 1380 0110 03F01F03 		and	r3, r3, #31
+ 1381 0114 43EA4213 		orr	r3, r3, r2, lsl #5
+ 1382 0118 4373     		strb	r3, [r0, #13]
+ 1383 011a 240E     		lsrs	r4, r4, #24
+ 1384 011c 8473     		strb	r4, [r0, #14]
+ 298:modules/referee/referee_UI.c **** }
+ 1385              		.loc 1 298 1 view .LVU350
+ 1386 011e BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 1387              		.loc 1 298 1 view .LVU351
+ 1388              		.cfi_endproc
+ 1389              	.LFE411:
+ 1391              		.section	.text.UICharDraw,"ax",%progbits
+ 1392              		.align	1
+ 1393              		.global	UICharDraw
+ 1394              		.syntax unified
+ 1395              		.thumb
+ 1396              		.thumb_func
+ 1398              	UICharDraw:
+ 1399              	.LVL78:
+ 1400              	.LFB412:
+ 299:modules/referee/referee_UI.c **** 
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 31
+
+
+ 300:modules/referee/referee_UI.c **** /************************************************绘制字符型数据*****************************
+ 301:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+ 302:modules/referee/referee_UI.c **** 		graphname[3]   图片名称，用于标识更改
+ 303:modules/referee/referee_UI.c **** 		Graph_Operate   图片操作，见头文件
+ 304:modules/referee/referee_UI.c **** 		Graph_Layer    图层0-9
+ 305:modules/referee/referee_UI.c **** 		Graph_Color    图形颜色
+ 306:modules/referee/referee_UI.c **** 		Graph_Size     字号
+ 307:modules/referee/referee_UI.c **** 		Graph_Width    图形线宽
+ 308:modules/referee/referee_UI.c **** 		Start_x、Start_y    开始坐标
+ 309:modules/referee/referee_UI.c **** 
+ 310:modules/referee/referee_UI.c **** **参数：*graph Graph_Data类型变量指针，用于存放图形数据
+ 311:modules/referee/referee_UI.c **** 		fmt需要显示的字符串
+ 312:modules/referee/referee_UI.c **** 		此函数的实现和具体使用类似于printf函数
+ 313:modules/referee/referee_UI.c **** ***************************************************************************************************
+ 314:modules/referee/referee_UI.c **** void UICharDraw(String_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Lay
+ 315:modules/referee/referee_UI.c **** 				uint32_t Graph_Size, uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, char *fmt, ...)
+ 316:modules/referee/referee_UI.c **** {
+ 1401              		.loc 1 316 1 is_stmt 1 view -0
+ 1402              		.cfi_startproc
+ 1403              		@ args = 24, pretend = 0, frame = 8
+ 1404              		@ frame_needed = 0, uses_anonymous_args = 1
+ 1405              		.loc 1 316 1 is_stmt 0 view .LVU353
+ 1406 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 1407              	.LCFI8:
+ 1408              		.cfi_def_cfa_offset 24
+ 1409              		.cfi_offset 4, -24
+ 1410              		.cfi_offset 5, -20
+ 1411              		.cfi_offset 6, -16
+ 1412              		.cfi_offset 7, -12
+ 1413              		.cfi_offset 8, -8
+ 1414              		.cfi_offset 14, -4
+ 1415 0004 82B0     		sub	sp, sp, #8
+ 1416              	.LCFI9:
+ 1417              		.cfi_def_cfa_offset 32
+ 1418 0006 0446     		mov	r4, r0
+ 1419 0008 8E46     		mov	lr, r1
+ 1420 000a 099E     		ldr	r6, [sp, #36]
+ 1421 000c DDF828C0 		ldr	ip, [sp, #40]
+ 1422 0010 0B99     		ldr	r1, [sp, #44]
+ 1423              	.LVL79:
+ 1424              		.loc 1 316 1 view .LVU354
+ 1425 0012 0C9F     		ldr	r7, [sp, #48]
+ 317:modules/referee/referee_UI.c **** 	int i;
+ 1426              		.loc 1 317 2 is_stmt 1 view .LVU355
+ 318:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1427              		.loc 1 318 2 view .LVU356
+ 1428              	.LVL80:
+ 1429              		.loc 1 318 9 is_stmt 0 view .LVU357
+ 1430 0014 0020     		movs	r0, #0
+ 1431              	.LVL81:
+ 1432              		.loc 1 318 2 view .LVU358
+ 1433 0016 04E0     		b	.L41
+ 1434              	.LVL82:
+ 1435              	.L43:
+ 319:modules/referee/referee_UI.c **** 	{
+ 320:modules/referee/referee_UI.c **** 		graph->Graph_Control.graphic_name[2 - i] = graphname[i];
+ 1436              		.loc 1 320 3 is_stmt 1 view .LVU359
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 32
+
+
+ 1437              		.loc 1 320 39 is_stmt 0 view .LVU360
+ 1438 0018 C0F10208 		rsb	r8, r0, #2
+ 1439              		.loc 1 320 44 view .LVU361
+ 1440 001c 04F80850 		strb	r5, [r4, r8]
+ 318:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1441              		.loc 1 318 46 is_stmt 1 discriminator 4 view .LVU362
+ 1442 0020 0130     		adds	r0, r0, #1
+ 1443              	.LVL83:
+ 1444              	.L41:
+ 318:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1445              		.loc 1 318 20 discriminator 1 view .LVU363
+ 1446 0022 0228     		cmp	r0, #2
+ 1447 0024 03DC     		bgt	.L42
+ 318:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1448              		.loc 1 318 32 is_stmt 0 discriminator 3 view .LVU364
+ 1449 0026 1EF80050 		ldrb	r5, [lr, r0]	@ zero_extendqisi2
+ 318:modules/referee/referee_UI.c **** 	for (i = 0; i < 3 && graphname[i] != '\0'; i++)
+ 1450              		.loc 1 318 20 discriminator 3 view .LVU365
+ 1451 002a 002D     		cmp	r5, #0
+ 1452 002c F4D1     		bne	.L43
+ 1453              	.L42:
+ 321:modules/referee/referee_UI.c **** 	}
+ 322:modules/referee/referee_UI.c **** 
+ 323:modules/referee/referee_UI.c **** 	graph->Graph_Control.graphic_tpye = UI_Graph_Char;
+ 1454              		.loc 1 323 2 is_stmt 1 view .LVU366
+ 1455              		.loc 1 323 36 is_stmt 0 view .LVU367
+ 1456 002e E078     		ldrb	r0, [r4, #3]	@ zero_extendqisi2
+ 1457              	.LVL84:
+ 1458              		.loc 1 323 36 view .LVU368
+ 1459 0030 40F03800 		orr	r0, r0, #56
+ 1460 0034 E070     		strb	r0, [r4, #3]
+ 324:modules/referee/referee_UI.c **** 	graph->Graph_Control.operate_tpye = Graph_Operate;
+ 1461              		.loc 1 324 2 is_stmt 1 view .LVU369
+ 1462              		.loc 1 324 36 is_stmt 0 view .LVU370
+ 1463 0036 C0B2     		uxtb	r0, r0
+ 1464 0038 62F30200 		bfi	r0, r2, #0, #3
+ 1465 003c E070     		strb	r0, [r4, #3]
+ 325:modules/referee/referee_UI.c **** 	graph->Graph_Control.layer = Graph_Layer;
+ 1466              		.loc 1 325 2 is_stmt 1 view .LVU371
+ 1467              		.loc 1 325 29 is_stmt 0 view .LVU372
+ 1468 003e 03F00300 		and	r0, r3, #3
+ 1469 0042 E278     		ldrb	r2, [r4, #3]	@ zero_extendqisi2
+ 1470              	.LVL85:
+ 1471              		.loc 1 325 29 view .LVU373
+ 1472 0044 02F03F02 		and	r2, r2, #63
+ 1473 0048 42EA8012 		orr	r2, r2, r0, lsl #6
+ 1474 004c E270     		strb	r2, [r4, #3]
+ 1475              	.LVL86:
+ 1476              		.loc 1 325 29 view .LVU374
+ 1477 004e C3F38102 		ubfx	r2, r3, #2, #2
+ 1478 0052 2379     		ldrb	r3, [r4, #4]	@ zero_extendqisi2
+ 1479              	.LVL87:
+ 1480              		.loc 1 325 29 view .LVU375
+ 1481 0054 23F00303 		bic	r3, r3, #3
+ 1482 0058 1343     		orrs	r3, r3, r2
+ 1483 005a 2371     		strb	r3, [r4, #4]
+ 326:modules/referee/referee_UI.c **** 	graph->Graph_Control.color = Graph_Color;
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 33
+
+
+ 1484              		.loc 1 326 2 is_stmt 1 view .LVU376
+ 1485              		.loc 1 326 29 is_stmt 0 view .LVU377
+ 1486 005c DBB2     		uxtb	r3, r3
+ 1487 005e 089A     		ldr	r2, [sp, #32]
+ 1488 0060 62F38503 		bfi	r3, r2, #2, #4
+ 1489              	.LVL88:
+ 1490              		.loc 1 326 29 view .LVU378
+ 1491 0064 2371     		strb	r3, [r4, #4]
+ 327:modules/referee/referee_UI.c **** 
+ 328:modules/referee/referee_UI.c **** 	graph->Graph_Control.width = Graph_Width;
+ 1492              		.loc 1 328 2 is_stmt 1 view .LVU379
+ 1493              		.loc 1 328 29 is_stmt 0 view .LVU380
+ 1494 0066 0022     		movs	r2, #0
+ 1495 0068 84F807C0 		strb	ip, [r4, #7]
+ 1496 006c CCF3012C 		ubfx	ip, ip, #8, #2
+ 1497 0070 237A     		ldrb	r3, [r4, #8]	@ zero_extendqisi2
+ 1498 0072 23F00303 		bic	r3, r3, #3
+ 1499 0076 43EA0C03 		orr	r3, r3, ip
+ 1500 007a 2372     		strb	r3, [r4, #8]
+ 329:modules/referee/referee_UI.c **** 	graph->Graph_Control.start_x = Start_x;
+ 1501              		.loc 1 329 2 is_stmt 1 view .LVU381
+ 1502              		.loc 1 329 31 is_stmt 0 view .LVU382
+ 1503 007c 01F03F00 		and	r0, r1, #63
+ 1504 0080 DBB2     		uxtb	r3, r3
+ 1505 0082 03F00303 		and	r3, r3, #3
+ 1506 0086 43EA8003 		orr	r3, r3, r0, lsl #2
+ 1507 008a 2372     		strb	r3, [r4, #8]
+ 1508 008c C1F38411 		ubfx	r1, r1, #6, #5
+ 1509 0090 637A     		ldrb	r3, [r4, #9]	@ zero_extendqisi2
+ 1510 0092 23F01F03 		bic	r3, r3, #31
+ 1511 0096 0B43     		orrs	r3, r3, r1
+ 1512 0098 6372     		strb	r3, [r4, #9]
+ 330:modules/referee/referee_UI.c **** 	graph->Graph_Control.start_y = Start_y;
+ 1513              		.loc 1 330 2 is_stmt 1 view .LVU383
+ 1514              		.loc 1 330 31 is_stmt 0 view .LVU384
+ 1515 009a 07F00701 		and	r1, r7, #7
+ 1516 009e DBB2     		uxtb	r3, r3
+ 1517 00a0 03F01F03 		and	r3, r3, #31
+ 1518 00a4 43EA4113 		orr	r3, r3, r1, lsl #5
+ 1519 00a8 6372     		strb	r3, [r4, #9]
+ 1520 00aa C7F3C707 		ubfx	r7, r7, #3, #8
+ 1521 00ae A772     		strb	r7, [r4, #10]
+ 331:modules/referee/referee_UI.c **** 	graph->Graph_Control.start_angle = Graph_Size;
+ 1522              		.loc 1 331 2 is_stmt 1 view .LVU385
+ 1523              		.loc 1 331 35 is_stmt 0 view .LVU386
+ 1524 00b0 06F00301 		and	r1, r6, #3
+ 1525 00b4 2379     		ldrb	r3, [r4, #4]	@ zero_extendqisi2
+ 1526 00b6 03F03F03 		and	r3, r3, #63
+ 1527 00ba 43EA8113 		orr	r3, r3, r1, lsl #6
+ 1528 00be 2371     		strb	r3, [r4, #4]
+ 1529 00c0 C6F38606 		ubfx	r6, r6, #2, #7
+ 1530 00c4 6379     		ldrb	r3, [r4, #5]	@ zero_extendqisi2
+ 1531 00c6 23F07F03 		bic	r3, r3, #127
+ 1532 00ca 3343     		orrs	r3, r3, r6
+ 1533 00cc 6371     		strb	r3, [r4, #5]
+ 332:modules/referee/referee_UI.c **** 	graph->Graph_Control.radius = 0;
+ 1534              		.loc 1 332 2 is_stmt 1 view .LVU387
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 34
+
+
+ 1535              		.loc 1 332 30 is_stmt 0 view .LVU388
+ 1536 00ce E272     		strb	r2, [r4, #11]
+ 1537 00d0 237B     		ldrb	r3, [r4, #12]	@ zero_extendqisi2
+ 1538 00d2 23F00303 		bic	r3, r3, #3
+ 1539 00d6 2373     		strb	r3, [r4, #12]
+ 333:modules/referee/referee_UI.c **** 	graph->Graph_Control.end_x = 0;
+ 1540              		.loc 1 333 2 is_stmt 1 view .LVU389
+ 1541              		.loc 1 333 29 is_stmt 0 view .LVU390
+ 1542 00d8 DBB2     		uxtb	r3, r3
+ 1543 00da 03F00303 		and	r3, r3, #3
+ 1544 00de 2373     		strb	r3, [r4, #12]
+ 1545 00e0 637B     		ldrb	r3, [r4, #13]	@ zero_extendqisi2
+ 1546 00e2 23F01F03 		bic	r3, r3, #31
+ 1547 00e6 6373     		strb	r3, [r4, #13]
+ 334:modules/referee/referee_UI.c **** 	graph->Graph_Control.end_y = 0;
+ 1548              		.loc 1 334 2 is_stmt 1 view .LVU391
+ 1549              		.loc 1 334 29 is_stmt 0 view .LVU392
+ 1550 00e8 DBB2     		uxtb	r3, r3
+ 1551 00ea 03F01F03 		and	r3, r3, #31
+ 1552 00ee 6373     		strb	r3, [r4, #13]
+ 1553 00f0 A273     		strb	r2, [r4, #14]
+ 335:modules/referee/referee_UI.c **** 
+ 336:modules/referee/referee_UI.c **** 	va_list ap;
+ 1554              		.loc 1 336 2 is_stmt 1 view .LVU393
+ 337:modules/referee/referee_UI.c **** 	va_start(ap, fmt);
+ 1555              		.loc 1 337 2 view .LVU394
+ 1556 00f2 0EAA     		add	r2, sp, #56
+ 1557 00f4 0192     		str	r2, [sp, #4]
+ 338:modules/referee/referee_UI.c **** 	vsprintf((char *)graph->show_Data, fmt, ap); // 使用参数列表进行格式化并输出到字�
+ 1558              		.loc 1 338 2 view .LVU395
+ 1559              		.loc 1 338 19 is_stmt 0 view .LVU396
+ 1560 00f6 04F10F05 		add	r5, r4, #15
+ 1561              		.loc 1 338 2 view .LVU397
+ 1562 00fa 0D99     		ldr	r1, [sp, #52]
+ 1563 00fc 2846     		mov	r0, r5
+ 1564 00fe FFF7FEFF 		bl	vsprintf
+ 1565              	.LVL89:
+ 339:modules/referee/referee_UI.c **** 	va_end(ap);
+ 1566              		.loc 1 339 2 is_stmt 1 view .LVU398
+ 340:modules/referee/referee_UI.c **** 	graph->Graph_Control.end_angle = strlen((const char *)graph->show_Data);
+ 1567              		.loc 1 340 2 view .LVU399
+ 1568              		.loc 1 340 35 is_stmt 0 view .LVU400
+ 1569 0102 2846     		mov	r0, r5
+ 1570 0104 FFF7FEFF 		bl	strlen
+ 1571              	.LVL90:
+ 1572              		.loc 1 340 33 discriminator 1 view .LVU401
+ 1573 0108 00F00102 		and	r2, r0, #1
+ 1574 010c 6379     		ldrb	r3, [r4, #5]	@ zero_extendqisi2
+ 1575 010e 03F07F03 		and	r3, r3, #127
+ 1576 0112 43EAC213 		orr	r3, r3, r2, lsl #7
+ 1577 0116 6371     		strb	r3, [r4, #5]
+ 1578 0118 C0F34700 		ubfx	r0, r0, #1, #8
+ 1579 011c A071     		strb	r0, [r4, #6]
+ 341:modules/referee/referee_UI.c **** }
+ 1580              		.loc 1 341 1 view .LVU402
+ 1581 011e 02B0     		add	sp, sp, #8
+ 1582              	.LCFI10:
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 35
+
+
+ 1583              		.cfi_def_cfa_offset 24
+ 1584              		@ sp needed
+ 1585 0120 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 1586              		.loc 1 341 1 view .LVU403
+ 1587              		.cfi_endproc
+ 1588              	.LFE412:
+ 1590              		.section	.text.UIGraphRefresh,"ax",%progbits
+ 1591              		.align	1
+ 1592              		.global	UIGraphRefresh
+ 1593              		.syntax unified
+ 1594              		.thumb
+ 1595              		.thumb_func
+ 1597              	UIGraphRefresh:
+ 1598              	.LVL91:
+ 1599              	.LFB413:
+ 342:modules/referee/referee_UI.c **** 
+ 343:modules/referee/referee_UI.c **** /* UI推送函数（使更改生效）
+ 344:modules/referee/referee_UI.c ****    参数： cnt   图形个数
+ 345:modules/referee/referee_UI.c **** 			...   图形变量参数
+ 346:modules/referee/referee_UI.c ****    Tips：：该函数只能推送1，2，5，7个图形，其他数目协议未涉及
+ 347:modules/referee/referee_UI.c ****  */
+ 348:modules/referee/referee_UI.c **** void UIGraphRefresh(referee_id_t *_id, int cnt, ...)
+ 349:modules/referee/referee_UI.c **** {
+ 1600              		.loc 1 349 1 is_stmt 1 view -0
+ 1601              		.cfi_startproc
+ 1602              		@ args = 4, pretend = 12, frame = 40
+ 1603              		@ frame_needed = 0, uses_anonymous_args = 1
+ 1604              		.loc 1 349 1 is_stmt 0 view .LVU405
+ 1605 0000 0EB4     		push	{r1, r2, r3}
+ 1606              	.LCFI11:
+ 1607              		.cfi_def_cfa_offset 12
+ 1608              		.cfi_offset 1, -12
+ 1609              		.cfi_offset 2, -8
+ 1610              		.cfi_offset 3, -4
+ 1611 0002 F0B5     		push	{r4, r5, r6, r7, lr}
+ 1612              	.LCFI12:
+ 1613              		.cfi_def_cfa_offset 32
+ 1614              		.cfi_offset 4, -32
+ 1615              		.cfi_offset 5, -28
+ 1616              		.cfi_offset 6, -24
+ 1617              		.cfi_offset 7, -20
+ 1618              		.cfi_offset 14, -16
+ 1619 0004 8AB0     		sub	sp, sp, #40
+ 1620              	.LCFI13:
+ 1621              		.cfi_def_cfa_offset 72
+ 1622 0006 0446     		mov	r4, r0
+ 1623 0008 0FAB     		add	r3, sp, #60
+ 1624 000a 53F8045B 		ldr	r5, [r3], #4
+ 350:modules/referee/referee_UI.c **** 	UI_GraphReFresh_t UI_GraphReFresh_data;
+ 1625              		.loc 1 350 2 is_stmt 1 view .LVU406
+ 351:modules/referee/referee_UI.c **** 	Graph_Data_t graphData;
+ 1626              		.loc 1 351 2 view .LVU407
+ 352:modules/referee/referee_UI.c **** 
+ 353:modules/referee/referee_UI.c **** 	uint8_t temp_datalength = LEN_HEADER + LEN_CMDID + Interactive_Data_LEN_Head + UI_Operate_LEN_PerD
+ 1627              		.loc 1 353 2 view .LVU408
+ 1628              		.loc 1 353 110 is_stmt 0 view .LVU409
+ 1629 000e 6E1C     		adds	r6, r5, #1
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 36
+
+
+ 1630              		.loc 1 353 10 view .LVU410
+ 1631 0010 C6EB0616 		rsb	r6, r6, r6, lsl #4
+ 1632 0014 F6B2     		uxtb	r6, r6
+ 1633              	.LVL92:
+ 354:modules/referee/referee_UI.c **** 
+ 355:modules/referee/referee_UI.c **** 	static uint8_t buffer[512]; // 交互数据缓存
+ 1634              		.loc 1 355 2 is_stmt 1 view .LVU411
+ 356:modules/referee/referee_UI.c **** 
+ 357:modules/referee/referee_UI.c **** 	va_list ap;		   // 创建一个 va_list 类型变量
+ 1635              		.loc 1 357 2 view .LVU412
+ 358:modules/referee/referee_UI.c **** 	va_start(ap, cnt); // 初始化 va_list 变量为一个参数列表
+ 1636              		.loc 1 358 2 view .LVU413
+ 1637 0016 0193     		str	r3, [sp, #4]
+ 359:modules/referee/referee_UI.c **** 
+ 360:modules/referee/referee_UI.c **** 	UI_GraphReFresh_data.FrameHeader.SOF = REFEREE_SOF;
+ 1638              		.loc 1 360 2 view .LVU414
+ 1639              		.loc 1 360 39 is_stmt 0 view .LVU415
+ 1640 0018 A523     		movs	r3, #165
+ 1641 001a 8DF81830 		strb	r3, [sp, #24]
+ 361:modules/referee/referee_UI.c **** 	UI_GraphReFresh_data.FrameHeader.DataLength = Interactive_Data_LEN_Head + cnt * UI_Operate_LEN_Per
+ 1642              		.loc 1 361 2 is_stmt 1 view .LVU416
+ 1643              		.loc 1 361 74 is_stmt 0 view .LVU417
+ 1644 001e C5EB0513 		rsb	r3, r5, r5, lsl #4
+ 1645 0022 0633     		adds	r3, r3, #6
+ 1646              		.loc 1 361 46 view .LVU418
+ 1647 0024 ADF81930 		strh	r3, [sp, #25]	@ unaligned
+ 362:modules/referee/referee_UI.c **** 	UI_GraphReFresh_data.FrameHeader.Seq = UI_Seq;
+ 1648              		.loc 1 362 2 is_stmt 1 view .LVU419
+ 1649              		.loc 1 362 39 is_stmt 0 view .LVU420
+ 1650 0028 3B4B     		ldr	r3, .L56
+ 1651 002a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1652 002c 8DF81B30 		strb	r3, [sp, #27]
+ 363:modules/referee/referee_UI.c **** 	UI_GraphReFresh_data.FrameHeader.CRC8 = Get_CRC8_Check_Sum((uint8_t *)&UI_GraphReFresh_data, LEN_C
+ 1653              		.loc 1 363 2 is_stmt 1 view .LVU421
+ 1654              		.loc 1 363 42 is_stmt 0 view .LVU422
+ 1655 0030 FF22     		movs	r2, #255
+ 1656 0032 0421     		movs	r1, #4
+ 1657 0034 06A8     		add	r0, sp, #24
+ 1658              	.LVL93:
+ 1659              		.loc 1 363 42 view .LVU423
+ 1660 0036 FFF7FEFF 		bl	Get_CRC8_Check_Sum
+ 1661              	.LVL94:
+ 1662              		.loc 1 363 40 discriminator 1 view .LVU424
+ 1663 003a 8DF81C00 		strb	r0, [sp, #28]
+ 364:modules/referee/referee_UI.c **** 
+ 365:modules/referee/referee_UI.c **** 	UI_GraphReFresh_data.CmdID = ID_student_interactive;
+ 1664              		.loc 1 365 2 is_stmt 1 view .LVU425
+ 1665              		.loc 1 365 29 is_stmt 0 view .LVU426
+ 1666 003e 0123     		movs	r3, #1
+ 1667 0040 8DF81D30 		strb	r3, [sp, #29]
+ 1668 0044 0323     		movs	r3, #3
+ 1669 0046 8DF81E30 		strb	r3, [sp, #30]
+ 366:modules/referee/referee_UI.c **** 
+ 367:modules/referee/referee_UI.c **** 	switch (cnt)
+ 1670              		.loc 1 367 2 is_stmt 1 view .LVU427
+ 1671 004a 6B1E     		subs	r3, r5, #1
+ 1672 004c 062B     		cmp	r3, #6
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 37
+
+
+ 1673 004e 0AD8     		bhi	.L46
+ 1674 0050 DFE803F0 		tbb	[pc, r3]
+ 1675              	.L48:
+ 1676 0054 04       		.byte	(.L51-.L48)/2
+ 1677 0055 1A       		.byte	(.L50-.L48)/2
+ 1678 0056 09       		.byte	(.L46-.L48)/2
+ 1679 0057 09       		.byte	(.L46-.L48)/2
+ 1680 0058 21       		.byte	(.L49-.L48)/2
+ 1681 0059 09       		.byte	(.L46-.L48)/2
+ 1682 005a 28       		.byte	(.L47-.L48)/2
+ 1683 005b 00       		.p2align 1
+ 1684              	.L51:
+ 368:modules/referee/referee_UI.c **** 	{
+ 369:modules/referee/referee_UI.c **** 	case 1:
+ 370:modules/referee/referee_UI.c **** 		UI_GraphReFresh_data.datahead.data_cmd_id = UI_Data_ID_Draw1;
+ 1685              		.loc 1 370 3 view .LVU428
+ 1686              		.loc 1 370 45 is_stmt 0 view .LVU429
+ 1687 005c 0123     		movs	r3, #1
+ 1688 005e 8DF81F30 		strb	r3, [sp, #31]
+ 1689 0062 8DF82030 		strb	r3, [sp, #32]
+ 371:modules/referee/referee_UI.c **** 		break;
+ 1690              		.loc 1 371 3 is_stmt 1 view .LVU430
+ 1691              	.L46:
+ 372:modules/referee/referee_UI.c **** 	case 2:
+ 373:modules/referee/referee_UI.c **** 		UI_GraphReFresh_data.datahead.data_cmd_id = UI_Data_ID_Draw2;
+ 374:modules/referee/referee_UI.c **** 		break;
+ 375:modules/referee/referee_UI.c **** 	case 5:
+ 376:modules/referee/referee_UI.c **** 		UI_GraphReFresh_data.datahead.data_cmd_id = UI_Data_ID_Draw5;
+ 377:modules/referee/referee_UI.c **** 		break;
+ 378:modules/referee/referee_UI.c **** 	case 7:
+ 379:modules/referee/referee_UI.c **** 		UI_GraphReFresh_data.datahead.data_cmd_id = UI_Data_ID_Draw7;
+ 380:modules/referee/referee_UI.c **** 		break;
+ 381:modules/referee/referee_UI.c **** 	}
+ 382:modules/referee/referee_UI.c **** 
+ 383:modules/referee/referee_UI.c **** 	UI_GraphReFresh_data.datahead.receiver_ID = _id->Cilent_ID;
+ 1692              		.loc 1 383 2 view .LVU431
+ 1693              		.loc 1 383 49 is_stmt 0 view .LVU432
+ 1694 0066 B4F80330 		ldrh	r3, [r4, #3]	@ unaligned
+ 1695              		.loc 1 383 44 view .LVU433
+ 1696 006a ADF82330 		strh	r3, [sp, #35]	@ unaligned
+ 384:modules/referee/referee_UI.c **** 	UI_GraphReFresh_data.datahead.sender_ID = _id->Robot_ID;
+ 1697              		.loc 1 384 2 is_stmt 1 view .LVU434
+ 1698              		.loc 1 384 47 is_stmt 0 view .LVU435
+ 1699 006e B4F80130 		ldrh	r3, [r4, #1]	@ unaligned
+ 1700              		.loc 1 384 42 view .LVU436
+ 1701 0072 ADF82130 		strh	r3, [sp, #33]	@ unaligned
+ 385:modules/referee/referee_UI.c **** 	memcpy(buffer, (uint8_t *)&UI_GraphReFresh_data, LEN_HEADER + LEN_CMDID + Interactive_Data_LEN_Hea
+ 1702              		.loc 1 385 2 is_stmt 1 view .LVU437
+ 1703 0076 294C     		ldr	r4, .L56+4
+ 1704              	.LVL95:
+ 1705              		.loc 1 385 2 is_stmt 0 view .LVU438
+ 1706 0078 0AAB     		add	r3, sp, #40
+ 1707 007a 13E90F00 		ldmdb	r3, {r0, r1, r2, r3}
+ 1708 007e 07C4     		stmia	r4!, {r0, r1, r2}
+ 1709 0080 2370     		strb	r3, [r4]
+ 386:modules/referee/referee_UI.c **** 
+ 387:modules/referee/referee_UI.c **** 	for (uint8_t i = 0; i < cnt; i++) // 发送交互数据的数据帧，并计算CRC16校验值
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 38
+
+
+ 1710              		.loc 1 387 2 is_stmt 1 view .LVU439
+ 1711              	.LBB2:
+ 1712              		.loc 1 387 7 view .LVU440
+ 1713              	.LVL96:
+ 1714              		.loc 1 387 15 is_stmt 0 view .LVU441
+ 1715 0082 4FF0000C 		mov	ip, #0
+ 1716              		.loc 1 387 2 view .LVU442
+ 1717 0086 36E0     		b	.L52
+ 1718              	.LVL97:
+ 1719              	.L50:
+ 1720              		.loc 1 387 2 view .LVU443
+ 1721              	.LBE2:
+ 373:modules/referee/referee_UI.c **** 		break;
+ 1722              		.loc 1 373 3 is_stmt 1 view .LVU444
+ 373:modules/referee/referee_UI.c **** 		break;
+ 1723              		.loc 1 373 45 is_stmt 0 view .LVU445
+ 1724 0088 0223     		movs	r3, #2
+ 1725 008a 8DF81F30 		strb	r3, [sp, #31]
+ 1726 008e 0123     		movs	r3, #1
+ 1727 0090 8DF82030 		strb	r3, [sp, #32]
+ 374:modules/referee/referee_UI.c **** 	case 5:
+ 1728              		.loc 1 374 3 is_stmt 1 view .LVU446
+ 1729 0094 E7E7     		b	.L46
+ 1730              	.L49:
+ 376:modules/referee/referee_UI.c **** 		break;
+ 1731              		.loc 1 376 3 view .LVU447
+ 376:modules/referee/referee_UI.c **** 		break;
+ 1732              		.loc 1 376 45 is_stmt 0 view .LVU448
+ 1733 0096 0323     		movs	r3, #3
+ 1734 0098 8DF81F30 		strb	r3, [sp, #31]
+ 1735 009c 0123     		movs	r3, #1
+ 1736 009e 8DF82030 		strb	r3, [sp, #32]
+ 377:modules/referee/referee_UI.c **** 	case 7:
+ 1737              		.loc 1 377 3 is_stmt 1 view .LVU449
+ 1738 00a2 E0E7     		b	.L46
+ 1739              	.L47:
+ 379:modules/referee/referee_UI.c **** 		break;
+ 1740              		.loc 1 379 3 view .LVU450
+ 379:modules/referee/referee_UI.c **** 		break;
+ 1741              		.loc 1 379 45 is_stmt 0 view .LVU451
+ 1742 00a4 0423     		movs	r3, #4
+ 1743 00a6 8DF81F30 		strb	r3, [sp, #31]
+ 1744 00aa 0123     		movs	r3, #1
+ 1745 00ac 8DF82030 		strb	r3, [sp, #32]
+ 380:modules/referee/referee_UI.c **** 	}
+ 1746              		.loc 1 380 3 is_stmt 1 view .LVU452
+ 1747 00b0 D9E7     		b	.L46
+ 1748              	.LVL98:
+ 1749              	.L53:
+ 1750              	.LBB3:
+ 388:modules/referee/referee_UI.c **** 	{
+ 389:modules/referee/referee_UI.c **** 		graphData = va_arg(ap, Graph_Data_t); // 访问参数列表中的每个项,第二个参数是你�
+ 1751              		.loc 1 389 3 view .LVU453
+ 1752              		.loc 1 389 13 is_stmt 0 view .LVU454
+ 1753 00b2 019C     		ldr	r4, [sp, #4]
+ 1754 00b4 04F11003 		add	r3, r4, #16
+ 1755 00b8 0193     		str	r3, [sp, #4]
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 39
+
+
+ 1756 00ba 02AB     		add	r3, sp, #8
+ 1757 00bc 2068     		ldr	r0, [r4]	@ unaligned
+ 1758 00be 6168     		ldr	r1, [r4, #4]	@ unaligned
+ 1759 00c0 A268     		ldr	r2, [r4, #8]	@ unaligned
+ 1760 00c2 07C3     		stmia	r3!, {r0, r1, r2}
+ 1761 00c4 A189     		ldrh	r1, [r4, #12]	@ unaligned
+ 1762 00c6 A27B     		ldrb	r2, [r4, #14]	@ zero_extendqisi2
+ 1763 00c8 1980     		strh	r1, [r3]	@ unaligned
+ 1764 00ca 9A70     		strb	r2, [r3, #2]
+ 390:modules/referee/referee_UI.c **** 		memcpy(buffer + (LEN_HEADER + LEN_CMDID + Interactive_Data_LEN_Head + UI_Operate_LEN_PerDraw * i)
+ 1765              		.loc 1 390 3 is_stmt 1 view .LVU455
+ 1766              		.loc 1 390 96 is_stmt 0 view .LVU456
+ 1767 00cc CCEB0C1E 		rsb	lr, ip, ip, lsl #4
+ 1768              		.loc 1 390 71 view .LVU457
+ 1769 00d0 0EF10D0E 		add	lr, lr, #13
+ 1770              		.loc 1 390 3 view .LVU458
+ 1771 00d4 114F     		ldr	r7, .L56+4
+ 1772 00d6 0EEB0704 		add	r4, lr, r7
+ 1773 00da 02AB     		add	r3, sp, #8
+ 1774 00dc 07CB     		ldmia	r3!, {r0, r1, r2}
+ 1775 00de 47F80E00 		str	r0, [r7, lr]	@ unaligned
+ 1776 00e2 6160     		str	r1, [r4, #4]	@ unaligned
+ 1777 00e4 A260     		str	r2, [r4, #8]	@ unaligned
+ 1778 00e6 1A88     		ldrh	r2, [r3]	@ unaligned
+ 1779 00e8 9B78     		ldrb	r3, [r3, #2]	@ zero_extendqisi2
+ 1780 00ea A281     		strh	r2, [r4, #12]	@ unaligned
+ 1781 00ec A373     		strb	r3, [r4, #14]
+ 387:modules/referee/referee_UI.c **** 	{
+ 1782              		.loc 1 387 32 is_stmt 1 discriminator 3 view .LVU459
+ 1783 00ee 0CF1010C 		add	ip, ip, #1
+ 1784              	.LVL99:
+ 387:modules/referee/referee_UI.c **** 	{
+ 1785              		.loc 1 387 32 is_stmt 0 discriminator 3 view .LVU460
+ 1786 00f2 5FFA8CFC 		uxtb	ip, ip
+ 1787              	.LVL100:
+ 1788              	.L52:
+ 387:modules/referee/referee_UI.c **** 	{
+ 1789              		.loc 1 387 24 is_stmt 1 discriminator 1 view .LVU461
+ 1790 00f6 AC45     		cmp	ip, r5
+ 1791 00f8 DBDB     		blt	.L53
+ 1792              	.LBE3:
+ 391:modules/referee/referee_UI.c **** 	}
+ 392:modules/referee/referee_UI.c **** 	Append_CRC16_Check_Sum(buffer, temp_datalength);
+ 1793              		.loc 1 392 2 view .LVU462
+ 1794 00fa 084C     		ldr	r4, .L56+4
+ 1795 00fc 3146     		mov	r1, r6
+ 1796 00fe 2046     		mov	r0, r4
+ 1797 0100 FFF7FEFF 		bl	Append_CRC16_Check_Sum
+ 1798              	.LVL101:
+ 393:modules/referee/referee_UI.c **** 	RefereeSend(buffer, temp_datalength);
+ 1799              		.loc 1 393 2 view .LVU463
+ 1800 0104 3146     		mov	r1, r6
+ 1801 0106 2046     		mov	r0, r4
+ 1802 0108 FFF7FEFF 		bl	RefereeSend
+ 1803              	.LVL102:
+ 394:modules/referee/referee_UI.c **** 
+ 395:modules/referee/referee_UI.c **** 	va_end(ap); // 结束可变参数的获取
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 40
+
+
+ 1804              		.loc 1 395 2 view .LVU464
+ 396:modules/referee/referee_UI.c **** }
+ 1805              		.loc 1 396 1 is_stmt 0 view .LVU465
+ 1806 010c 0AB0     		add	sp, sp, #40
+ 1807              	.LCFI14:
+ 1808              		.cfi_def_cfa_offset 32
+ 1809              		@ sp needed
+ 1810 010e BDE8F040 		pop	{r4, r5, r6, r7, lr}
+ 1811              	.LCFI15:
+ 1812              		.cfi_restore 14
+ 1813              		.cfi_restore 7
+ 1814              		.cfi_restore 6
+ 1815              		.cfi_restore 5
+ 1816              		.cfi_restore 4
+ 1817              		.cfi_def_cfa_offset 12
+ 1818              	.LVL103:
+ 1819              		.loc 1 396 1 view .LVU466
+ 1820 0112 03B0     		add	sp, sp, #12
+ 1821              	.LCFI16:
+ 1822              		.cfi_restore 3
+ 1823              		.cfi_restore 2
+ 1824              		.cfi_restore 1
+ 1825              		.cfi_def_cfa_offset 0
+ 1826 0114 7047     		bx	lr
+ 1827              	.L57:
+ 1828 0116 00BF     		.align	2
+ 1829              	.L56:
+ 1830 0118 00000000 		.word	UI_Seq
+ 1831 011c 00000000 		.word	buffer.1
+ 1832              		.cfi_endproc
+ 1833              	.LFE413:
+ 1835              		.section	.text.UICharRefresh,"ax",%progbits
+ 1836              		.align	1
+ 1837              		.global	UICharRefresh
+ 1838              		.syntax unified
+ 1839              		.thumb
+ 1840              		.thumb_func
+ 1842              	UICharRefresh:
+ 1843              	.LVL104:
+ 1844              	.LFB414:
+ 397:modules/referee/referee_UI.c **** 
+ 398:modules/referee/referee_UI.c **** /************************************************UI推送字符（使更改生效）***************
+ 399:modules/referee/referee_UI.c **** void UICharRefresh(referee_id_t *_id, String_Data_t string_Data)
+ 400:modules/referee/referee_UI.c **** {
+ 1845              		.loc 1 400 1 is_stmt 1 view -0
+ 1846              		.cfi_startproc
+ 1847              		@ args = 52, pretend = 16, frame = 0
+ 1848              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1849              		.loc 1 400 1 is_stmt 0 view .LVU468
+ 1850 0000 84B0     		sub	sp, sp, #16
+ 1851              	.LCFI17:
+ 1852              		.cfi_def_cfa_offset 16
+ 1853 0002 70B5     		push	{r4, r5, r6, lr}
+ 1854              	.LCFI18:
+ 1855              		.cfi_def_cfa_offset 32
+ 1856              		.cfi_offset 4, -32
+ 1857              		.cfi_offset 5, -28
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 41
+
+
+ 1858              		.cfi_offset 6, -24
+ 1859              		.cfi_offset 14, -20
+ 1860 0004 0646     		mov	r6, r0
+ 1861 0006 05AD     		add	r5, sp, #20
+ 1862 0008 85E80E00 		stm	r5, {r1, r2, r3}
+ 401:modules/referee/referee_UI.c **** 	static UI_CharReFresh_t UI_CharReFresh_data;
+ 1863              		.loc 1 401 2 is_stmt 1 view .LVU469
+ 402:modules/referee/referee_UI.c **** 
+ 403:modules/referee/referee_UI.c **** 	uint8_t temp_datalength = Interactive_Data_LEN_Head + UI_Operate_LEN_DrawChar; // 计算交互数�
+ 1864              		.loc 1 403 2 view .LVU470
+ 1865              	.LVL105:
+ 404:modules/referee/referee_UI.c **** 
+ 405:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.FrameHeader.SOF = REFEREE_SOF;
+ 1866              		.loc 1 405 2 view .LVU471
+ 1867              		.loc 1 405 38 is_stmt 0 view .LVU472
+ 1868 000c 234C     		ldr	r4, .L61
+ 1869 000e A523     		movs	r3, #165
+ 1870 0010 2370     		strb	r3, [r4]
+ 406:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.FrameHeader.DataLength = temp_datalength;
+ 1871              		.loc 1 406 2 is_stmt 1 view .LVU473
+ 1872              		.loc 1 406 45 is_stmt 0 view .LVU474
+ 1873 0012 3323     		movs	r3, #51
+ 1874 0014 6370     		strb	r3, [r4, #1]
+ 1875 0016 0023     		movs	r3, #0
+ 1876 0018 A370     		strb	r3, [r4, #2]
+ 407:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.FrameHeader.Seq = UI_Seq;
+ 1877              		.loc 1 407 2 is_stmt 1 view .LVU475
+ 1878              		.loc 1 407 38 is_stmt 0 view .LVU476
+ 1879 001a 214B     		ldr	r3, .L61+4
+ 1880 001c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1881 001e E370     		strb	r3, [r4, #3]
+ 408:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.FrameHeader.CRC8 = Get_CRC8_Check_Sum((uint8_t *)&UI_CharReFresh_data, LEN_CRC
+ 1882              		.loc 1 408 2 is_stmt 1 view .LVU477
+ 1883              		.loc 1 408 41 is_stmt 0 view .LVU478
+ 1884 0020 FF22     		movs	r2, #255
+ 1885 0022 0421     		movs	r1, #4
+ 1886 0024 2046     		mov	r0, r4
+ 1887              	.LVL106:
+ 1888              		.loc 1 408 41 view .LVU479
+ 1889 0026 FFF7FEFF 		bl	Get_CRC8_Check_Sum
+ 1890              	.LVL107:
+ 1891              		.loc 1 408 39 discriminator 1 view .LVU480
+ 1892 002a 2071     		strb	r0, [r4, #4]
+ 409:modules/referee/referee_UI.c **** 
+ 410:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.CmdID = ID_student_interactive;
+ 1893              		.loc 1 410 2 is_stmt 1 view .LVU481
+ 1894              		.loc 1 410 28 is_stmt 0 view .LVU482
+ 1895 002c 0123     		movs	r3, #1
+ 1896 002e 6371     		strb	r3, [r4, #5]
+ 1897 0030 0322     		movs	r2, #3
+ 1898 0032 A271     		strb	r2, [r4, #6]
+ 411:modules/referee/referee_UI.c **** 
+ 412:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.datahead.data_cmd_id = UI_Data_ID_DrawChar;
+ 1899              		.loc 1 412 2 is_stmt 1 view .LVU483
+ 1900              		.loc 1 412 43 is_stmt 0 view .LVU484
+ 1901 0034 1022     		movs	r2, #16
+ 1902 0036 E271     		strb	r2, [r4, #7]
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 42
+
+
+ 1903 0038 2372     		strb	r3, [r4, #8]
+ 413:modules/referee/referee_UI.c **** 
+ 414:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.datahead.receiver_ID = _id->Cilent_ID;
+ 1904              		.loc 1 414 2 is_stmt 1 view .LVU485
+ 1905              		.loc 1 414 48 is_stmt 0 view .LVU486
+ 1906 003a B6F80330 		ldrh	r3, [r6, #3]	@ unaligned
+ 1907              		.loc 1 414 43 view .LVU487
+ 1908 003e A4F80B30 		strh	r3, [r4, #11]	@ unaligned
+ 415:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.datahead.sender_ID = _id->Robot_ID;
+ 1909              		.loc 1 415 2 is_stmt 1 view .LVU488
+ 1910              		.loc 1 415 46 is_stmt 0 view .LVU489
+ 1911 0042 B6F80130 		ldrh	r3, [r6, #1]	@ unaligned
+ 1912              		.loc 1 415 41 view .LVU490
+ 1913 0046 A4F80930 		strh	r3, [r4, #9]	@ unaligned
+ 416:modules/referee/referee_UI.c **** 
+ 417:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.String_Data = string_Data;
+ 1914              		.loc 1 417 2 is_stmt 1 view .LVU491
+ 1915              		.loc 1 417 34 is_stmt 0 view .LVU492
+ 1916 004a AC46     		mov	ip, r5
+ 1917 004c 0D34     		adds	r4, r4, #13
+ 1918 004e 0DAE     		add	r6, sp, #52
+ 1919              	.LVL108:
+ 1920              	.L59:
+ 1921              		.loc 1 417 34 view .LVU493
+ 1922 0050 6546     		mov	r5, ip
+ 1923 0052 0FCD     		ldmia	r5!, {r0, r1, r2, r3}
+ 1924 0054 2060     		str	r0, [r4]	@ unaligned
+ 1925 0056 6160     		str	r1, [r4, #4]	@ unaligned
+ 1926 0058 A260     		str	r2, [r4, #8]	@ unaligned
+ 1927 005a E360     		str	r3, [r4, #12]	@ unaligned
+ 1928 005c AC46     		mov	ip, r5
+ 1929 005e 1034     		adds	r4, r4, #16
+ 1930 0060 B542     		cmp	r5, r6
+ 1931 0062 F5D1     		bne	.L59
+ 1932 0064 2B46     		mov	r3, r5
+ 1933 0066 07CB     		ldmia	r3!, {r0, r1, r2}
+ 1934 0068 2060     		str	r0, [r4]	@ unaligned
+ 1935 006a 6160     		str	r1, [r4, #4]	@ unaligned
+ 1936 006c A260     		str	r2, [r4, #8]	@ unaligned
+ 1937 006e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1938 0070 2373     		strb	r3, [r4, #12]
+ 418:modules/referee/referee_UI.c **** 
+ 419:modules/referee/referee_UI.c **** 	UI_CharReFresh_data.frametail = Get_CRC16_Check_Sum((uint8_t *)&UI_CharReFresh_data, LEN_HEADER + 
+ 1939              		.loc 1 419 2 is_stmt 1 view .LVU494
+ 1940              		.loc 1 419 34 is_stmt 0 view .LVU495
+ 1941 0072 0A4C     		ldr	r4, .L61
+ 1942 0074 4FF6FF72 		movw	r2, #65535
+ 1943 0078 3A21     		movs	r1, #58
+ 1944 007a 2046     		mov	r0, r4
+ 1945 007c FFF7FEFF 		bl	Get_CRC16_Check_Sum
+ 1946              	.LVL109:
+ 1947              		.loc 1 419 32 discriminator 1 view .LVU496
+ 1948 0080 6087     		strh	r0, [r4, #58]	@ movhi
+ 420:modules/referee/referee_UI.c **** 
+ 421:modules/referee/referee_UI.c **** 	RefereeSend((uint8_t *)&UI_CharReFresh_data, LEN_HEADER + LEN_CMDID + temp_datalength + LEN_TAIL);
+ 1949              		.loc 1 421 2 is_stmt 1 view .LVU497
+ 1950 0082 3C21     		movs	r1, #60
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 43
+
+
+ 1951 0084 2046     		mov	r0, r4
+ 1952 0086 FFF7FEFF 		bl	RefereeSend
+ 1953              	.LVL110:
+ 422:modules/referee/referee_UI.c **** 
+ 423:modules/referee/referee_UI.c **** 	UI_Seq++; // 包序号+1
+ 1954              		.loc 1 423 2 view .LVU498
+ 1955              		.loc 1 423 8 is_stmt 0 view .LVU499
+ 1956 008a 054A     		ldr	r2, .L61+4
+ 1957 008c 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 1958 008e 0133     		adds	r3, r3, #1
+ 1959 0090 1370     		strb	r3, [r2]
+ 424:modules/referee/referee_UI.c **** }
+ 1960              		.loc 1 424 1 view .LVU500
+ 1961 0092 BDE87040 		pop	{r4, r5, r6, lr}
+ 1962              	.LCFI19:
+ 1963              		.cfi_restore 14
+ 1964              		.cfi_restore 6
+ 1965              		.cfi_restore 5
+ 1966              		.cfi_restore 4
+ 1967              		.cfi_def_cfa_offset 16
+ 1968 0096 04B0     		add	sp, sp, #16
+ 1969              	.LCFI20:
+ 1970              		.cfi_def_cfa_offset 0
+ 1971 0098 7047     		bx	lr
+ 1972              	.L62:
+ 1973 009a 00BF     		.align	2
+ 1974              	.L61:
+ 1975 009c 00000000 		.word	UI_CharReFresh_data.0
+ 1976 00a0 00000000 		.word	UI_Seq
+ 1977              		.cfi_endproc
+ 1978              	.LFE414:
+ 1980              		.section	.bss.UI_CharReFresh_data.0,"aw",%nobits
+ 1981              		.align	2
+ 1984              	UI_CharReFresh_data.0:
+ 1985 0000 00000000 		.space	60
+ 1985      00000000 
+ 1985      00000000 
+ 1985      00000000 
+ 1985      00000000 
+ 1986              		.section	.bss.buffer.1,"aw",%nobits
+ 1987              		.align	2
+ 1990              	buffer.1:
+ 1991 0000 00000000 		.space	512
+ 1991      00000000 
+ 1991      00000000 
+ 1991      00000000 
+ 1991      00000000 
+ 1992              		.section	.bss.UI_delete_data.2,"aw",%nobits
+ 1993              		.align	2
+ 1996              	UI_delete_data.2:
+ 1997 0000 00000000 		.space	17
+ 1997      00000000 
+ 1997      00000000 
+ 1997      00000000 
+ 1997      00
+ 1998              		.text
+ 1999              	.Letext0:
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 44
+
+
+ 2000              		.file 2 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stdarg.h"
+ 2001              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 2002              		.file 4 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 2003              		.file 5 "modules/referee/referee_protocol.h"
+ 2004              		.file 6 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 2005              		.file 7 "modules/referee/rm_referee.h"
+ 2006              		.file 8 "modules/referee/referee_UI.h"
+ 2007              		.file 9 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ 2008              		.file 10 "D:/msys2/mingw64/arm-none-eabi/include/stdio.h"
+ 2009              		.file 11 "modules/referee/crc_ref.h"
+ 2010              		.file 12 "<built-in>"
+ARM GAS  C:\WINDOWS\ccheMeaJ.s 			page 45
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 referee_UI.c
+C:\WINDOWS\ccheMeaJ.s:20     .text.UIDelete:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:26     .text.UIDelete:00000000 UIDelete
+C:\WINDOWS\ccheMeaJ.s:134    .text.UIDelete:00000074 $d
+C:\WINDOWS\ccheMeaJ.s:1996   .bss.UI_delete_data.2:00000000 UI_delete_data.2
+C:\WINDOWS\ccheMeaJ.s:140    .text.UILineDraw:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:146    .text.UILineDraw:00000000 UILineDraw
+C:\WINDOWS\ccheMeaJ.s:313    .text.UIRectangleDraw:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:319    .text.UIRectangleDraw:00000000 UIRectangleDraw
+C:\WINDOWS\ccheMeaJ.s:489    .text.UICircleDraw:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:495    .text.UICircleDraw:00000000 UICircleDraw
+C:\WINDOWS\ccheMeaJ.s:657    .text.UIOvalDraw:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:663    .text.UIOvalDraw:00000000 UIOvalDraw
+C:\WINDOWS\ccheMeaJ.s:834    .text.UIArcDraw:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:840    .text.UIArcDraw:00000000 UIArcDraw
+C:\WINDOWS\ccheMeaJ.s:1022   .text.UIFloatDraw:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:1028   .text.UIFloatDraw:00000000 UIFloatDraw
+C:\WINDOWS\ccheMeaJ.s:1209   .text.UIIntDraw:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:1215   .text.UIIntDraw:00000000 UIIntDraw
+C:\WINDOWS\ccheMeaJ.s:1392   .text.UICharDraw:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:1398   .text.UICharDraw:00000000 UICharDraw
+C:\WINDOWS\ccheMeaJ.s:1591   .text.UIGraphRefresh:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:1597   .text.UIGraphRefresh:00000000 UIGraphRefresh
+C:\WINDOWS\ccheMeaJ.s:1676   .text.UIGraphRefresh:00000054 $d
+C:\WINDOWS\ccheMeaJ.s:1830   .text.UIGraphRefresh:00000118 $d
+C:\WINDOWS\ccheMeaJ.s:1990   .bss.buffer.1:00000000 buffer.1
+C:\WINDOWS\ccheMeaJ.s:1836   .text.UICharRefresh:00000000 $t
+C:\WINDOWS\ccheMeaJ.s:1842   .text.UICharRefresh:00000000 UICharRefresh
+C:\WINDOWS\ccheMeaJ.s:1975   .text.UICharRefresh:0000009c $d
+C:\WINDOWS\ccheMeaJ.s:1984   .bss.UI_CharReFresh_data.0:00000000 UI_CharReFresh_data.0
+C:\WINDOWS\ccheMeaJ.s:1981   .bss.UI_CharReFresh_data.0:00000000 $d
+C:\WINDOWS\ccheMeaJ.s:1987   .bss.buffer.1:00000000 $d
+C:\WINDOWS\ccheMeaJ.s:1993   .bss.UI_delete_data.2:00000000 $d
+C:\WINDOWS\ccheMeaJ.s:1683   .text.UIGraphRefresh:0000005b $d
+C:\WINDOWS\ccheMeaJ.s:1683   .text.UIGraphRefresh:0000005c $t
+
+UNDEFINED SYMBOLS
+Get_CRC8_Check_Sum
+Get_CRC16_Check_Sum
+RefereeSend
+UI_Seq
+vsprintf
+strlen
+Append_CRC16_Check_Sum

@@ -1,0 +1,898 @@
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"remote_control.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/remote/remote_control.c"
+  19              		.section	.text.RectifyRCjoystick,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	RectifyRCjoystick:
+  26              	.LFB353:
+   1:modules/remote/remote_control.c **** /**
+   2:modules/remote/remote_control.c ****  * @file remote_control.c
+   3:modules/remote/remote_control.c ****  * @author DJI 2016
+   4:modules/remote/remote_control.c ****  * @author modified by neozng
+   5:modules/remote/remote_control.c ****  * @brief  遥控器模块,当前只支持天地飞 ET08A + RF206S 接收机(W.BUS 协议)
+   6:modules/remote/remote_control.c ****  * @version beta
+   7:modules/remote/remote_control.c ****  * @date 2022-11-01
+   8:modules/remote/remote_control.c ****  *
+   9:modules/remote/remote_control.c ****  * @copyright Copyright (c) 2016 DJI corp
+  10:modules/remote/remote_control.c ****  * @copyright Copyright (c) 2022 HNU YueLu EC all rights reserved
+  11:modules/remote/remote_control.c ****  *
+  12:modules/remote/remote_control.c ****  */
+  13:modules/remote/remote_control.c **** #include "remote_control.h"
+  14:modules/remote/remote_control.c **** #include "string.h"
+  15:modules/remote/remote_control.c **** #include "bsp_usart.h"
+  16:modules/remote/remote_control.c **** #include "memory.h"
+  17:modules/remote/remote_control.c **** #include "stdlib.h"
+  18:modules/remote/remote_control.c **** #include "daemon.h"
+  19:modules/remote/remote_control.c **** #include "bsp_log.h"
+  20:modules/remote/remote_control.c **** 
+  21:modules/remote/remote_control.c **** /* 是否校验帧首尾字节。
+  22:modules/remote/remote_control.c ****  * 移植自参考工程 Engineer_arm 的 RemoteControlRxCallback——那边用
+  23:modules/remote/remote_control.c ****  * (recv_buff[0]==0x0F && recv_buff[24]==0x00) 区分 DR16(18字节) 与 ET08A(25字节)。
+  24:modules/remote/remote_control.c ****  * 本工程只用 ET08A,这里改用作完整性校验:收到半帧或干扰字节时不喂狗,
+  25:modules/remote/remote_control.c ****  * 让 daemon 报"遥控器离线",而不是把垃圾数据当有效摇杆值静默使用。
+  26:modules/remote/remote_control.c ****  * ! 若上电后遥控器一直判离线,说明你手里这台固件的首尾字节不是 0x0F/0x0
+  27:modules/remote/remote_control.c ****  *   把这里改成 0 关掉校验再试。 */
+  28:modules/remote/remote_control.c **** #define RC_FRAME_VALIDATE 1
+  29:modules/remote/remote_control.c **** 
+  30:modules/remote/remote_control.c **** // 摇杆有效范围阈值,绝对值超过它就认为收到的是无效值,置0(671 兼容 ET08A)
+  31:modules/remote/remote_control.c **** #define RC_JOYSTICK_LIMIT 671
+  32:modules/remote/remote_control.c **** 
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 2
+
+
+  33:modules/remote/remote_control.c **** // 遥控器数据
+  34:modules/remote/remote_control.c **** static RC_ctrl_t rc_ctrl[2];     //[0]:当前数据TEMP,[1]:上一次的数据LAST.用于按键持�
+  35:modules/remote/remote_control.c **** static uint8_t rc_init_flag = 0; // 遥控器初始化标志位
+  36:modules/remote/remote_control.c **** 
+  37:modules/remote/remote_control.c **** // 遥控器拥有的串口实例,因为遥控器是单例,所以这里只有一个,就不封装了
+  38:modules/remote/remote_control.c **** static USARTInstance *rc_usart_instance;
+  39:modules/remote/remote_control.c **** static DaemonInstance *rc_daemon_instance;
+  40:modules/remote/remote_control.c **** 
+  41:modules/remote/remote_control.c **** /**
+  42:modules/remote/remote_control.c ****  * @brief 矫正遥控器摇杆的值,绝对值超过 RC_JOYSTICK_LIMIT 的认为是无效值,置0
+  43:modules/remote/remote_control.c ****  *
+  44:modules/remote/remote_control.c ****  * @note 只作用于 rc 结构体最前面连续的 5 个字段(4个摇杆轴 + 拨轮),
+  45:modules/remote/remote_control.c ****  *       所以这几个字段在 RC_ctrl_t 里的顺序不能动。
+  46:modules/remote/remote_control.c ****  */
+  47:modules/remote/remote_control.c **** static void RectifyRCjoystick()
+  48:modules/remote/remote_control.c **** {
+  27              		.loc 1 48 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31              		@ link register save eliminated.
+  49:modules/remote/remote_control.c ****     for (uint8_t i = 0; i < 5; ++i)
+  32              		.loc 1 49 5 view .LVU1
+  33              	.LBB2:
+  34              		.loc 1 49 10 view .LVU2
+  35              	.LVL0:
+  36              		.loc 1 49 18 is_stmt 0 view .LVU3
+  37 0000 0023     		movs	r3, #0
+  38              		.loc 1 49 5 view .LVU4
+  39 0002 01E0     		b	.L2
+  40              	.LVL1:
+  41              	.L3:
+  42              		.loc 1 49 32 is_stmt 1 discriminator 2 view .LVU5
+  43 0004 0133     		adds	r3, r3, #1
+  44              	.LVL2:
+  45              		.loc 1 49 32 is_stmt 0 discriminator 2 view .LVU6
+  46 0006 DBB2     		uxtb	r3, r3
+  47              	.LVL3:
+  48              	.L2:
+  49              		.loc 1 49 27 is_stmt 1 discriminator 1 view .LVU7
+  50 0008 042B     		cmp	r3, #4
+  51 000a 0DD8     		bhi	.L5
+  50:modules/remote/remote_control.c ****         if (abs(*(&rc_ctrl[TEMP].rc.rocker_l_ + i)) > RC_JOYSTICK_LIMIT)
+  52              		.loc 1 50 9 view .LVU8
+  53              		.loc 1 50 47 is_stmt 0 view .LVU9
+  54 000c 0749     		ldr	r1, .L6
+  55              		.loc 1 50 17 view .LVU10
+  56 000e 31F91320 		ldrsh	r2, [r1, r3, lsl #1]
+  57              		.loc 1 50 13 view .LVU11
+  58 0012 002A     		cmp	r2, #0
+  59 0014 B8BF     		it	lt
+  60 0016 5242     		rsblt	r2, r2, #0
+  61 0018 92B2     		uxth	r2, r2
+  62              		.loc 1 50 12 view .LVU12
+  63 001a B2F5287F 		cmp	r2, #672
+  64 001e F1D3     		bcc	.L3
+  51:modules/remote/remote_control.c ****             *(&rc_ctrl[TEMP].rc.rocker_l_ + i) = 0;
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 3
+
+
+  65              		.loc 1 51 13 is_stmt 1 view .LVU13
+  66              		.loc 1 51 48 is_stmt 0 view .LVU14
+  67 0020 0022     		movs	r2, #0
+  68 0022 21F81320 		strh	r2, [r1, r3, lsl #1]	@ movhi
+  69 0026 EDE7     		b	.L3
+  70              	.L5:
+  71              	.LBE2:
+  52:modules/remote/remote_control.c **** }
+  72              		.loc 1 52 1 view .LVU15
+  73 0028 7047     		bx	lr
+  74              	.L7:
+  75 002a 00BF     		.align	2
+  76              	.L6:
+  77 002c 00000000 		.word	rc_ctrl
+  78              		.cfi_endproc
+  79              	.LFE353:
+  81              		.section	.text.wbus_to_rc,"ax",%progbits
+  82              		.align	1
+  83              		.syntax unified
+  84              		.thumb
+  85              		.thumb_func
+  87              	wbus_to_rc:
+  88              	.LVL4:
+  89              	.LFB354:
+  53:modules/remote/remote_control.c **** 
+  54:modules/remote/remote_control.c **** /**
+  55:modules/remote/remote_control.c ****  * @brief 天地飞 ET08A 遥控器数据解析(W.BUS 协议)
+  56:modules/remote/remote_control.c ****  *
+  57:modules/remote/remote_control.c ****  * @note 移植自参考工程 Engineer_arm/modules/remote/remote_control.c 的 wbus_to_rc()。
+  58:modules/remote/remote_control.c ****  *       W.BUS 帧长 25 字节:byte[0]=0x0F,byte[1..22] 是 16 个 11bit 通道(低位在前),
+  59:modules/remote/remote_control.c ****  *       byte[23]=flags,byte[24]=0x00。
+  60:modules/remote/remote_control.c ****  *       ET08A 是 8 通道发射机,只用通道 0~7(ch0~3 = J1~J4,ch4~7 = SA~SD)。
+  61:modules/remote/remote_control.c ****  *
+  62:modules/remote/remote_control.c ****  * @param sbus_buf 接收buffer
+  63:modules/remote/remote_control.c ****  */
+  64:modules/remote/remote_control.c **** static void wbus_to_rc(const uint8_t *sbus_buf)
+  65:modules/remote/remote_control.c **** {
+  90              		.loc 1 65 1 is_stmt 1 view -0
+  91              		.cfi_startproc
+  92              		@ args = 0, pretend = 0, frame = 0
+  93              		@ frame_needed = 0, uses_anonymous_args = 0
+  94              		.loc 1 65 1 is_stmt 0 view .LVU17
+  95 0000 2DE9F843 		push	{r3, r4, r5, r6, r7, r8, r9, lr}
+  96              	.LCFI0:
+  97              		.cfi_def_cfa_offset 32
+  98              		.cfi_offset 3, -32
+  99              		.cfi_offset 4, -28
+ 100              		.cfi_offset 5, -24
+ 101              		.cfi_offset 6, -20
+ 102              		.cfi_offset 7, -16
+ 103              		.cfi_offset 8, -12
+ 104              		.cfi_offset 9, -8
+ 105              		.cfi_offset 14, -4
+  66:modules/remote/remote_control.c ****     // 解出全部 16 个通道,直接解算时减去偏置
+  67:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[0] = (((sbus_buf[1] >> 0) | (sbus_buf[2] << 8)) & 0x07ff) - RC_CH_VALUE_OFF
+ 106              		.loc 1 67 5 is_stmt 1 view .LVU18
+ 107              		.loc 1 67 41 is_stmt 0 view .LVU19
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 4
+
+
+ 108 0004 90F80180 		ldrb	r8, [r0, #1]	@ zero_extendqisi2
+ 109              		.loc 1 67 62 view .LVU20
+ 110 0008 8378     		ldrb	r3, [r0, #2]	@ zero_extendqisi2
+ 111              		.loc 1 67 51 view .LVU21
+ 112 000a 48EA0328 		orr	r8, r8, r3, lsl #8
+ 113              		.loc 1 67 73 view .LVU22
+ 114 000e C8F30A08 		ubfx	r8, r8, #0, #11
+ 115              		.loc 1 67 83 view .LVU23
+ 116 0012 A8F58068 		sub	r8, r8, #1024
+ 117 0016 0FFA88F8 		sxth	r8, r8
+ 118              		.loc 1 67 28 view .LVU24
+ 119 001a 674C     		ldr	r4, .L10
+ 120 001c A4F81280 		strh	r8, [r4, #18]	@ movhi
+  68:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[1] = (((sbus_buf[2] >> 3) | (sbus_buf[3] << 5)) & 0x07ff) - RC_CH_VALUE_OFF
+ 121              		.loc 1 68 5 is_stmt 1 view .LVU25
+ 122              		.loc 1 68 41 is_stmt 0 view .LVU26
+ 123 0020 8378     		ldrb	r3, [r0, #2]	@ zero_extendqisi2
+ 124              		.loc 1 68 62 view .LVU27
+ 125 0022 C678     		ldrb	r6, [r0, #3]	@ zero_extendqisi2
+ 126              		.loc 1 68 51 view .LVU28
+ 127 0024 7601     		lsls	r6, r6, #5
+ 128 0026 46EAD306 		orr	r6, r6, r3, lsr #3
+ 129              		.loc 1 68 73 view .LVU29
+ 130 002a C6F30A06 		ubfx	r6, r6, #0, #11
+ 131              		.loc 1 68 83 view .LVU30
+ 132 002e A6F58066 		sub	r6, r6, #1024
+ 133 0032 36B2     		sxth	r6, r6
+ 134              		.loc 1 68 28 view .LVU31
+ 135 0034 A682     		strh	r6, [r4, #20]	@ movhi
+  69:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[2] = (((sbus_buf[3] >> 6) | (sbus_buf[4] << 2) | (sbus_buf[5] << 10)) & 0x0
+ 136              		.loc 1 69 5 is_stmt 1 view .LVU32
+ 137              		.loc 1 69 41 is_stmt 0 view .LVU33
+ 138 0036 C378     		ldrb	r3, [r0, #3]	@ zero_extendqisi2
+ 139              		.loc 1 69 62 view .LVU34
+ 140 0038 0279     		ldrb	r2, [r0, #4]	@ zero_extendqisi2
+ 141              		.loc 1 69 51 view .LVU35
+ 142 003a 9200     		lsls	r2, r2, #2
+ 143 003c 42EA9312 		orr	r2, r2, r3, lsr #6
+ 144              		.loc 1 69 83 view .LVU36
+ 145 0040 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 146              		.loc 1 69 72 view .LVU37
+ 147 0042 42EA8322 		orr	r2, r2, r3, lsl #10
+ 148              		.loc 1 69 95 view .LVU38
+ 149 0046 C2F30A02 		ubfx	r2, r2, #0, #11
+ 150              		.loc 1 69 105 view .LVU39
+ 151 004a A2F58062 		sub	r2, r2, #1024
+ 152 004e 12B2     		sxth	r2, r2
+ 153              		.loc 1 69 28 view .LVU40
+ 154 0050 E282     		strh	r2, [r4, #22]	@ movhi
+  70:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[3] = (((sbus_buf[5] >> 1) | (sbus_buf[6] << 7)) & 0x07ff) - RC_CH_VALUE_OFF
+ 155              		.loc 1 70 5 is_stmt 1 view .LVU41
+ 156              		.loc 1 70 41 is_stmt 0 view .LVU42
+ 157 0052 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 158              		.loc 1 70 62 view .LVU43
+ 159 0054 8579     		ldrb	r5, [r0, #6]	@ zero_extendqisi2
+ 160              		.loc 1 70 51 view .LVU44
+ 161 0056 ED01     		lsls	r5, r5, #7
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 5
+
+
+ 162 0058 45EA5305 		orr	r5, r5, r3, lsr #1
+ 163              		.loc 1 70 73 view .LVU45
+ 164 005c C5F30A05 		ubfx	r5, r5, #0, #11
+ 165              		.loc 1 70 83 view .LVU46
+ 166 0060 A5F58065 		sub	r5, r5, #1024
+ 167 0064 2DB2     		sxth	r5, r5
+ 168              		.loc 1 70 28 view .LVU47
+ 169 0066 2583     		strh	r5, [r4, #24]	@ movhi
+  71:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[4] = (((sbus_buf[6] >> 4) | (sbus_buf[7] << 4)) & 0x07ff) - RC_CH_VALUE_OFF
+ 170              		.loc 1 71 5 is_stmt 1 view .LVU48
+ 171              		.loc 1 71 41 is_stmt 0 view .LVU49
+ 172 0068 8379     		ldrb	r3, [r0, #6]	@ zero_extendqisi2
+ 173              		.loc 1 71 62 view .LVU50
+ 174 006a 90F807E0 		ldrb	lr, [r0, #7]	@ zero_extendqisi2
+ 175              		.loc 1 71 51 view .LVU51
+ 176 006e 4FEA0E1E 		lsl	lr, lr, #4
+ 177 0072 4EEA131E 		orr	lr, lr, r3, lsr #4
+ 178              		.loc 1 71 73 view .LVU52
+ 179 0076 CEF30A0E 		ubfx	lr, lr, #0, #11
+ 180              		.loc 1 71 83 view .LVU53
+ 181 007a AEF5806E 		sub	lr, lr, #1024
+ 182 007e 0FFA8EFE 		sxth	lr, lr
+ 183              		.loc 1 71 28 view .LVU54
+ 184 0082 A4F81AE0 		strh	lr, [r4, #26]	@ movhi
+  72:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[5] = (((sbus_buf[7] >> 5) | (sbus_buf[8] << 1) | (sbus_buf[9] << 9)) & 0x07
+ 185              		.loc 1 72 5 is_stmt 1 view .LVU55
+ 186              		.loc 1 72 41 is_stmt 0 view .LVU56
+ 187 0086 C179     		ldrb	r1, [r0, #7]	@ zero_extendqisi2
+ 188              		.loc 1 72 62 view .LVU57
+ 189 0088 037A     		ldrb	r3, [r0, #8]	@ zero_extendqisi2
+ 190              		.loc 1 72 51 view .LVU58
+ 191 008a 5B00     		lsls	r3, r3, #1
+ 192 008c 43EA5113 		orr	r3, r3, r1, lsr #5
+ 193              		.loc 1 72 83 view .LVU59
+ 194 0090 417A     		ldrb	r1, [r0, #9]	@ zero_extendqisi2
+ 195              		.loc 1 72 72 view .LVU60
+ 196 0092 43EA4123 		orr	r3, r3, r1, lsl #9
+ 197              		.loc 1 72 94 view .LVU61
+ 198 0096 C3F30A03 		ubfx	r3, r3, #0, #11
+ 199              		.loc 1 72 104 view .LVU62
+ 200 009a A3F58063 		sub	r3, r3, #1024
+ 201 009e 1BB2     		sxth	r3, r3
+ 202              		.loc 1 72 28 view .LVU63
+ 203 00a0 A383     		strh	r3, [r4, #28]	@ movhi
+  73:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[6] = (((sbus_buf[9] >> 2) | (sbus_buf[10] << 6)) & 0x07ff) - RC_CH_VALUE_OF
+ 204              		.loc 1 73 5 is_stmt 1 view .LVU64
+ 205              		.loc 1 73 41 is_stmt 0 view .LVU65
+ 206 00a2 417A     		ldrb	r1, [r0, #9]	@ zero_extendqisi2
+ 207              		.loc 1 73 62 view .LVU66
+ 208 00a4 90F80AC0 		ldrb	ip, [r0, #10]	@ zero_extendqisi2
+ 209              		.loc 1 73 51 view .LVU67
+ 210 00a8 4FEA8C1C 		lsl	ip, ip, #6
+ 211 00ac 4CEA910C 		orr	ip, ip, r1, lsr #2
+ 212              		.loc 1 73 74 view .LVU68
+ 213 00b0 CCF30A0C 		ubfx	ip, ip, #0, #11
+ 214              		.loc 1 73 84 view .LVU69
+ 215 00b4 ACF5806C 		sub	ip, ip, #1024
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 6
+
+
+ 216 00b8 0FFA8CFC 		sxth	ip, ip
+ 217              		.loc 1 73 28 view .LVU70
+ 218 00bc A4F81EC0 		strh	ip, [r4, #30]	@ movhi
+  74:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[7] = (((sbus_buf[10] >> 5) | (sbus_buf[11] << 7)) & 0x07ff) - RC_CH_VALUE_O
+ 219              		.loc 1 74 5 is_stmt 1 view .LVU71
+ 220              		.loc 1 74 41 is_stmt 0 view .LVU72
+ 221 00c0 877A     		ldrb	r7, [r0, #10]	@ zero_extendqisi2
+ 222              		.loc 1 74 63 view .LVU73
+ 223 00c2 C17A     		ldrb	r1, [r0, #11]	@ zero_extendqisi2
+ 224              		.loc 1 74 52 view .LVU74
+ 225 00c4 C901     		lsls	r1, r1, #7
+ 226 00c6 41EA5711 		orr	r1, r1, r7, lsr #5
+ 227              		.loc 1 74 75 view .LVU75
+ 228 00ca C1F30A01 		ubfx	r1, r1, #0, #11
+ 229              		.loc 1 74 85 view .LVU76
+ 230 00ce A1F58061 		sub	r1, r1, #1024
+ 231 00d2 09B2     		sxth	r1, r1
+ 232              		.loc 1 74 28 view .LVU77
+ 233 00d4 2184     		strh	r1, [r4, #32]	@ movhi
+  75:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[8] = (((sbus_buf[12] >> 0) | (sbus_buf[13] << 8)) & 0x07ff) - RC_CH_VALUE_O
+ 234              		.loc 1 75 5 is_stmt 1 view .LVU78
+ 235              		.loc 1 75 41 is_stmt 0 view .LVU79
+ 236 00d6 077B     		ldrb	r7, [r0, #12]	@ zero_extendqisi2
+ 237              		.loc 1 75 63 view .LVU80
+ 238 00d8 90F80D90 		ldrb	r9, [r0, #13]	@ zero_extendqisi2
+ 239              		.loc 1 75 52 view .LVU81
+ 240 00dc 47EA0927 		orr	r7, r7, r9, lsl #8
+ 241              		.loc 1 75 75 view .LVU82
+ 242 00e0 C7F30A07 		ubfx	r7, r7, #0, #11
+ 243              		.loc 1 75 85 view .LVU83
+ 244 00e4 A7F58067 		sub	r7, r7, #1024
+ 245              		.loc 1 75 28 view .LVU84
+ 246 00e8 6784     		strh	r7, [r4, #34]	@ movhi
+  76:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[9] = (((sbus_buf[13] >> 3) | (sbus_buf[14] << 5)) & 0x07ff) - RC_CH_VALUE_O
+ 247              		.loc 1 76 5 is_stmt 1 view .LVU85
+ 248              		.loc 1 76 41 is_stmt 0 view .LVU86
+ 249 00ea 90F80D90 		ldrb	r9, [r0, #13]	@ zero_extendqisi2
+ 250              		.loc 1 76 63 view .LVU87
+ 251 00ee 877B     		ldrb	r7, [r0, #14]	@ zero_extendqisi2
+ 252              		.loc 1 76 52 view .LVU88
+ 253 00f0 7F01     		lsls	r7, r7, #5
+ 254 00f2 47EAD907 		orr	r7, r7, r9, lsr #3
+ 255              		.loc 1 76 75 view .LVU89
+ 256 00f6 C7F30A07 		ubfx	r7, r7, #0, #11
+ 257              		.loc 1 76 85 view .LVU90
+ 258 00fa A7F58067 		sub	r7, r7, #1024
+ 259              		.loc 1 76 28 view .LVU91
+ 260 00fe A784     		strh	r7, [r4, #36]	@ movhi
+  77:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[10] = (((sbus_buf[14] >> 6) | (sbus_buf[15] << 2) | (sbus_buf[16] << 10)) &
+ 261              		.loc 1 77 5 is_stmt 1 view .LVU92
+ 262              		.loc 1 77 42 is_stmt 0 view .LVU93
+ 263 0100 90F80E90 		ldrb	r9, [r0, #14]	@ zero_extendqisi2
+ 264              		.loc 1 77 64 view .LVU94
+ 265 0104 C77B     		ldrb	r7, [r0, #15]	@ zero_extendqisi2
+ 266              		.loc 1 77 53 view .LVU95
+ 267 0106 BF00     		lsls	r7, r7, #2
+ 268 0108 47EA9917 		orr	r7, r7, r9, lsr #6
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 7
+
+
+ 269              		.loc 1 77 86 view .LVU96
+ 270 010c 90F81090 		ldrb	r9, [r0, #16]	@ zero_extendqisi2
+ 271              		.loc 1 77 75 view .LVU97
+ 272 0110 47EA8927 		orr	r7, r7, r9, lsl #10
+ 273              		.loc 1 77 99 view .LVU98
+ 274 0114 C7F30A07 		ubfx	r7, r7, #0, #11
+ 275              		.loc 1 77 109 view .LVU99
+ 276 0118 A7F58067 		sub	r7, r7, #1024
+ 277              		.loc 1 77 29 view .LVU100
+ 278 011c E784     		strh	r7, [r4, #38]	@ movhi
+  78:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[11] = (((sbus_buf[16] >> 1) | (sbus_buf[17] << 7)) & 0x07ff) - RC_CH_VALUE_
+ 279              		.loc 1 78 5 is_stmt 1 view .LVU101
+ 280              		.loc 1 78 42 is_stmt 0 view .LVU102
+ 281 011e 90F81090 		ldrb	r9, [r0, #16]	@ zero_extendqisi2
+ 282              		.loc 1 78 64 view .LVU103
+ 283 0122 477C     		ldrb	r7, [r0, #17]	@ zero_extendqisi2
+ 284              		.loc 1 78 53 view .LVU104
+ 285 0124 FF01     		lsls	r7, r7, #7
+ 286 0126 47EA5907 		orr	r7, r7, r9, lsr #1
+ 287              		.loc 1 78 76 view .LVU105
+ 288 012a C7F30A07 		ubfx	r7, r7, #0, #11
+ 289              		.loc 1 78 86 view .LVU106
+ 290 012e A7F58067 		sub	r7, r7, #1024
+ 291              		.loc 1 78 29 view .LVU107
+ 292 0132 2785     		strh	r7, [r4, #40]	@ movhi
+  79:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[12] = (((sbus_buf[17] >> 4) | (sbus_buf[18] << 4)) & 0x07ff) - RC_CH_VALUE_
+ 293              		.loc 1 79 5 is_stmt 1 view .LVU108
+ 294              		.loc 1 79 42 is_stmt 0 view .LVU109
+ 295 0134 90F81190 		ldrb	r9, [r0, #17]	@ zero_extendqisi2
+ 296              		.loc 1 79 64 view .LVU110
+ 297 0138 877C     		ldrb	r7, [r0, #18]	@ zero_extendqisi2
+ 298              		.loc 1 79 53 view .LVU111
+ 299 013a 3F01     		lsls	r7, r7, #4
+ 300 013c 47EA1917 		orr	r7, r7, r9, lsr #4
+ 301              		.loc 1 79 76 view .LVU112
+ 302 0140 C7F30A07 		ubfx	r7, r7, #0, #11
+ 303              		.loc 1 79 86 view .LVU113
+ 304 0144 A7F58067 		sub	r7, r7, #1024
+ 305              		.loc 1 79 29 view .LVU114
+ 306 0148 6785     		strh	r7, [r4, #42]	@ movhi
+  80:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[13] = (((sbus_buf[18] >> 7) | (sbus_buf[19] << 1) | (sbus_buf[20] << 9)) & 
+ 307              		.loc 1 80 5 is_stmt 1 view .LVU115
+ 308              		.loc 1 80 42 is_stmt 0 view .LVU116
+ 309 014a 90F81290 		ldrb	r9, [r0, #18]	@ zero_extendqisi2
+ 310              		.loc 1 80 64 view .LVU117
+ 311 014e C77C     		ldrb	r7, [r0, #19]	@ zero_extendqisi2
+ 312              		.loc 1 80 53 view .LVU118
+ 313 0150 7F00     		lsls	r7, r7, #1
+ 314 0152 47EAD917 		orr	r7, r7, r9, lsr #7
+ 315              		.loc 1 80 86 view .LVU119
+ 316 0156 90F81490 		ldrb	r9, [r0, #20]	@ zero_extendqisi2
+ 317              		.loc 1 80 75 view .LVU120
+ 318 015a 47EA4927 		orr	r7, r7, r9, lsl #9
+ 319              		.loc 1 80 98 view .LVU121
+ 320 015e C7F30A07 		ubfx	r7, r7, #0, #11
+ 321              		.loc 1 80 108 view .LVU122
+ 322 0162 A7F58067 		sub	r7, r7, #1024
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 8
+
+
+ 323              		.loc 1 80 29 view .LVU123
+ 324 0166 A785     		strh	r7, [r4, #44]	@ movhi
+  81:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[14] = (((sbus_buf[20] >> 2) | (sbus_buf[21] << 6)) & 0x07ff) - RC_CH_VALUE_
+ 325              		.loc 1 81 5 is_stmt 1 view .LVU124
+ 326              		.loc 1 81 42 is_stmt 0 view .LVU125
+ 327 0168 90F81490 		ldrb	r9, [r0, #20]	@ zero_extendqisi2
+ 328              		.loc 1 81 64 view .LVU126
+ 329 016c 477D     		ldrb	r7, [r0, #21]	@ zero_extendqisi2
+ 330              		.loc 1 81 53 view .LVU127
+ 331 016e BF01     		lsls	r7, r7, #6
+ 332 0170 47EA9907 		orr	r7, r7, r9, lsr #2
+ 333              		.loc 1 81 76 view .LVU128
+ 334 0174 C7F30A07 		ubfx	r7, r7, #0, #11
+ 335              		.loc 1 81 86 view .LVU129
+ 336 0178 A7F58067 		sub	r7, r7, #1024
+ 337              		.loc 1 81 29 view .LVU130
+ 338 017c E785     		strh	r7, [r4, #46]	@ movhi
+  82:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.ch[15] = (((sbus_buf[21] >> 5) | (sbus_buf[22] << 3)) & 0x07ff) - RC_CH_VALUE_
+ 339              		.loc 1 82 5 is_stmt 1 view .LVU131
+ 340              		.loc 1 82 42 is_stmt 0 view .LVU132
+ 341 017e 477D     		ldrb	r7, [r0, #21]	@ zero_extendqisi2
+ 342              		.loc 1 82 64 view .LVU133
+ 343 0180 807D     		ldrb	r0, [r0, #22]	@ zero_extendqisi2
+ 344              	.LVL5:
+ 345              		.loc 1 82 53 view .LVU134
+ 346 0182 C000     		lsls	r0, r0, #3
+ 347              		.loc 1 82 76 view .LVU135
+ 348 0184 40EA5710 		orr	r0, r0, r7, lsr #5
+ 349              		.loc 1 82 86 view .LVU136
+ 350 0188 A0F58060 		sub	r0, r0, #1024
+ 351              		.loc 1 82 29 view .LVU137
+ 352 018c 2086     		strh	r0, [r4, #48]	@ movhi
+  83:modules/remote/remote_control.c **** 
+  84:modules/remote/remote_control.c ****     // 命名映射,ET08A 只用通道 0~7。
+  85:modules/remote/remote_control.c ****     // ! J3/J4 与 DBUS 的映射是反的:ch2 是左摇杆竖直、ch3 才是左摇杆水平。
+  86:modules/remote/remote_control.c ****     //   这是 ET08A 的通道顺序,不是笔误,沿用参考工程。
+  87:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.rocker_r_ = rc_ctrl[TEMP].rc.ch[0]; // J1
+ 353              		.loc 1 87 5 is_stmt 1 view .LVU138
+ 354              		.loc 1 87 32 is_stmt 0 view .LVU139
+ 355 018e A4F80480 		strh	r8, [r4, #4]	@ movhi
+  88:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.rocker_r1 = rc_ctrl[TEMP].rc.ch[1]; // J2
+ 356              		.loc 1 88 5 is_stmt 1 view .LVU140
+ 357              		.loc 1 88 32 is_stmt 0 view .LVU141
+ 358 0192 E680     		strh	r6, [r4, #6]	@ movhi
+  89:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.rocker_l1 = rc_ctrl[TEMP].rc.ch[2]; // J3
+ 359              		.loc 1 89 5 is_stmt 1 view .LVU142
+ 360              		.loc 1 89 32 is_stmt 0 view .LVU143
+ 361 0194 6280     		strh	r2, [r4, #2]	@ movhi
+  90:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.rocker_l_ = rc_ctrl[TEMP].rc.ch[3]; // J4
+ 362              		.loc 1 90 5 is_stmt 1 view .LVU144
+ 363              		.loc 1 90 32 is_stmt 0 view .LVU145
+ 364 0196 2580     		strh	r5, [r4]	@ movhi
+  91:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.switch_SA = rc_ctrl[TEMP].rc.ch[4]; // SA
+ 365              		.loc 1 91 5 is_stmt 1 view .LVU146
+ 366              		.loc 1 91 32 is_stmt 0 view .LVU147
+ 367 0198 A4F80AE0 		strh	lr, [r4, #10]	@ movhi
+  92:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.switch_SB = rc_ctrl[TEMP].rc.ch[5]; // SB
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 9
+
+
+ 368              		.loc 1 92 5 is_stmt 1 view .LVU148
+ 369              		.loc 1 92 32 is_stmt 0 view .LVU149
+ 370 019c A381     		strh	r3, [r4, #12]	@ movhi
+  93:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.switch_SC = rc_ctrl[TEMP].rc.ch[6]; // SC
+ 371              		.loc 1 93 5 is_stmt 1 view .LVU150
+ 372              		.loc 1 93 32 is_stmt 0 view .LVU151
+ 373 019e A4F80EC0 		strh	ip, [r4, #14]	@ movhi
+  94:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.switch_SD = rc_ctrl[TEMP].rc.ch[7]; // SD
+ 374              		.loc 1 94 5 is_stmt 1 view .LVU152
+ 375              		.loc 1 94 32 is_stmt 0 view .LVU153
+ 376 01a2 2182     		strh	r1, [r4, #16]	@ movhi
+  95:modules/remote/remote_control.c **** 
+  96:modules/remote/remote_control.c ****     RectifyRCjoystick();
+ 377              		.loc 1 96 5 is_stmt 1 view .LVU154
+ 378 01a4 FFF7FEFF 		bl	RectifyRCjoystick
+ 379              	.LVL6:
+  97:modules/remote/remote_control.c **** 
+  98:modules/remote/remote_control.c ****     // ET08A 没有鼠标和键盘,key/mouse 不解析,保持 daemon 掉线时的全 0 状态。
+  99:modules/remote/remote_control.c **** 
+ 100:modules/remote/remote_control.c ****     memcpy(&rc_ctrl[LAST], &rc_ctrl[TEMP], sizeof(RC_ctrl_t)); // 保存上一次的数据
+ 380              		.loc 1 100 5 view .LVU155
+ 381 01a8 7022     		movs	r2, #112
+ 382 01aa 2146     		mov	r1, r4
+ 383 01ac A018     		adds	r0, r4, r2
+ 384 01ae FFF7FEFF 		bl	memcpy
+ 385              	.LVL7:
+ 101:modules/remote/remote_control.c **** }
+ 386              		.loc 1 101 1 is_stmt 0 view .LVU156
+ 387 01b2 BDE8F883 		pop	{r3, r4, r5, r6, r7, r8, r9, pc}
+ 388              	.L11:
+ 389 01b6 00BF     		.align	2
+ 390              	.L10:
+ 391 01b8 00000000 		.word	rc_ctrl
+ 392              		.cfi_endproc
+ 393              	.LFE354:
+ 395              		.section	.text.RCLostCallback,"ax",%progbits
+ 396              		.align	1
+ 397              		.syntax unified
+ 398              		.thumb
+ 399              		.thumb_func
+ 401              	RCLostCallback:
+ 402              	.LVL8:
+ 403              	.LFB356:
+ 102:modules/remote/remote_control.c **** 
+ 103:modules/remote/remote_control.c **** /**
+ 104:modules/remote/remote_control.c ****  * @brief 对 wbus_to_rc 的简单封装,用于注册到bsp_usart的回调函数中
+ 105:modules/remote/remote_control.c ****  *
+ 106:modules/remote/remote_control.c ****  */
+ 107:modules/remote/remote_control.c **** static void RemoteControlRxCallback()
+ 108:modules/remote/remote_control.c **** {
+ 109:modules/remote/remote_control.c ****     const uint8_t *buf = rc_usart_instance->recv_buff;
+ 110:modules/remote/remote_control.c **** 
+ 111:modules/remote/remote_control.c **** #if RC_FRAME_VALIDATE
+ 112:modules/remote/remote_control.c ****     // 不是完整的 W.BUS 帧就不喂狗,让 daemon 判它离线,避免用垃圾数据静默控
+ 113:modules/remote/remote_control.c ****     if (buf[0] != RC_FRAME_START || buf[RC_FRAME_SIZE - 1] != RC_FRAME_END)
+ 114:modules/remote/remote_control.c ****         return;
+ 115:modules/remote/remote_control.c **** #endif
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 10
+
+
+ 116:modules/remote/remote_control.c **** 
+ 117:modules/remote/remote_control.c ****     DaemonReload(rc_daemon_instance); // 先喂狗
+ 118:modules/remote/remote_control.c ****     wbus_to_rc(buf);                  // 进行协议解析
+ 119:modules/remote/remote_control.c **** }
+ 120:modules/remote/remote_control.c **** 
+ 121:modules/remote/remote_control.c **** /**
+ 122:modules/remote/remote_control.c ****  * @brief 遥控器离线的回调函数,注册到守护进程中,串口掉线时调用
+ 123:modules/remote/remote_control.c ****  *
+ 124:modules/remote/remote_control.c ****  */
+ 125:modules/remote/remote_control.c **** static void RCLostCallback(void *id)
+ 126:modules/remote/remote_control.c **** {
+ 404              		.loc 1 126 1 is_stmt 1 view -0
+ 405              		.cfi_startproc
+ 406              		@ args = 0, pretend = 0, frame = 0
+ 407              		@ frame_needed = 0, uses_anonymous_args = 0
+ 408              		.loc 1 126 1 is_stmt 0 view .LVU158
+ 409 0000 08B5     		push	{r3, lr}
+ 410              	.LCFI1:
+ 411              		.cfi_def_cfa_offset 8
+ 412              		.cfi_offset 3, -8
+ 413              		.cfi_offset 14, -4
+ 127:modules/remote/remote_control.c ****     memset(rc_ctrl, 0, sizeof(rc_ctrl)); // 清空遥控器数据
+ 414              		.loc 1 127 5 is_stmt 1 view .LVU159
+ 415 0002 E022     		movs	r2, #224
+ 416 0004 0021     		movs	r1, #0
+ 417 0006 0448     		ldr	r0, .L14
+ 418              	.LVL9:
+ 419              		.loc 1 127 5 is_stmt 0 view .LVU160
+ 420 0008 FFF7FEFF 		bl	memset
+ 421              	.LVL10:
+ 128:modules/remote/remote_control.c ****     USARTServiceInit(rc_usart_instance); // 尝试重新启动接收
+ 422              		.loc 1 128 5 is_stmt 1 view .LVU161
+ 423 000c 034B     		ldr	r3, .L14+4
+ 424 000e 1868     		ldr	r0, [r3]
+ 425 0010 FFF7FEFF 		bl	USARTServiceInit
+ 426              	.LVL11:
+ 129:modules/remote/remote_control.c ****     LOGWARNING("[rc] remote control lost");
+ 427              		.loc 1 129 43 view .LVU162
+ 130:modules/remote/remote_control.c **** }
+ 428              		.loc 1 130 1 is_stmt 0 view .LVU163
+ 429 0014 08BD     		pop	{r3, pc}
+ 430              	.L15:
+ 431 0016 00BF     		.align	2
+ 432              	.L14:
+ 433 0018 00000000 		.word	rc_ctrl
+ 434 001c 00000000 		.word	rc_usart_instance
+ 435              		.cfi_endproc
+ 436              	.LFE356:
+ 438              		.section	.text.RemoteControlRxCallback,"ax",%progbits
+ 439              		.align	1
+ 440              		.syntax unified
+ 441              		.thumb
+ 442              		.thumb_func
+ 444              	RemoteControlRxCallback:
+ 445              	.LFB355:
+ 108:modules/remote/remote_control.c ****     const uint8_t *buf = rc_usart_instance->recv_buff;
+ 446              		.loc 1 108 1 is_stmt 1 view -0
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 11
+
+
+ 447              		.cfi_startproc
+ 448              		@ args = 0, pretend = 0, frame = 0
+ 449              		@ frame_needed = 0, uses_anonymous_args = 0
+ 450 0000 10B5     		push	{r4, lr}
+ 451              	.LCFI2:
+ 452              		.cfi_def_cfa_offset 8
+ 453              		.cfi_offset 4, -8
+ 454              		.cfi_offset 14, -4
+ 109:modules/remote/remote_control.c **** 
+ 455              		.loc 1 109 5 view .LVU165
+ 109:modules/remote/remote_control.c **** 
+ 456              		.loc 1 109 43 is_stmt 0 view .LVU166
+ 457 0002 084B     		ldr	r3, .L20
+ 458 0004 1C68     		ldr	r4, [r3]
+ 459              	.LVL12:
+ 113:modules/remote/remote_control.c ****         return;
+ 460              		.loc 1 113 5 is_stmt 1 view .LVU167
+ 113:modules/remote/remote_control.c ****         return;
+ 461              		.loc 1 113 12 is_stmt 0 view .LVU168
+ 462 0006 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 113:modules/remote/remote_control.c ****         return;
+ 463              		.loc 1 113 8 view .LVU169
+ 464 0008 0F2B     		cmp	r3, #15
+ 465 000a 01D1     		bne	.L16
+ 113:modules/remote/remote_control.c ****         return;
+ 466              		.loc 1 113 40 discriminator 1 view .LVU170
+ 467 000c 237E     		ldrb	r3, [r4, #24]	@ zero_extendqisi2
+ 113:modules/remote/remote_control.c ****         return;
+ 468              		.loc 1 113 34 discriminator 1 view .LVU171
+ 469 000e 03B1     		cbz	r3, .L19
+ 470              	.L16:
+ 119:modules/remote/remote_control.c **** 
+ 471              		.loc 1 119 1 view .LVU172
+ 472 0010 10BD     		pop	{r4, pc}
+ 473              	.LVL13:
+ 474              	.L19:
+ 117:modules/remote/remote_control.c ****     wbus_to_rc(buf);                  // 进行协议解析
+ 475              		.loc 1 117 5 is_stmt 1 view .LVU173
+ 476 0012 054B     		ldr	r3, .L20+4
+ 477 0014 1868     		ldr	r0, [r3]
+ 478 0016 FFF7FEFF 		bl	DaemonReload
+ 479              	.LVL14:
+ 118:modules/remote/remote_control.c **** }
+ 480              		.loc 1 118 5 view .LVU174
+ 481 001a 2046     		mov	r0, r4
+ 482 001c FFF7FEFF 		bl	wbus_to_rc
+ 483              	.LVL15:
+ 484 0020 F6E7     		b	.L16
+ 485              	.L21:
+ 486 0022 00BF     		.align	2
+ 487              	.L20:
+ 488 0024 00000000 		.word	rc_usart_instance
+ 489 0028 00000000 		.word	rc_daemon_instance
+ 490              		.cfi_endproc
+ 491              	.LFE355:
+ 493              		.section	.text.RemoteControlInit,"ax",%progbits
+ 494              		.align	1
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 12
+
+
+ 495              		.global	RemoteControlInit
+ 496              		.syntax unified
+ 497              		.thumb
+ 498              		.thumb_func
+ 500              	RemoteControlInit:
+ 501              	.LVL16:
+ 502              	.LFB357:
+ 131:modules/remote/remote_control.c **** 
+ 132:modules/remote/remote_control.c **** RC_ctrl_t *RemoteControlInit(UART_HandleTypeDef *rc_usart_handle)
+ 133:modules/remote/remote_control.c **** {
+ 503              		.loc 1 133 1 view -0
+ 504              		.cfi_startproc
+ 505              		@ args = 0, pretend = 0, frame = 24
+ 506              		@ frame_needed = 0, uses_anonymous_args = 0
+ 507              		.loc 1 133 1 is_stmt 0 view .LVU176
+ 508 0000 00B5     		push	{lr}
+ 509              	.LCFI3:
+ 510              		.cfi_def_cfa_offset 4
+ 511              		.cfi_offset 14, -4
+ 512 0002 87B0     		sub	sp, sp, #28
+ 513              	.LCFI4:
+ 514              		.cfi_def_cfa_offset 32
+ 134:modules/remote/remote_control.c ****     USART_Init_Config_s conf;
+ 515              		.loc 1 134 5 is_stmt 1 view .LVU177
+ 135:modules/remote/remote_control.c ****     conf.module_callback = RemoteControlRxCallback;
+ 516              		.loc 1 135 5 view .LVU178
+ 517              		.loc 1 135 26 is_stmt 0 view .LVU179
+ 518 0004 0F4B     		ldr	r3, .L24
+ 519 0006 0593     		str	r3, [sp, #20]
+ 136:modules/remote/remote_control.c ****     conf.usart_handle = rc_usart_handle;
+ 520              		.loc 1 136 5 is_stmt 1 view .LVU180
+ 521              		.loc 1 136 23 is_stmt 0 view .LVU181
+ 522 0008 0490     		str	r0, [sp, #16]
+ 137:modules/remote/remote_control.c ****     conf.recv_buff_size = RC_FRAME_SIZE;
+ 523              		.loc 1 137 5 is_stmt 1 view .LVU182
+ 524              		.loc 1 137 25 is_stmt 0 view .LVU183
+ 525 000a 1923     		movs	r3, #25
+ 526 000c 8DF80C30 		strb	r3, [sp, #12]
+ 138:modules/remote/remote_control.c ****     rc_usart_instance = USARTRegister(&conf);
+ 527              		.loc 1 138 5 is_stmt 1 view .LVU184
+ 528              		.loc 1 138 25 is_stmt 0 view .LVU185
+ 529 0010 03A8     		add	r0, sp, #12
+ 530              	.LVL17:
+ 531              		.loc 1 138 25 view .LVU186
+ 532 0012 FFF7FEFF 		bl	USARTRegister
+ 533              	.LVL18:
+ 534              		.loc 1 138 23 discriminator 1 view .LVU187
+ 535 0016 0C4B     		ldr	r3, .L24+4
+ 536 0018 1860     		str	r0, [r3]
+ 139:modules/remote/remote_control.c **** 
+ 140:modules/remote/remote_control.c ****     // 进行守护进程的注册,用于定时检查遥控器是否正常工作
+ 141:modules/remote/remote_control.c ****     Daemon_Init_Config_s daemon_conf = {
+ 537              		.loc 1 141 5 is_stmt 1 view .LVU188
+ 538              		.loc 1 141 26 is_stmt 0 view .LVU189
+ 539 001a 0023     		movs	r3, #0
+ 540 001c 0093     		str	r3, [sp]
+ 541 001e 0193     		str	r3, [sp, #4]
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 13
+
+
+ 542 0020 0293     		str	r3, [sp, #8]
+ 543 0022 0A23     		movs	r3, #10
+ 544 0024 ADF80030 		strh	r3, [sp]	@ movhi
+ 545 0028 084B     		ldr	r3, .L24+8
+ 546 002a 0193     		str	r3, [sp, #4]
+ 142:modules/remote/remote_control.c ****         .reload_count = 10, // 100ms未收到数据视为离线,遥控器的接收频率实际上�
+ 143:modules/remote/remote_control.c ****         .callback = RCLostCallback,
+ 144:modules/remote/remote_control.c ****         .owner_id = NULL, // 只有1个遥控器,不需要owner_id
+ 145:modules/remote/remote_control.c ****     };
+ 146:modules/remote/remote_control.c ****     rc_daemon_instance = DaemonRegister(&daemon_conf);
+ 547              		.loc 1 146 5 is_stmt 1 view .LVU190
+ 548              		.loc 1 146 26 is_stmt 0 view .LVU191
+ 549 002c 6846     		mov	r0, sp
+ 550 002e FFF7FEFF 		bl	DaemonRegister
+ 551              	.LVL19:
+ 552              		.loc 1 146 24 discriminator 1 view .LVU192
+ 553 0032 074B     		ldr	r3, .L24+12
+ 554 0034 1860     		str	r0, [r3]
+ 147:modules/remote/remote_control.c **** 
+ 148:modules/remote/remote_control.c ****     rc_init_flag = 1;
+ 555              		.loc 1 148 5 is_stmt 1 view .LVU193
+ 556              		.loc 1 148 18 is_stmt 0 view .LVU194
+ 557 0036 074B     		ldr	r3, .L24+16
+ 558 0038 0122     		movs	r2, #1
+ 559 003a 1A70     		strb	r2, [r3]
+ 149:modules/remote/remote_control.c ****     return rc_ctrl;
+ 560              		.loc 1 149 5 is_stmt 1 view .LVU195
+ 150:modules/remote/remote_control.c **** }
+ 561              		.loc 1 150 1 is_stmt 0 view .LVU196
+ 562 003c 0648     		ldr	r0, .L24+20
+ 563 003e 07B0     		add	sp, sp, #28
+ 564              	.LCFI5:
+ 565              		.cfi_def_cfa_offset 4
+ 566              		@ sp needed
+ 567 0040 5DF804FB 		ldr	pc, [sp], #4
+ 568              	.L25:
+ 569              		.align	2
+ 570              	.L24:
+ 571 0044 00000000 		.word	RemoteControlRxCallback
+ 572 0048 00000000 		.word	rc_usart_instance
+ 573 004c 00000000 		.word	RCLostCallback
+ 574 0050 00000000 		.word	rc_daemon_instance
+ 575 0054 00000000 		.word	rc_init_flag
+ 576 0058 00000000 		.word	rc_ctrl
+ 577              		.cfi_endproc
+ 578              	.LFE357:
+ 580              		.section	.text.RemoteControlIsOnline,"ax",%progbits
+ 581              		.align	1
+ 582              		.global	RemoteControlIsOnline
+ 583              		.syntax unified
+ 584              		.thumb
+ 585              		.thumb_func
+ 587              	RemoteControlIsOnline:
+ 588              	.LFB358:
+ 151:modules/remote/remote_control.c **** 
+ 152:modules/remote/remote_control.c **** uint8_t RemoteControlIsOnline()
+ 153:modules/remote/remote_control.c **** {
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 14
+
+
+ 589              		.loc 1 153 1 is_stmt 1 view -0
+ 590              		.cfi_startproc
+ 591              		@ args = 0, pretend = 0, frame = 0
+ 592              		@ frame_needed = 0, uses_anonymous_args = 0
+ 593 0000 08B5     		push	{r3, lr}
+ 594              	.LCFI6:
+ 595              		.cfi_def_cfa_offset 8
+ 596              		.cfi_offset 3, -8
+ 597              		.cfi_offset 14, -4
+ 154:modules/remote/remote_control.c ****     if (rc_init_flag)
+ 598              		.loc 1 154 5 view .LVU198
+ 599              		.loc 1 154 9 is_stmt 0 view .LVU199
+ 600 0002 044B     		ldr	r3, .L30
+ 601 0004 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 602              		.loc 1 154 8 view .LVU200
+ 603 0006 00B9     		cbnz	r0, .L29
+ 604              	.L27:
+ 155:modules/remote/remote_control.c ****         return DaemonIsOnline(rc_daemon_instance);
+ 156:modules/remote/remote_control.c ****     return 0;
+ 157:modules/remote/remote_control.c **** }
+ 605              		.loc 1 157 1 view .LVU201
+ 606 0008 08BD     		pop	{r3, pc}
+ 607              	.L29:
+ 155:modules/remote/remote_control.c ****         return DaemonIsOnline(rc_daemon_instance);
+ 608              		.loc 1 155 9 is_stmt 1 view .LVU202
+ 155:modules/remote/remote_control.c ****         return DaemonIsOnline(rc_daemon_instance);
+ 609              		.loc 1 155 16 is_stmt 0 view .LVU203
+ 610 000a 034B     		ldr	r3, .L30+4
+ 611 000c 1868     		ldr	r0, [r3]
+ 612 000e FFF7FEFF 		bl	DaemonIsOnline
+ 613              	.LVL20:
+ 614 0012 F9E7     		b	.L27
+ 615              	.L31:
+ 616              		.align	2
+ 617              	.L30:
+ 618 0014 00000000 		.word	rc_init_flag
+ 619 0018 00000000 		.word	rc_daemon_instance
+ 620              		.cfi_endproc
+ 621              	.LFE358:
+ 623              		.section	.bss.rc_daemon_instance,"aw",%nobits
+ 624              		.align	2
+ 627              	rc_daemon_instance:
+ 628 0000 00000000 		.space	4
+ 629              		.section	.bss.rc_usart_instance,"aw",%nobits
+ 630              		.align	2
+ 633              	rc_usart_instance:
+ 634 0000 00000000 		.space	4
+ 635              		.section	.bss.rc_init_flag,"aw",%nobits
+ 638              	rc_init_flag:
+ 639 0000 00       		.space	1
+ 640              		.section	.bss.rc_ctrl,"aw",%nobits
+ 641              		.align	2
+ 644              	rc_ctrl:
+ 645 0000 00000000 		.space	224
+ 645      00000000 
+ 645      00000000 
+ 645      00000000 
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 15
+
+
+ 645      00000000 
+ 646              		.text
+ 647              	.Letext0:
+ 648              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 649              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 650              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 651              		.file 5 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 652              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 653              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 654              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h"
+ 655              		.file 9 "modules/remote/remote_control.h"
+ 656              		.file 10 "bsp/usart/bsp_usart.h"
+ 657              		.file 11 "modules/daemon/daemon.h"
+ 658              		.file 12 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ 659              		.file 13 "<built-in>"
+ARM GAS  C:\WINDOWS\cc3ia4MK.s 			page 16
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 remote_control.c
+C:\WINDOWS\cc3ia4MK.s:20     .text.RectifyRCjoystick:00000000 $t
+C:\WINDOWS\cc3ia4MK.s:25     .text.RectifyRCjoystick:00000000 RectifyRCjoystick
+C:\WINDOWS\cc3ia4MK.s:77     .text.RectifyRCjoystick:0000002c $d
+C:\WINDOWS\cc3ia4MK.s:644    .bss.rc_ctrl:00000000 rc_ctrl
+C:\WINDOWS\cc3ia4MK.s:82     .text.wbus_to_rc:00000000 $t
+C:\WINDOWS\cc3ia4MK.s:87     .text.wbus_to_rc:00000000 wbus_to_rc
+C:\WINDOWS\cc3ia4MK.s:391    .text.wbus_to_rc:000001b8 $d
+C:\WINDOWS\cc3ia4MK.s:396    .text.RCLostCallback:00000000 $t
+C:\WINDOWS\cc3ia4MK.s:401    .text.RCLostCallback:00000000 RCLostCallback
+C:\WINDOWS\cc3ia4MK.s:433    .text.RCLostCallback:00000018 $d
+C:\WINDOWS\cc3ia4MK.s:633    .bss.rc_usart_instance:00000000 rc_usart_instance
+C:\WINDOWS\cc3ia4MK.s:439    .text.RemoteControlRxCallback:00000000 $t
+C:\WINDOWS\cc3ia4MK.s:444    .text.RemoteControlRxCallback:00000000 RemoteControlRxCallback
+C:\WINDOWS\cc3ia4MK.s:488    .text.RemoteControlRxCallback:00000024 $d
+C:\WINDOWS\cc3ia4MK.s:627    .bss.rc_daemon_instance:00000000 rc_daemon_instance
+C:\WINDOWS\cc3ia4MK.s:494    .text.RemoteControlInit:00000000 $t
+C:\WINDOWS\cc3ia4MK.s:500    .text.RemoteControlInit:00000000 RemoteControlInit
+C:\WINDOWS\cc3ia4MK.s:571    .text.RemoteControlInit:00000044 $d
+C:\WINDOWS\cc3ia4MK.s:638    .bss.rc_init_flag:00000000 rc_init_flag
+C:\WINDOWS\cc3ia4MK.s:581    .text.RemoteControlIsOnline:00000000 $t
+C:\WINDOWS\cc3ia4MK.s:587    .text.RemoteControlIsOnline:00000000 RemoteControlIsOnline
+C:\WINDOWS\cc3ia4MK.s:618    .text.RemoteControlIsOnline:00000014 $d
+C:\WINDOWS\cc3ia4MK.s:624    .bss.rc_daemon_instance:00000000 $d
+C:\WINDOWS\cc3ia4MK.s:630    .bss.rc_usart_instance:00000000 $d
+C:\WINDOWS\cc3ia4MK.s:639    .bss.rc_init_flag:00000000 $d
+C:\WINDOWS\cc3ia4MK.s:641    .bss.rc_ctrl:00000000 $d
+
+UNDEFINED SYMBOLS
+memcpy
+memset
+USARTServiceInit
+DaemonReload
+USARTRegister
+DaemonRegister
+DaemonIsOnline

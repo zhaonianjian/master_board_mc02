@@ -1,0 +1,3128 @@
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"BMI088driver.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/imu/BMI088driver.c"
+  19              		.section	.text.BMI088_read_muli_reg,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	BMI088_read_muli_reg:
+  26              	.LVL0:
+  27              	.LFB360:
+   1:modules/imu/BMI088driver.c **** #include "BMI088driver.h"
+   2:modules/imu/BMI088driver.c **** #include "BMI088reg.h"
+   3:modules/imu/BMI088driver.c **** #include "BMI088Middleware.h"
+   4:modules/imu/BMI088driver.c **** #include "bsp_dwt.h"
+   5:modules/imu/BMI088driver.c **** #include "bsp_log.h"
+   6:modules/imu/BMI088driver.c **** #include <math.h>
+   7:modules/imu/BMI088driver.c **** 
+   8:modules/imu/BMI088driver.c **** #pragma message "this is a legacy support. test the new BMI088 module as soon as possible."
+   9:modules/imu/BMI088driver.c **** 
+  10:modules/imu/BMI088driver.c **** float BMI088_ACCEL_SEN = BMI088_ACCEL_6G_SEN;
+  11:modules/imu/BMI088driver.c **** float BMI088_GYRO_SEN = BMI088_GYRO_2000_SEN;
+  12:modules/imu/BMI088driver.c **** 
+  13:modules/imu/BMI088driver.c **** static uint8_t res = 0;
+  14:modules/imu/BMI088driver.c **** static uint8_t write_reg_num = 0;
+  15:modules/imu/BMI088driver.c **** static uint8_t error = BMI088_NO_ERROR;
+  16:modules/imu/BMI088driver.c **** float gyroDiff[3], gNormDiff;
+  17:modules/imu/BMI088driver.c **** 
+  18:modules/imu/BMI088driver.c **** uint8_t caliOffset = 1;
+  19:modules/imu/BMI088driver.c **** int16_t caliCount = 0;
+  20:modules/imu/BMI088driver.c **** 
+  21:modules/imu/BMI088driver.c **** IMU_Data_t BMI088;
+  22:modules/imu/BMI088driver.c **** 
+  23:modules/imu/BMI088driver.c **** #if defined(BMI088_USE_SPI)
+  24:modules/imu/BMI088driver.c **** 
+  25:modules/imu/BMI088driver.c **** #define BMI088_accel_write_single_reg(reg, data) \
+  26:modules/imu/BMI088driver.c ****     {                                            \
+  27:modules/imu/BMI088driver.c ****         BMI088_ACCEL_NS_L();                     \
+  28:modules/imu/BMI088driver.c ****         BMI088_write_single_reg((reg), (data));  \
+  29:modules/imu/BMI088driver.c ****         BMI088_ACCEL_NS_H();                     \
+  30:modules/imu/BMI088driver.c ****     }
+  31:modules/imu/BMI088driver.c **** #define BMI088_accel_read_single_reg(reg, data) \
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 2
+
+
+  32:modules/imu/BMI088driver.c ****     {                                           \
+  33:modules/imu/BMI088driver.c ****         BMI088_ACCEL_NS_L();                    \
+  34:modules/imu/BMI088driver.c ****         BMI088_read_write_byte((reg) | 0x80);   \
+  35:modules/imu/BMI088driver.c ****         BMI088_read_write_byte(0x55);           \
+  36:modules/imu/BMI088driver.c ****         (data) = BMI088_read_write_byte(0x55);  \
+  37:modules/imu/BMI088driver.c ****         BMI088_ACCEL_NS_H();                    \
+  38:modules/imu/BMI088driver.c ****     }
+  39:modules/imu/BMI088driver.c **** #define BMI088_accel_read_muli_reg(reg, data, len) \
+  40:modules/imu/BMI088driver.c ****     {                                              \
+  41:modules/imu/BMI088driver.c ****         BMI088_ACCEL_NS_L();                       \
+  42:modules/imu/BMI088driver.c ****         BMI088_read_write_byte((reg) | 0x80);      \
+  43:modules/imu/BMI088driver.c ****         BMI088_read_muli_reg(reg, data, len);      \
+  44:modules/imu/BMI088driver.c ****         BMI088_ACCEL_NS_H();                       \
+  45:modules/imu/BMI088driver.c ****     }
+  46:modules/imu/BMI088driver.c **** 
+  47:modules/imu/BMI088driver.c **** #define BMI088_gyro_write_single_reg(reg, data) \
+  48:modules/imu/BMI088driver.c ****     {                                           \
+  49:modules/imu/BMI088driver.c ****         BMI088_GYRO_NS_L();                     \
+  50:modules/imu/BMI088driver.c ****         BMI088_write_single_reg((reg), (data)); \
+  51:modules/imu/BMI088driver.c ****         BMI088_GYRO_NS_H();                     \
+  52:modules/imu/BMI088driver.c ****     }
+  53:modules/imu/BMI088driver.c **** #define BMI088_gyro_read_single_reg(reg, data)  \
+  54:modules/imu/BMI088driver.c ****     {                                           \
+  55:modules/imu/BMI088driver.c ****         BMI088_GYRO_NS_L();                     \
+  56:modules/imu/BMI088driver.c ****         BMI088_read_single_reg((reg), &(data)); \
+  57:modules/imu/BMI088driver.c ****         BMI088_GYRO_NS_H();                     \
+  58:modules/imu/BMI088driver.c ****     }
+  59:modules/imu/BMI088driver.c **** #define BMI088_gyro_read_muli_reg(reg, data, len)   \
+  60:modules/imu/BMI088driver.c ****     {                                               \
+  61:modules/imu/BMI088driver.c ****         BMI088_GYRO_NS_L();                         \
+  62:modules/imu/BMI088driver.c ****         BMI088_read_muli_reg((reg), (data), (len)); \
+  63:modules/imu/BMI088driver.c ****         BMI088_GYRO_NS_H();                         \
+  64:modules/imu/BMI088driver.c ****     }
+  65:modules/imu/BMI088driver.c **** 
+  66:modules/imu/BMI088driver.c **** static void BMI088_write_single_reg(uint8_t reg, uint8_t data);
+  67:modules/imu/BMI088driver.c **** static void BMI088_read_single_reg(uint8_t reg, uint8_t *return_data);
+  68:modules/imu/BMI088driver.c **** static void BMI088_read_muli_reg(uint8_t reg, uint8_t *buf, uint8_t len);
+  69:modules/imu/BMI088driver.c **** 
+  70:modules/imu/BMI088driver.c **** #elif defined(BMI088_USE_IIC)
+  71:modules/imu/BMI088driver.c **** #endif
+  72:modules/imu/BMI088driver.c **** 
+  73:modules/imu/BMI088driver.c **** static uint8_t BMI088_Accel_Init_Table[BMI088_WRITE_ACCEL_REG_NUM][3] =
+  74:modules/imu/BMI088driver.c ****     {
+  75:modules/imu/BMI088driver.c ****         {BMI088_ACC_PWR_CTRL, BMI088_ACC_ENABLE_ACC_ON, BMI088_ACC_PWR_CTRL_ERROR},
+  76:modules/imu/BMI088driver.c ****         {BMI088_ACC_PWR_CONF, BMI088_ACC_PWR_ACTIVE_MODE, BMI088_ACC_PWR_CONF_ERROR},
+  77:modules/imu/BMI088driver.c ****         {BMI088_ACC_CONF, BMI088_ACC_NORMAL | BMI088_ACC_800_HZ | BMI088_ACC_CONF_MUST_Set, BMI088_
+  78:modules/imu/BMI088driver.c ****         {BMI088_ACC_RANGE, BMI088_ACC_RANGE_6G, BMI088_ACC_RANGE_ERROR},
+  79:modules/imu/BMI088driver.c ****         {BMI088_INT1_IO_CTRL, BMI088_ACC_INT1_IO_ENABLE | BMI088_ACC_INT1_GPIO_PP | BMI088_ACC_INT1
+  80:modules/imu/BMI088driver.c ****         {BMI088_INT_MAP_DATA, BMI088_ACC_INT1_DRDY_INTERRUPT, BMI088_INT_MAP_DATA_ERROR}
+  81:modules/imu/BMI088driver.c **** 
+  82:modules/imu/BMI088driver.c **** };
+  83:modules/imu/BMI088driver.c **** 
+  84:modules/imu/BMI088driver.c **** static uint8_t BMI088_Gyro_Init_Table[BMI088_WRITE_GYRO_REG_NUM][3] =
+  85:modules/imu/BMI088driver.c ****     {
+  86:modules/imu/BMI088driver.c ****         {BMI088_GYRO_RANGE, BMI088_GYRO_2000, BMI088_GYRO_RANGE_ERROR},
+  87:modules/imu/BMI088driver.c ****         {BMI088_GYRO_BANDWIDTH, BMI088_GYRO_2000_230_HZ | BMI088_GYRO_BANDWIDTH_MUST_Set, BMI088_GY
+  88:modules/imu/BMI088driver.c ****         {BMI088_GYRO_LPM1, BMI088_GYRO_NORMAL_MODE, BMI088_GYRO_LPM1_ERROR},
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 3
+
+
+  89:modules/imu/BMI088driver.c ****         {BMI088_GYRO_CTRL, BMI088_DRDY_ON, BMI088_GYRO_CTRL_ERROR},
+  90:modules/imu/BMI088driver.c ****         {BMI088_GYRO_INT3_INT4_IO_CONF, BMI088_GYRO_INT3_GPIO_PP | BMI088_GYRO_INT3_GPIO_LOW, BMI08
+  91:modules/imu/BMI088driver.c ****         {BMI088_GYRO_INT3_INT4_IO_MAP, BMI088_GYRO_DRDY_IO_INT3, BMI088_GYRO_INT3_INT4_IO_MAP_ERROR
+  92:modules/imu/BMI088driver.c **** 
+  93:modules/imu/BMI088driver.c **** };
+  94:modules/imu/BMI088driver.c **** 
+  95:modules/imu/BMI088driver.c **** static void Calibrate_MPU_Offset(IMU_Data_t *bmi088);
+  96:modules/imu/BMI088driver.c **** 
+  97:modules/imu/BMI088driver.c **** uint8_t BMI088Init(SPI_HandleTypeDef *bmi088_SPI, uint8_t calibrate)
+  98:modules/imu/BMI088driver.c **** {
+  99:modules/imu/BMI088driver.c ****     BMI088_SPI = bmi088_SPI;
+ 100:modules/imu/BMI088driver.c ****     error = BMI088_NO_ERROR;
+ 101:modules/imu/BMI088driver.c **** 
+ 102:modules/imu/BMI088driver.c ****     error |= bmi088_accel_init();
+ 103:modules/imu/BMI088driver.c ****     error |= bmi088_gyro_init();
+ 104:modules/imu/BMI088driver.c ****     if (calibrate)
+ 105:modules/imu/BMI088driver.c ****         Calibrate_MPU_Offset(&BMI088);
+ 106:modules/imu/BMI088driver.c ****     else
+ 107:modules/imu/BMI088driver.c ****     {
+ 108:modules/imu/BMI088driver.c ****         BMI088.GyroOffset[0] = GxOFFSET;
+ 109:modules/imu/BMI088driver.c ****         BMI088.GyroOffset[1] = GyOFFSET;
+ 110:modules/imu/BMI088driver.c ****         BMI088.GyroOffset[2] = GzOFFSET;
+ 111:modules/imu/BMI088driver.c ****         BMI088.gNorm = gNORM;
+ 112:modules/imu/BMI088driver.c ****         BMI088.AccelScale = 9.81f / BMI088.gNorm;
+ 113:modules/imu/BMI088driver.c ****         BMI088.TempWhenCali = 40;
+ 114:modules/imu/BMI088driver.c ****     }
+ 115:modules/imu/BMI088driver.c **** 
+ 116:modules/imu/BMI088driver.c ****     return error;
+ 117:modules/imu/BMI088driver.c **** }
+ 118:modules/imu/BMI088driver.c **** 
+ 119:modules/imu/BMI088driver.c **** void Calibrate_MPU_Offset(IMU_Data_t *bmi088)
+ 120:modules/imu/BMI088driver.c **** {
+ 121:modules/imu/BMI088driver.c ****     static float startTime;
+ 122:modules/imu/BMI088driver.c ****     static uint16_t CaliTimes = 6000;
+ 123:modules/imu/BMI088driver.c ****     uint8_t buf[8] = {0, 0, 0, 0, 0, 0};
+ 124:modules/imu/BMI088driver.c ****     int16_t bmi088_raw_temp;
+ 125:modules/imu/BMI088driver.c ****     float gyroMax[3], gyroMin[3];
+ 126:modules/imu/BMI088driver.c ****     float gNormTemp = 0.0f, gNormMax = 0.0f, gNormMin = 0.0f;
+ 127:modules/imu/BMI088driver.c **** 
+ 128:modules/imu/BMI088driver.c ****     startTime = DWT_GetTimeline_s();
+ 129:modules/imu/BMI088driver.c ****     do
+ 130:modules/imu/BMI088driver.c ****     {
+ 131:modules/imu/BMI088driver.c ****         if (DWT_GetTimeline_s() - startTime > 12)
+ 132:modules/imu/BMI088driver.c ****         {
+ 133:modules/imu/BMI088driver.c ****             // ��????
+ 134:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[0] = GxOFFSET;
+ 135:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[1] = GyOFFSET;
+ 136:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[2] = GzOFFSET;
+ 137:modules/imu/BMI088driver.c ****             bmi088->gNorm = gNORM;
+ 138:modules/imu/BMI088driver.c ****             bmi088->TempWhenCali = 40;
+ 139:modules/imu/BMI088driver.c ****             LOGERROR("[BMI088] Calibrate Failed! Use offline params");
+ 140:modules/imu/BMI088driver.c ****             break;
+ 141:modules/imu/BMI088driver.c ****         }
+ 142:modules/imu/BMI088driver.c **** 
+ 143:modules/imu/BMI088driver.c ****         DWT_Delay(0.005);
+ 144:modules/imu/BMI088driver.c ****         bmi088->gNorm = 0;
+ 145:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[0] = 0;
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 4
+
+
+ 146:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[1] = 0;
+ 147:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[2] = 0;
+ 148:modules/imu/BMI088driver.c **** 
+ 149:modules/imu/BMI088driver.c ****         for (uint16_t i = 0; i < CaliTimes; ++i)
+ 150:modules/imu/BMI088driver.c ****         {
+ 151:modules/imu/BMI088driver.c ****             BMI088_accel_read_muli_reg(BMI088_ACCEL_XOUT_L, buf, 6);
+ 152:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 153:modules/imu/BMI088driver.c ****             bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 154:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 155:modules/imu/BMI088driver.c ****             bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 156:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 157:modules/imu/BMI088driver.c ****             bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 158:modules/imu/BMI088driver.c ****             gNormTemp = sqrtf(bmi088->Accel[0] * bmi088->Accel[0] +
+ 159:modules/imu/BMI088driver.c ****                               bmi088->Accel[1] * bmi088->Accel[1] +
+ 160:modules/imu/BMI088driver.c ****                               bmi088->Accel[2] * bmi088->Accel[2]);
+ 161:modules/imu/BMI088driver.c ****             bmi088->gNorm += gNormTemp;
+ 162:modules/imu/BMI088driver.c **** 
+ 163:modules/imu/BMI088driver.c ****             BMI088_gyro_read_muli_reg(BMI088_GYRO_CHIP_ID, buf, 8);
+ 164:modules/imu/BMI088driver.c ****             if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 165:modules/imu/BMI088driver.c ****             {
+ 166:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 167:modules/imu/BMI088driver.c ****                 bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 168:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[0] += bmi088->Gyro[0];
+ 169:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 170:modules/imu/BMI088driver.c ****                 bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 171:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[1] += bmi088->Gyro[1];
+ 172:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 173:modules/imu/BMI088driver.c ****                 bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 174:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[2] += bmi088->Gyro[2];
+ 175:modules/imu/BMI088driver.c ****             }
+ 176:modules/imu/BMI088driver.c **** 
+ 177:modules/imu/BMI088driver.c ****             if (i == 0)
+ 178:modules/imu/BMI088driver.c ****             {
+ 179:modules/imu/BMI088driver.c ****                 gNormMax = gNormTemp;
+ 180:modules/imu/BMI088driver.c ****                 gNormMin = gNormTemp;
+ 181:modules/imu/BMI088driver.c ****                 for (uint8_t j = 0; j < 3; ++j)
+ 182:modules/imu/BMI088driver.c ****                 {
+ 183:modules/imu/BMI088driver.c ****                     gyroMax[j] = bmi088->Gyro[j];
+ 184:modules/imu/BMI088driver.c ****                     gyroMin[j] = bmi088->Gyro[j];
+ 185:modules/imu/BMI088driver.c ****                 }
+ 186:modules/imu/BMI088driver.c ****             }
+ 187:modules/imu/BMI088driver.c ****             else
+ 188:modules/imu/BMI088driver.c ****             {
+ 189:modules/imu/BMI088driver.c ****                 if (gNormTemp > gNormMax)
+ 190:modules/imu/BMI088driver.c ****                     gNormMax = gNormTemp;
+ 191:modules/imu/BMI088driver.c ****                 if (gNormTemp < gNormMin)
+ 192:modules/imu/BMI088driver.c ****                     gNormMin = gNormTemp;
+ 193:modules/imu/BMI088driver.c ****                 for (uint8_t j = 0; j < 3; ++j)
+ 194:modules/imu/BMI088driver.c ****                 {
+ 195:modules/imu/BMI088driver.c ****                     if (bmi088->Gyro[j] > gyroMax[j])
+ 196:modules/imu/BMI088driver.c ****                         gyroMax[j] = bmi088->Gyro[j];
+ 197:modules/imu/BMI088driver.c ****                     if (bmi088->Gyro[j] < gyroMin[j])
+ 198:modules/imu/BMI088driver.c ****                         gyroMin[j] = bmi088->Gyro[j];
+ 199:modules/imu/BMI088driver.c ****                 }
+ 200:modules/imu/BMI088driver.c ****             }
+ 201:modules/imu/BMI088driver.c **** 
+ 202:modules/imu/BMI088driver.c ****             gNormDiff = gNormMax - gNormMin;
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 5
+
+
+ 203:modules/imu/BMI088driver.c ****             for (uint8_t j = 0; j < 3; ++j)
+ 204:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 205:modules/imu/BMI088driver.c ****             if (gNormDiff > 0.5f ||
+ 206:modules/imu/BMI088driver.c ****                 gyroDiff[0] > 0.15f ||
+ 207:modules/imu/BMI088driver.c ****                 gyroDiff[1] > 0.15f ||
+ 208:modules/imu/BMI088driver.c ****                 gyroDiff[2] > 0.15f)
+ 209:modules/imu/BMI088driver.c ****             {
+ 210:modules/imu/BMI088driver.c ****                 LOGWARNING("[bmi088] calibration was interrupted\n");
+ 211:modules/imu/BMI088driver.c ****                 break;
+ 212:modules/imu/BMI088driver.c ****             }
+ 213:modules/imu/BMI088driver.c **** 
+ 214:modules/imu/BMI088driver.c ****             DWT_Delay(0.0005);
+ 215:modules/imu/BMI088driver.c ****         }
+ 216:modules/imu/BMI088driver.c **** 
+ 217:modules/imu/BMI088driver.c ****         bmi088->gNorm /= (float)CaliTimes;
+ 218:modules/imu/BMI088driver.c ****         for (uint8_t i = 0; i < 3; ++i)
+ 219:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[i] /= (float)CaliTimes;
+ 220:modules/imu/BMI088driver.c **** 
+ 221:modules/imu/BMI088driver.c ****         BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+ 222:modules/imu/BMI088driver.c ****         bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 223:modules/imu/BMI088driver.c ****         if (bmi088_raw_temp > 1023)
+ 224:modules/imu/BMI088driver.c ****             bmi088_raw_temp -= 2048;
+ 225:modules/imu/BMI088driver.c ****         bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+ 226:modules/imu/BMI088driver.c **** 
+ 227:modules/imu/BMI088driver.c ****         caliCount++;
+ 228:modules/imu/BMI088driver.c ****     } while (gNormDiff > 0.5f ||
+ 229:modules/imu/BMI088driver.c ****              fabsf(bmi088->gNorm - 9.8f) > 0.5f ||
+ 230:modules/imu/BMI088driver.c ****              gyroDiff[0] > 0.15f ||
+ 231:modules/imu/BMI088driver.c ****              gyroDiff[1] > 0.15f ||
+ 232:modules/imu/BMI088driver.c ****              gyroDiff[2] > 0.15f ||
+ 233:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[0]) > 0.01f ||
+ 234:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[1]) > 0.01f ||
+ 235:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[2]) > 0.01f);
+ 236:modules/imu/BMI088driver.c **** 
+ 237:modules/imu/BMI088driver.c ****     bmi088->AccelScale = 9.81f / bmi088->gNorm;
+ 238:modules/imu/BMI088driver.c **** }
+ 239:modules/imu/BMI088driver.c **** 
+ 240:modules/imu/BMI088driver.c **** uint8_t bmi088_accel_init(void)
+ 241:modules/imu/BMI088driver.c **** {
+ 242:modules/imu/BMI088driver.c ****     // check commiunication
+ 243:modules/imu/BMI088driver.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 244:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 245:modules/imu/BMI088driver.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 246:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 247:modules/imu/BMI088driver.c ****     // accel software reset
+ 248:modules/imu/BMI088driver.c ****     BMI088_accel_write_single_reg(BMI088_ACC_SOFTRESET, BMI088_ACC_SOFTRESET_VALUE);
+ 249:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 250:modules/imu/BMI088driver.c ****     DWT_Delay(0.08);
+ 251:modules/imu/BMI088driver.c ****     // check commiunication is normal after reset
+ 252:modules/imu/BMI088driver.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 253:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 254:modules/imu/BMI088driver.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 255:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 256:modules/imu/BMI088driver.c **** 
+ 257:modules/imu/BMI088driver.c ****     // check the "who am I"
+ 258:modules/imu/BMI088driver.c ****     if (res != BMI088_ACC_CHIP_ID_VALUE)
+ 259:modules/imu/BMI088driver.c ****     {
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 6
+
+
+ 260:modules/imu/BMI088driver.c ****         LOGERROR("[bmi088] Can not read bmi088 acc chip id");
+ 261:modules/imu/BMI088driver.c ****         return BMI088_NO_SENSOR;
+ 262:modules/imu/BMI088driver.c ****     }
+ 263:modules/imu/BMI088driver.c **** 
+ 264:modules/imu/BMI088driver.c ****     // set accel sonsor config and check
+ 265:modules/imu/BMI088driver.c ****     for (write_reg_num = 0; write_reg_num < BMI088_WRITE_ACCEL_REG_NUM; write_reg_num++)
+ 266:modules/imu/BMI088driver.c ****     {
+ 267:modules/imu/BMI088driver.c **** 
+ 268:modules/imu/BMI088driver.c ****         BMI088_accel_write_single_reg(BMI088_Accel_Init_Table[write_reg_num][0], BMI088_Accel_Init_
+ 269:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 270:modules/imu/BMI088driver.c **** 
+ 271:modules/imu/BMI088driver.c ****         BMI088_accel_read_single_reg(BMI088_Accel_Init_Table[write_reg_num][0], res);
+ 272:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 273:modules/imu/BMI088driver.c **** 
+ 274:modules/imu/BMI088driver.c ****         if (res != BMI088_Accel_Init_Table[write_reg_num][1])
+ 275:modules/imu/BMI088driver.c ****         {
+ 276:modules/imu/BMI088driver.c ****             // write_reg_num--;
+ 277:modules/imu/BMI088driver.c ****             // return BMI088_Accel_Init_Table[write_reg_num][2];
+ 278:modules/imu/BMI088driver.c ****             error |= BMI088_Accel_Init_Table[write_reg_num][2];
+ 279:modules/imu/BMI088driver.c ****         }
+ 280:modules/imu/BMI088driver.c ****     }
+ 281:modules/imu/BMI088driver.c ****     return BMI088_NO_ERROR;
+ 282:modules/imu/BMI088driver.c **** }
+ 283:modules/imu/BMI088driver.c **** 
+ 284:modules/imu/BMI088driver.c **** uint8_t bmi088_gyro_init(void)
+ 285:modules/imu/BMI088driver.c **** {
+ 286:modules/imu/BMI088driver.c ****     // check commiunication
+ 287:modules/imu/BMI088driver.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 288:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 289:modules/imu/BMI088driver.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 290:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 291:modules/imu/BMI088driver.c **** 
+ 292:modules/imu/BMI088driver.c ****     // reset the gyro sensor
+ 293:modules/imu/BMI088driver.c ****     BMI088_gyro_write_single_reg(BMI088_GYRO_SOFTRESET, BMI088_GYRO_SOFTRESET_VALUE);
+ 294:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 295:modules/imu/BMI088driver.c ****     DWT_Delay(0.08);
+ 296:modules/imu/BMI088driver.c ****     // check commiunication is normal after reset
+ 297:modules/imu/BMI088driver.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 298:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 299:modules/imu/BMI088driver.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 300:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 301:modules/imu/BMI088driver.c **** 
+ 302:modules/imu/BMI088driver.c ****     // check the "who am I"
+ 303:modules/imu/BMI088driver.c ****     if (res != BMI088_GYRO_CHIP_ID_VALUE)
+ 304:modules/imu/BMI088driver.c ****     {
+ 305:modules/imu/BMI088driver.c ****         LOGERROR("[bmi088] Can not read bmi088 gyro chip id");
+ 306:modules/imu/BMI088driver.c ****         return BMI088_NO_SENSOR;
+ 307:modules/imu/BMI088driver.c ****     }
+ 308:modules/imu/BMI088driver.c **** 
+ 309:modules/imu/BMI088driver.c ****     // set gyro sonsor config and check
+ 310:modules/imu/BMI088driver.c ****     for (write_reg_num = 0; write_reg_num < BMI088_WRITE_GYRO_REG_NUM; write_reg_num++)
+ 311:modules/imu/BMI088driver.c ****     {
+ 312:modules/imu/BMI088driver.c **** 
+ 313:modules/imu/BMI088driver.c ****         BMI088_gyro_write_single_reg(BMI088_Gyro_Init_Table[write_reg_num][0], BMI088_Gyro_Init_Tab
+ 314:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 315:modules/imu/BMI088driver.c **** 
+ 316:modules/imu/BMI088driver.c ****         BMI088_gyro_read_single_reg(BMI088_Gyro_Init_Table[write_reg_num][0], res);
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 7
+
+
+ 317:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 318:modules/imu/BMI088driver.c **** 
+ 319:modules/imu/BMI088driver.c ****         if (res != BMI088_Gyro_Init_Table[write_reg_num][1])
+ 320:modules/imu/BMI088driver.c ****         {
+ 321:modules/imu/BMI088driver.c ****             write_reg_num--;
+ 322:modules/imu/BMI088driver.c ****             // return BMI088_Gyro_Init_Table[write_reg_num][2];
+ 323:modules/imu/BMI088driver.c ****             error |= BMI088_Accel_Init_Table[write_reg_num][2];
+ 324:modules/imu/BMI088driver.c ****         }
+ 325:modules/imu/BMI088driver.c ****     }
+ 326:modules/imu/BMI088driver.c **** 
+ 327:modules/imu/BMI088driver.c ****     return BMI088_NO_ERROR;
+ 328:modules/imu/BMI088driver.c **** }
+ 329:modules/imu/BMI088driver.c **** 
+ 330:modules/imu/BMI088driver.c **** void BMI088_Read(IMU_Data_t *bmi088)
+ 331:modules/imu/BMI088driver.c **** {
+ 332:modules/imu/BMI088driver.c ****     static uint8_t buf[8] = {0};
+ 333:modules/imu/BMI088driver.c ****     static int16_t bmi088_raw_temp;
+ 334:modules/imu/BMI088driver.c **** 
+ 335:modules/imu/BMI088driver.c ****     BMI088_accel_read_muli_reg(BMI088_ACCEL_XOUT_L, buf, 6);
+ 336:modules/imu/BMI088driver.c **** 
+ 337:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 338:modules/imu/BMI088driver.c ****     bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 339:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 340:modules/imu/BMI088driver.c ****     bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 341:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 342:modules/imu/BMI088driver.c ****     bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 343:modules/imu/BMI088driver.c **** 
+ 344:modules/imu/BMI088driver.c ****     BMI088_gyro_read_muli_reg(BMI088_GYRO_CHIP_ID, buf, 8);
+ 345:modules/imu/BMI088driver.c ****     if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 346:modules/imu/BMI088driver.c ****     {
+ 347:modules/imu/BMI088driver.c ****         if (caliOffset)
+ 348:modules/imu/BMI088driver.c ****         {
+ 349:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 350:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[0];
+ 351:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 352:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
+ 353:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 354:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
+ 355:modules/imu/BMI088driver.c ****         }
+ 356:modules/imu/BMI088driver.c ****         else
+ 357:modules/imu/BMI088driver.c ****         {
+ 358:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 359:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 360:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 361:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 362:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 363:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 364:modules/imu/BMI088driver.c ****         }
+ 365:modules/imu/BMI088driver.c ****     }
+ 366:modules/imu/BMI088driver.c ****     BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+ 367:modules/imu/BMI088driver.c **** 
+ 368:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 369:modules/imu/BMI088driver.c **** 
+ 370:modules/imu/BMI088driver.c ****     if (bmi088_raw_temp > 1023)
+ 371:modules/imu/BMI088driver.c ****     {
+ 372:modules/imu/BMI088driver.c ****         bmi088_raw_temp -= 2048;
+ 373:modules/imu/BMI088driver.c ****     }
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 8
+
+
+ 374:modules/imu/BMI088driver.c **** 
+ 375:modules/imu/BMI088driver.c ****     bmi088->Temperature = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+ 376:modules/imu/BMI088driver.c **** }
+ 377:modules/imu/BMI088driver.c **** 
+ 378:modules/imu/BMI088driver.c **** #if defined(BMI088_USE_SPI)
+ 379:modules/imu/BMI088driver.c **** 
+ 380:modules/imu/BMI088driver.c **** static void BMI088_write_single_reg(uint8_t reg, uint8_t data)
+ 381:modules/imu/BMI088driver.c **** {
+ 382:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(reg);
+ 383:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(data);
+ 384:modules/imu/BMI088driver.c **** }
+ 385:modules/imu/BMI088driver.c **** 
+ 386:modules/imu/BMI088driver.c **** static void BMI088_read_single_reg(uint8_t reg, uint8_t *return_data)
+ 387:modules/imu/BMI088driver.c **** {
+ 388:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(reg | 0x80);
+ 389:modules/imu/BMI088driver.c ****     *return_data = BMI088_read_write_byte(0x55);
+ 390:modules/imu/BMI088driver.c **** }
+ 391:modules/imu/BMI088driver.c **** 
+ 392:modules/imu/BMI088driver.c **** static void BMI088_read_muli_reg(uint8_t reg, uint8_t *buf, uint8_t len)
+ 393:modules/imu/BMI088driver.c **** {
+  28              		.loc 1 393 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 393 1 is_stmt 0 view .LVU1
+  33 0000 38B5     		push	{r3, r4, r5, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 16
+  36              		.cfi_offset 3, -16
+  37              		.cfi_offset 4, -12
+  38              		.cfi_offset 5, -8
+  39              		.cfi_offset 14, -4
+  40 0002 0D46     		mov	r5, r1
+  41 0004 1446     		mov	r4, r2
+ 394:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(reg | 0x80);
+  42              		.loc 1 394 5 is_stmt 1 view .LVU2
+  43 0006 40F08000 		orr	r0, r0, #128
+  44              	.LVL1:
+  45              		.loc 1 394 5 is_stmt 0 view .LVU3
+  46 000a FFF7FEFF 		bl	BMI088_read_write_byte
+  47              	.LVL2:
+ 395:modules/imu/BMI088driver.c **** 
+ 396:modules/imu/BMI088driver.c ****     while (len != 0)
+  48              		.loc 1 396 5 is_stmt 1 view .LVU4
+  49              		.loc 1 396 11 is_stmt 0 view .LVU5
+  50 000e 06E0     		b	.L2
+  51              	.L3:
+ 397:modules/imu/BMI088driver.c ****     {
+ 398:modules/imu/BMI088driver.c ****         *buf = BMI088_read_write_byte(0x55);
+  52              		.loc 1 398 9 is_stmt 1 view .LVU6
+  53              		.loc 1 398 16 is_stmt 0 view .LVU7
+  54 0010 5520     		movs	r0, #85
+  55 0012 FFF7FEFF 		bl	BMI088_read_write_byte
+  56              	.LVL3:
+  57              		.loc 1 398 14 discriminator 1 view .LVU8
+  58 0016 05F8010B 		strb	r0, [r5], #1
+  59              	.LVL4:
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 9
+
+
+ 399:modules/imu/BMI088driver.c ****         buf++;
+  60              		.loc 1 399 9 is_stmt 1 view .LVU9
+ 400:modules/imu/BMI088driver.c ****         len--;
+  61              		.loc 1 400 9 view .LVU10
+  62              		.loc 1 400 12 is_stmt 0 view .LVU11
+  63 001a 013C     		subs	r4, r4, #1
+  64              	.LVL5:
+  65              		.loc 1 400 12 view .LVU12
+  66 001c E4B2     		uxtb	r4, r4
+  67              	.LVL6:
+  68              	.L2:
+ 396:modules/imu/BMI088driver.c ****     {
+  69              		.loc 1 396 16 is_stmt 1 view .LVU13
+  70 001e 002C     		cmp	r4, #0
+  71 0020 F6D1     		bne	.L3
+ 401:modules/imu/BMI088driver.c ****     }
+ 402:modules/imu/BMI088driver.c **** }
+  72              		.loc 1 402 1 is_stmt 0 view .LVU14
+  73 0022 38BD     		pop	{r3, r4, r5, pc}
+  74              		.loc 1 402 1 view .LVU15
+  75              		.cfi_endproc
+  76              	.LFE360:
+  78              		.section	.text.BMI088_write_single_reg,"ax",%progbits
+  79              		.align	1
+  80              		.syntax unified
+  81              		.thumb
+  82              		.thumb_func
+  84              	BMI088_write_single_reg:
+  85              	.LVL7:
+  86              	.LFB358:
+ 381:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(reg);
+  87              		.loc 1 381 1 is_stmt 1 view -0
+  88              		.cfi_startproc
+  89              		@ args = 0, pretend = 0, frame = 0
+  90              		@ frame_needed = 0, uses_anonymous_args = 0
+ 381:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(reg);
+  91              		.loc 1 381 1 is_stmt 0 view .LVU17
+  92 0000 10B5     		push	{r4, lr}
+  93              	.LCFI1:
+  94              		.cfi_def_cfa_offset 8
+  95              		.cfi_offset 4, -8
+  96              		.cfi_offset 14, -4
+  97 0002 0C46     		mov	r4, r1
+ 382:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(data);
+  98              		.loc 1 382 5 is_stmt 1 view .LVU18
+  99 0004 FFF7FEFF 		bl	BMI088_read_write_byte
+ 100              	.LVL8:
+ 383:modules/imu/BMI088driver.c **** }
+ 101              		.loc 1 383 5 view .LVU19
+ 102 0008 2046     		mov	r0, r4
+ 103 000a FFF7FEFF 		bl	BMI088_read_write_byte
+ 104              	.LVL9:
+ 384:modules/imu/BMI088driver.c **** 
+ 105              		.loc 1 384 1 is_stmt 0 view .LVU20
+ 106 000e 10BD     		pop	{r4, pc}
+ 384:modules/imu/BMI088driver.c **** 
+ 107              		.loc 1 384 1 view .LVU21
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 10
+
+
+ 108              		.cfi_endproc
+ 109              	.LFE358:
+ 111              		.section	.text.BMI088_read_single_reg,"ax",%progbits
+ 112              		.align	1
+ 113              		.syntax unified
+ 114              		.thumb
+ 115              		.thumb_func
+ 117              	BMI088_read_single_reg:
+ 118              	.LVL10:
+ 119              	.LFB359:
+ 387:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(reg | 0x80);
+ 120              		.loc 1 387 1 is_stmt 1 view -0
+ 121              		.cfi_startproc
+ 122              		@ args = 0, pretend = 0, frame = 0
+ 123              		@ frame_needed = 0, uses_anonymous_args = 0
+ 387:modules/imu/BMI088driver.c ****     BMI088_read_write_byte(reg | 0x80);
+ 124              		.loc 1 387 1 is_stmt 0 view .LVU23
+ 125 0000 10B5     		push	{r4, lr}
+ 126              	.LCFI2:
+ 127              		.cfi_def_cfa_offset 8
+ 128              		.cfi_offset 4, -8
+ 129              		.cfi_offset 14, -4
+ 130 0002 0C46     		mov	r4, r1
+ 388:modules/imu/BMI088driver.c ****     *return_data = BMI088_read_write_byte(0x55);
+ 131              		.loc 1 388 5 is_stmt 1 view .LVU24
+ 132 0004 40F08000 		orr	r0, r0, #128
+ 133              	.LVL11:
+ 388:modules/imu/BMI088driver.c ****     *return_data = BMI088_read_write_byte(0x55);
+ 134              		.loc 1 388 5 is_stmt 0 view .LVU25
+ 135 0008 FFF7FEFF 		bl	BMI088_read_write_byte
+ 136              	.LVL12:
+ 389:modules/imu/BMI088driver.c **** }
+ 137              		.loc 1 389 5 is_stmt 1 view .LVU26
+ 389:modules/imu/BMI088driver.c **** }
+ 138              		.loc 1 389 20 is_stmt 0 view .LVU27
+ 139 000c 5520     		movs	r0, #85
+ 140 000e FFF7FEFF 		bl	BMI088_read_write_byte
+ 141              	.LVL13:
+ 389:modules/imu/BMI088driver.c **** }
+ 142              		.loc 1 389 18 discriminator 1 view .LVU28
+ 143 0012 2070     		strb	r0, [r4]
+ 390:modules/imu/BMI088driver.c **** 
+ 144              		.loc 1 390 1 view .LVU29
+ 145 0014 10BD     		pop	{r4, pc}
+ 390:modules/imu/BMI088driver.c **** 
+ 146              		.loc 1 390 1 view .LVU30
+ 147              		.cfi_endproc
+ 148              	.LFE359:
+ 150              		.section	.text.Calibrate_MPU_Offset,"ax",%progbits
+ 151              		.align	1
+ 152              		.syntax unified
+ 153              		.thumb
+ 154              		.thumb_func
+ 156              	Calibrate_MPU_Offset:
+ 157              	.LVL14:
+ 158              	.LFB354:
+ 120:modules/imu/BMI088driver.c ****     static float startTime;
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 11
+
+
+ 159              		.loc 1 120 1 is_stmt 1 view -0
+ 160              		.cfi_startproc
+ 161              		@ args = 0, pretend = 0, frame = 32
+ 162              		@ frame_needed = 0, uses_anonymous_args = 0
+ 120:modules/imu/BMI088driver.c ****     static float startTime;
+ 163              		.loc 1 120 1 is_stmt 0 view .LVU32
+ 164 0000 30B5     		push	{r4, r5, lr}
+ 165              	.LCFI3:
+ 166              		.cfi_def_cfa_offset 12
+ 167              		.cfi_offset 4, -12
+ 168              		.cfi_offset 5, -8
+ 169              		.cfi_offset 14, -4
+ 170 0002 2DED048B 		vpush.64	{d8, d9}
+ 171              	.LCFI4:
+ 172              		.cfi_def_cfa_offset 28
+ 173              		.cfi_offset 80, -28
+ 174              		.cfi_offset 81, -24
+ 175              		.cfi_offset 82, -20
+ 176              		.cfi_offset 83, -16
+ 177 0006 89B0     		sub	sp, sp, #36
+ 178              	.LCFI5:
+ 179              		.cfi_def_cfa_offset 64
+ 180 0008 0446     		mov	r4, r0
+ 121:modules/imu/BMI088driver.c ****     static uint16_t CaliTimes = 6000;
+ 181              		.loc 1 121 5 is_stmt 1 view .LVU33
+ 122:modules/imu/BMI088driver.c ****     uint8_t buf[8] = {0, 0, 0, 0, 0, 0};
+ 182              		.loc 1 122 5 view .LVU34
+ 123:modules/imu/BMI088driver.c ****     int16_t bmi088_raw_temp;
+ 183              		.loc 1 123 5 view .LVU35
+ 123:modules/imu/BMI088driver.c ****     int16_t bmi088_raw_temp;
+ 184              		.loc 1 123 13 is_stmt 0 view .LVU36
+ 185 000a 0023     		movs	r3, #0
+ 186 000c 0693     		str	r3, [sp, #24]
+ 187 000e 0793     		str	r3, [sp, #28]
+ 124:modules/imu/BMI088driver.c ****     float gyroMax[3], gyroMin[3];
+ 188              		.loc 1 124 5 is_stmt 1 view .LVU37
+ 125:modules/imu/BMI088driver.c ****     float gNormTemp = 0.0f, gNormMax = 0.0f, gNormMin = 0.0f;
+ 189              		.loc 1 125 5 view .LVU38
+ 126:modules/imu/BMI088driver.c **** 
+ 190              		.loc 1 126 5 view .LVU39
+ 191              	.LVL15:
+ 128:modules/imu/BMI088driver.c ****     do
+ 192              		.loc 1 128 5 view .LVU40
+ 128:modules/imu/BMI088driver.c ****     do
+ 193              		.loc 1 128 17 is_stmt 0 view .LVU41
+ 194 0010 FFF7FEFF 		bl	DWT_GetTimeline_s
+ 195              	.LVL16:
+ 128:modules/imu/BMI088driver.c ****     do
+ 196              		.loc 1 128 15 discriminator 1 view .LVU42
+ 197 0014 BF4B     		ldr	r3, .L49
+ 198 0016 83ED000A 		vstr.32	s0, [r3]
+ 126:modules/imu/BMI088driver.c **** 
+ 199              		.loc 1 126 46 view .LVU43
+ 200 001a 9FEDBF8A 		vldr.32	s16, .L49+4
+ 126:modules/imu/BMI088driver.c **** 
+ 201              		.loc 1 126 29 view .LVU44
+ 202 001e F0EE488A 		vmov.f32	s17, s16
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 12
+
+
+ 203              	.LVL17:
+ 204              	.L34:
+ 129:modules/imu/BMI088driver.c ****     {
+ 205              		.loc 1 129 5 is_stmt 1 view .LVU45
+ 131:modules/imu/BMI088driver.c ****         {
+ 206              		.loc 1 131 9 view .LVU46
+ 131:modules/imu/BMI088driver.c ****         {
+ 207              		.loc 1 131 13 is_stmt 0 view .LVU47
+ 208 0022 FFF7FEFF 		bl	DWT_GetTimeline_s
+ 209              	.LVL18:
+ 131:modules/imu/BMI088driver.c ****         {
+ 210              		.loc 1 131 33 discriminator 1 view .LVU48
+ 211 0026 BB4B     		ldr	r3, .L49
+ 212 0028 D3ED007A 		vldr.32	s15, [r3]
+ 213 002c 30EE670A 		vsub.f32	s0, s0, s15
+ 131:modules/imu/BMI088driver.c ****         {
+ 214              		.loc 1 131 12 discriminator 1 view .LVU49
+ 215 0030 F2EE087A 		vmov.f32	s15, #1.2e+1
+ 216 0034 B4EEE70A 		vcmpe.f32	s0, s15
+ 217 0038 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 218 003c 0CDC     		bgt	.L44
+ 143:modules/imu/BMI088driver.c ****         bmi088->gNorm = 0;
+ 219              		.loc 1 143 9 is_stmt 1 view .LVU50
+ 220 003e 9FEDB70A 		vldr.32	s0, .L49+8
+ 221 0042 FFF7FEFF 		bl	DWT_Delay
+ 222              	.LVL19:
+ 144:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[0] = 0;
+ 223              		.loc 1 144 9 view .LVU51
+ 144:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[0] = 0;
+ 224              		.loc 1 144 23 is_stmt 0 view .LVU52
+ 225 0046 0023     		movs	r3, #0
+ 226 0048 2363     		str	r3, [r4, #48]	@ float
+ 145:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[1] = 0;
+ 227              		.loc 1 145 9 is_stmt 1 view .LVU53
+ 145:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[1] = 0;
+ 228              		.loc 1 145 31 is_stmt 0 view .LVU54
+ 229 004a 6362     		str	r3, [r4, #36]	@ float
+ 146:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[2] = 0;
+ 230              		.loc 1 146 9 is_stmt 1 view .LVU55
+ 146:modules/imu/BMI088driver.c ****         bmi088->GyroOffset[2] = 0;
+ 231              		.loc 1 146 31 is_stmt 0 view .LVU56
+ 232 004c A362     		str	r3, [r4, #40]	@ float
+ 147:modules/imu/BMI088driver.c **** 
+ 233              		.loc 1 147 9 is_stmt 1 view .LVU57
+ 147:modules/imu/BMI088driver.c **** 
+ 234              		.loc 1 147 31 is_stmt 0 view .LVU58
+ 235 004e E362     		str	r3, [r4, #44]	@ float
+ 149:modules/imu/BMI088driver.c ****         {
+ 236              		.loc 1 149 9 is_stmt 1 view .LVU59
+ 237              	.LBB2:
+ 149:modules/imu/BMI088driver.c ****         {
+ 238              		.loc 1 149 14 view .LVU60
+ 239              	.LVL20:
+ 149:modules/imu/BMI088driver.c ****         {
+ 240              		.loc 1 149 9 is_stmt 0 view .LVU61
+ 241 0050 B0EE689A 		vmov.f32	s18, s17
+ 149:modules/imu/BMI088driver.c ****         {
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 13
+
+
+ 242              		.loc 1 149 23 view .LVU62
+ 243 0054 0025     		movs	r5, #0
+ 149:modules/imu/BMI088driver.c ****         {
+ 244              		.loc 1 149 9 view .LVU63
+ 245 0056 DAE0     		b	.L13
+ 246              	.LVL21:
+ 247              	.L44:
+ 149:modules/imu/BMI088driver.c ****         {
+ 248              		.loc 1 149 9 view .LVU64
+ 249              	.LBE2:
+ 134:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[1] = GyOFFSET;
+ 250              		.loc 1 134 13 is_stmt 1 view .LVU65
+ 134:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[1] = GyOFFSET;
+ 251              		.loc 1 134 35 is_stmt 0 view .LVU66
+ 252 0058 B14B     		ldr	r3, .L49+12
+ 253 005a 6362     		str	r3, [r4, #36]	@ float
+ 135:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[2] = GzOFFSET;
+ 254              		.loc 1 135 13 is_stmt 1 view .LVU67
+ 135:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[2] = GzOFFSET;
+ 255              		.loc 1 135 35 is_stmt 0 view .LVU68
+ 256 005c B14B     		ldr	r3, .L49+16
+ 257 005e A362     		str	r3, [r4, #40]	@ float
+ 136:modules/imu/BMI088driver.c ****             bmi088->gNorm = gNORM;
+ 258              		.loc 1 136 13 is_stmt 1 view .LVU69
+ 136:modules/imu/BMI088driver.c ****             bmi088->gNorm = gNORM;
+ 259              		.loc 1 136 35 is_stmt 0 view .LVU70
+ 260 0060 E362     		str	r3, [r4, #44]	@ float
+ 137:modules/imu/BMI088driver.c ****             bmi088->TempWhenCali = 40;
+ 261              		.loc 1 137 13 is_stmt 1 view .LVU71
+ 137:modules/imu/BMI088driver.c ****             bmi088->TempWhenCali = 40;
+ 262              		.loc 1 137 27 is_stmt 0 view .LVU72
+ 263 0062 B14B     		ldr	r3, .L49+20
+ 264 0064 2363     		str	r3, [r4, #48]	@ float
+ 138:modules/imu/BMI088driver.c ****             LOGERROR("[BMI088] Calibrate Failed! Use offline params");
+ 265              		.loc 1 138 13 is_stmt 1 view .LVU73
+ 138:modules/imu/BMI088driver.c ****             LOGERROR("[BMI088] Calibrate Failed! Use offline params");
+ 266              		.loc 1 138 34 is_stmt 0 view .LVU74
+ 267 0066 B14B     		ldr	r3, .L49+24
+ 268 0068 A361     		str	r3, [r4, #24]	@ float
+ 139:modules/imu/BMI088driver.c ****             break;
+ 269              		.loc 1 139 70 is_stmt 1 view .LVU75
+ 140:modules/imu/BMI088driver.c ****         }
+ 270              		.loc 1 140 13 view .LVU76
+ 271              	.L12:
+ 237:modules/imu/BMI088driver.c **** }
+ 272              		.loc 1 237 5 view .LVU77
+ 237:modules/imu/BMI088driver.c **** }
+ 273              		.loc 1 237 40 is_stmt 0 view .LVU78
+ 274 006a 94ED0C7A 		vldr.32	s14, [r4, #48]
+ 237:modules/imu/BMI088driver.c **** }
+ 275              		.loc 1 237 32 view .LVU79
+ 276 006e DFEDB06A 		vldr.32	s13, .L49+28
+ 277 0072 C6EE877A 		vdiv.f32	s15, s13, s14
+ 237:modules/imu/BMI088driver.c **** }
+ 278              		.loc 1 237 24 view .LVU80
+ 279 0076 C4ED087A 		vstr.32	s15, [r4, #32]
+ 238:modules/imu/BMI088driver.c **** 
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 14
+
+
+ 280              		.loc 1 238 1 view .LVU81
+ 281 007a 09B0     		add	sp, sp, #36
+ 282              	.LCFI6:
+ 283              		.cfi_remember_state
+ 284              		.cfi_def_cfa_offset 28
+ 285              		@ sp needed
+ 286 007c BDEC048B 		vldm	sp!, {d8-d9}
+ 287              	.LCFI7:
+ 288              		.cfi_restore 82
+ 289              		.cfi_restore 83
+ 290              		.cfi_restore 80
+ 291              		.cfi_restore 81
+ 292              		.cfi_def_cfa_offset 12
+ 293              	.LVL22:
+ 238:modules/imu/BMI088driver.c **** 
+ 294              		.loc 1 238 1 view .LVU82
+ 295 0080 30BD     		pop	{r4, r5, pc}
+ 296              	.LVL23:
+ 297              	.L48:
+ 298              	.LCFI8:
+ 299              		.cfi_restore_state
+ 300              	.LBB8:
+ 166:modules/imu/BMI088driver.c ****                 bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 301              		.loc 1 166 17 is_stmt 1 view .LVU83
+ 166:modules/imu/BMI088driver.c ****                 bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 302              		.loc 1 166 49 is_stmt 0 view .LVU84
+ 303 0082 9DF81B30 		ldrb	r3, [sp, #27]	@ zero_extendqisi2
+ 166:modules/imu/BMI088driver.c ****                 bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 304              		.loc 1 166 35 view .LVU85
+ 305 0086 1B02     		lsls	r3, r3, #8
+ 306 0088 1BB2     		sxth	r3, r3
+ 166:modules/imu/BMI088driver.c ****                 bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 307              		.loc 1 166 65 view .LVU86
+ 308 008a 9DF81A20 		ldrb	r2, [sp, #26]	@ zero_extendqisi2
+ 166:modules/imu/BMI088driver.c ****                 bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 309              		.loc 1 166 33 view .LVU87
+ 310 008e 1343     		orrs	r3, r3, r2
+ 311 0090 07EE903A 		vmov	s15, r3	@ int
+ 312              	.LVL24:
+ 167:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[0] += bmi088->Gyro[0];
+ 313              		.loc 1 167 17 is_stmt 1 view .LVU88
+ 167:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[0] += bmi088->Gyro[0];
+ 314              		.loc 1 167 51 is_stmt 0 view .LVU89
+ 315 0094 A74B     		ldr	r3, .L49+32
+ 316 0096 93ED007A 		vldr.32	s14, [r3]
+ 317 009a F8EEE77A 		vcvt.f32.s32	s15, s15
+ 318              	.LVL25:
+ 167:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[0] += bmi088->Gyro[0];
+ 319              		.loc 1 167 51 view .LVU90
+ 320 009e 67EE877A 		vmul.f32	s15, s15, s14
+ 167:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[0] += bmi088->Gyro[0];
+ 321              		.loc 1 167 33 view .LVU91
+ 322 00a2 C4ED037A 		vstr.32	s15, [r4, #12]
+ 168:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 323              		.loc 1 168 17 is_stmt 1 view .LVU92
+ 168:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 324              		.loc 1 168 35 is_stmt 0 view .LVU93
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 15
+
+
+ 325 00a6 D4ED096A 		vldr.32	s13, [r4, #36]
+ 168:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 326              		.loc 1 168 39 view .LVU94
+ 327 00aa 77EEA67A 		vadd.f32	s15, s15, s13
+ 328 00ae C4ED097A 		vstr.32	s15, [r4, #36]
+ 169:modules/imu/BMI088driver.c ****                 bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 329              		.loc 1 169 17 is_stmt 1 view .LVU95
+ 169:modules/imu/BMI088driver.c ****                 bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 330              		.loc 1 169 49 is_stmt 0 view .LVU96
+ 331 00b2 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
+ 169:modules/imu/BMI088driver.c ****                 bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 332              		.loc 1 169 35 view .LVU97
+ 333 00b6 1B02     		lsls	r3, r3, #8
+ 334 00b8 1BB2     		sxth	r3, r3
+ 169:modules/imu/BMI088driver.c ****                 bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 335              		.loc 1 169 65 view .LVU98
+ 336 00ba 9DF81C20 		ldrb	r2, [sp, #28]	@ zero_extendqisi2
+ 337              	.LVL26:
+ 169:modules/imu/BMI088driver.c ****                 bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 338              		.loc 1 169 33 view .LVU99
+ 339 00be 1343     		orrs	r3, r3, r2
+ 340 00c0 07EE903A 		vmov	s15, r3	@ int
+ 341              	.LVL27:
+ 170:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[1] += bmi088->Gyro[1];
+ 342              		.loc 1 170 17 is_stmt 1 view .LVU100
+ 170:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[1] += bmi088->Gyro[1];
+ 343              		.loc 1 170 51 is_stmt 0 view .LVU101
+ 344 00c4 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 345              	.LVL28:
+ 170:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[1] += bmi088->Gyro[1];
+ 346              		.loc 1 170 51 view .LVU102
+ 347 00c8 67EE877A 		vmul.f32	s15, s15, s14
+ 170:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[1] += bmi088->Gyro[1];
+ 348              		.loc 1 170 33 view .LVU103
+ 349 00cc C4ED047A 		vstr.32	s15, [r4, #16]
+ 171:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 350              		.loc 1 171 17 is_stmt 1 view .LVU104
+ 171:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 351              		.loc 1 171 35 is_stmt 0 view .LVU105
+ 352 00d0 D4ED0A6A 		vldr.32	s13, [r4, #40]
+ 171:modules/imu/BMI088driver.c ****                 bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 353              		.loc 1 171 39 view .LVU106
+ 354 00d4 77EEA67A 		vadd.f32	s15, s15, s13
+ 355 00d8 C4ED0A7A 		vstr.32	s15, [r4, #40]
+ 172:modules/imu/BMI088driver.c ****                 bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 356              		.loc 1 172 17 is_stmt 1 view .LVU107
+ 172:modules/imu/BMI088driver.c ****                 bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 357              		.loc 1 172 49 is_stmt 0 view .LVU108
+ 358 00dc 9DF81F30 		ldrb	r3, [sp, #31]	@ zero_extendqisi2
+ 359              	.LVL29:
+ 172:modules/imu/BMI088driver.c ****                 bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 360              		.loc 1 172 35 view .LVU109
+ 361 00e0 1B02     		lsls	r3, r3, #8
+ 362 00e2 1BB2     		sxth	r3, r3
+ 172:modules/imu/BMI088driver.c ****                 bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 363              		.loc 1 172 65 view .LVU110
+ 364 00e4 9DF81E20 		ldrb	r2, [sp, #30]	@ zero_extendqisi2
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 16
+
+
+ 365              	.LVL30:
+ 172:modules/imu/BMI088driver.c ****                 bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 366              		.loc 1 172 33 view .LVU111
+ 367 00e8 1343     		orrs	r3, r3, r2
+ 368 00ea 07EE903A 		vmov	s15, r3	@ int
+ 369              	.LVL31:
+ 173:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[2] += bmi088->Gyro[2];
+ 370              		.loc 1 173 17 is_stmt 1 view .LVU112
+ 173:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[2] += bmi088->Gyro[2];
+ 371              		.loc 1 173 51 is_stmt 0 view .LVU113
+ 372 00ee F8EEE77A 		vcvt.f32.s32	s15, s15
+ 373              	.LVL32:
+ 173:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[2] += bmi088->Gyro[2];
+ 374              		.loc 1 173 51 view .LVU114
+ 375 00f2 67EE877A 		vmul.f32	s15, s15, s14
+ 173:modules/imu/BMI088driver.c ****                 bmi088->GyroOffset[2] += bmi088->Gyro[2];
+ 376              		.loc 1 173 33 view .LVU115
+ 377 00f6 C4ED057A 		vstr.32	s15, [r4, #20]
+ 174:modules/imu/BMI088driver.c ****             }
+ 378              		.loc 1 174 17 is_stmt 1 view .LVU116
+ 174:modules/imu/BMI088driver.c ****             }
+ 379              		.loc 1 174 35 is_stmt 0 view .LVU117
+ 380 00fa 94ED0B7A 		vldr.32	s14, [r4, #44]
+ 174:modules/imu/BMI088driver.c ****             }
+ 381              		.loc 1 174 39 view .LVU118
+ 382 00fe 77EE877A 		vadd.f32	s15, s15, s14
+ 383 0102 C4ED0B7A 		vstr.32	s15, [r4, #44]
+ 384 0106 E6E0     		b	.L14
+ 385              	.LVL33:
+ 386              	.L35:
+ 387              	.LBB3:
+ 181:modules/imu/BMI088driver.c ****                 {
+ 388              		.loc 1 181 30 view .LVU119
+ 389 0108 0023     		movs	r3, #0
+ 390              	.LVL34:
+ 391              	.L15:
+ 181:modules/imu/BMI088driver.c ****                 {
+ 392              		.loc 1 181 39 is_stmt 1 discriminator 1 view .LVU120
+ 393 010a 022B     		cmp	r3, #2
+ 394 010c 0DD8     		bhi	.L45
+ 183:modules/imu/BMI088driver.c ****                     gyroMin[j] = bmi088->Gyro[j];
+ 395              		.loc 1 183 21 view .LVU121
+ 183:modules/imu/BMI088driver.c ****                     gyroMin[j] = bmi088->Gyro[j];
+ 396              		.loc 1 183 46 is_stmt 0 view .LVU122
+ 397 010e 9A1C     		adds	r2, r3, #2
+ 398 0110 04EB8202 		add	r2, r4, r2, lsl #2
+ 399 0114 5168     		ldr	r1, [r2, #4]	@ float
+ 183:modules/imu/BMI088driver.c ****                     gyroMin[j] = bmi088->Gyro[j];
+ 400              		.loc 1 183 32 view .LVU123
+ 401 0116 08AA     		add	r2, sp, #32
+ 402 0118 02EB8302 		add	r2, r2, r3, lsl #2
+ 403 011c 42F8141C 		str	r1, [r2, #-20]	@ float
+ 184:modules/imu/BMI088driver.c ****                 }
+ 404              		.loc 1 184 21 is_stmt 1 view .LVU124
+ 184:modules/imu/BMI088driver.c ****                 }
+ 405              		.loc 1 184 32 is_stmt 0 view .LVU125
+ 406 0120 42F8201C 		str	r1, [r2, #-32]	@ float
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 17
+
+
+ 181:modules/imu/BMI088driver.c ****                 {
+ 407              		.loc 1 181 44 is_stmt 1 discriminator 3 view .LVU126
+ 408 0124 0133     		adds	r3, r3, #1
+ 409              	.LVL35:
+ 181:modules/imu/BMI088driver.c ****                 {
+ 410              		.loc 1 181 44 is_stmt 0 discriminator 3 view .LVU127
+ 411 0126 DBB2     		uxtb	r3, r3
+ 412              	.LVL36:
+ 181:modules/imu/BMI088driver.c ****                 {
+ 413              		.loc 1 181 44 discriminator 3 view .LVU128
+ 414 0128 EFE7     		b	.L15
+ 415              	.L45:
+ 181:modules/imu/BMI088driver.c ****                 {
+ 416              		.loc 1 181 44 discriminator 3 view .LVU129
+ 417              	.LBE3:
+ 180:modules/imu/BMI088driver.c ****                 for (uint8_t j = 0; j < 3; ++j)
+ 418              		.loc 1 180 26 view .LVU130
+ 419 012a B0EE688A 		vmov.f32	s16, s17
+ 420              	.LVL37:
+ 421              	.L18:
+ 202:modules/imu/BMI088driver.c ****             for (uint8_t j = 0; j < 3; ++j)
+ 422              		.loc 1 202 13 is_stmt 1 view .LVU131
+ 202:modules/imu/BMI088driver.c ****             for (uint8_t j = 0; j < 3; ++j)
+ 423              		.loc 1 202 34 is_stmt 0 view .LVU132
+ 424 012e 78EEC86A 		vsub.f32	s13, s17, s16
+ 202:modules/imu/BMI088driver.c ****             for (uint8_t j = 0; j < 3; ++j)
+ 425              		.loc 1 202 23 view .LVU133
+ 426 0132 814B     		ldr	r3, .L49+36
+ 427 0134 C3ED006A 		vstr.32	s13, [r3]
+ 203:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 428              		.loc 1 203 13 is_stmt 1 view .LVU134
+ 429              	.LBB4:
+ 203:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 430              		.loc 1 203 18 view .LVU135
+ 431              	.LVL38:
+ 203:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 432              		.loc 1 203 26 is_stmt 0 view .LVU136
+ 433 0138 0023     		movs	r3, #0
+ 203:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 434              		.loc 1 203 13 view .LVU137
+ 435 013a 3BE0     		b	.L27
+ 436              	.LVL39:
+ 437              	.L24:
+ 203:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 438              		.loc 1 203 13 view .LVU138
+ 439              	.LBE4:
+ 440              	.LBB5:
+ 193:modules/imu/BMI088driver.c ****                 {
+ 441              		.loc 1 193 44 is_stmt 1 discriminator 2 view .LVU139
+ 442 013c 0133     		adds	r3, r3, #1
+ 443              	.LVL40:
+ 193:modules/imu/BMI088driver.c ****                 {
+ 444              		.loc 1 193 44 is_stmt 0 discriminator 2 view .LVU140
+ 445 013e DBB2     		uxtb	r3, r3
+ 446              	.LVL41:
+ 447              	.L21:
+ 193:modules/imu/BMI088driver.c ****                 {
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 18
+
+
+ 448              		.loc 1 193 39 is_stmt 1 discriminator 1 view .LVU141
+ 449 0140 022B     		cmp	r3, #2
+ 450 0142 24D8     		bhi	.L46
+ 195:modules/imu/BMI088driver.c ****                         gyroMax[j] = bmi088->Gyro[j];
+ 451              		.loc 1 195 21 view .LVU142
+ 195:modules/imu/BMI088driver.c ****                         gyroMax[j] = bmi088->Gyro[j];
+ 452              		.loc 1 195 37 is_stmt 0 view .LVU143
+ 453 0144 1946     		mov	r1, r3
+ 454 0146 9A1C     		adds	r2, r3, #2
+ 455 0148 04EB8202 		add	r2, r4, r2, lsl #2
+ 456 014c D2ED017A 		vldr.32	s15, [r2, #4]
+ 195:modules/imu/BMI088driver.c ****                         gyroMax[j] = bmi088->Gyro[j];
+ 457              		.loc 1 195 50 view .LVU144
+ 458 0150 08AA     		add	r2, sp, #32
+ 459 0152 02EB8302 		add	r2, r2, r3, lsl #2
+ 460 0156 12ED057A 		vldr.32	s14, [r2, #-20]
+ 195:modules/imu/BMI088driver.c ****                         gyroMax[j] = bmi088->Gyro[j];
+ 461              		.loc 1 195 24 view .LVU145
+ 462 015a F4EEC77A 		vcmpe.f32	s15, s14
+ 463 015e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 464 0162 04DD     		ble	.L22
+ 196:modules/imu/BMI088driver.c ****                     if (bmi088->Gyro[j] < gyroMin[j])
+ 465              		.loc 1 196 25 is_stmt 1 view .LVU146
+ 196:modules/imu/BMI088driver.c ****                     if (bmi088->Gyro[j] < gyroMin[j])
+ 466              		.loc 1 196 36 is_stmt 0 view .LVU147
+ 467 0164 08AA     		add	r2, sp, #32
+ 468 0166 02EB8302 		add	r2, r2, r3, lsl #2
+ 469 016a 42ED057A 		vstr.32	s15, [r2, #-20]
+ 470              	.L22:
+ 197:modules/imu/BMI088driver.c ****                         gyroMin[j] = bmi088->Gyro[j];
+ 471              		.loc 1 197 21 is_stmt 1 view .LVU148
+ 197:modules/imu/BMI088driver.c ****                         gyroMin[j] = bmi088->Gyro[j];
+ 472              		.loc 1 197 50 is_stmt 0 view .LVU149
+ 473 016e 08AA     		add	r2, sp, #32
+ 474 0170 02EB8102 		add	r2, r2, r1, lsl #2
+ 475 0174 12ED087A 		vldr.32	s14, [r2, #-32]
+ 197:modules/imu/BMI088driver.c ****                         gyroMin[j] = bmi088->Gyro[j];
+ 476              		.loc 1 197 24 view .LVU150
+ 477 0178 F4EEC77A 		vcmpe.f32	s15, s14
+ 478 017c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 479 0180 DCD5     		bpl	.L24
+ 198:modules/imu/BMI088driver.c ****                 }
+ 480              		.loc 1 198 25 is_stmt 1 view .LVU151
+ 198:modules/imu/BMI088driver.c ****                 }
+ 481              		.loc 1 198 36 is_stmt 0 view .LVU152
+ 482 0182 08AA     		add	r2, sp, #32
+ 483 0184 02EB8101 		add	r1, r2, r1, lsl #2
+ 484 0188 41ED087A 		vstr.32	s15, [r1, #-32]
+ 485 018c D6E7     		b	.L24
+ 486              	.L46:
+ 198:modules/imu/BMI088driver.c ****                 }
+ 487              		.loc 1 198 36 view .LVU153
+ 488 018e F0EE498A 		vmov.f32	s17, s18
+ 489              	.LVL42:
+ 198:modules/imu/BMI088driver.c ****                 }
+ 490              		.loc 1 198 36 view .LVU154
+ 491 0192 CCE7     		b	.L18
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 19
+
+
+ 492              	.LVL43:
+ 493              	.L28:
+ 198:modules/imu/BMI088driver.c ****                 }
+ 494              		.loc 1 198 36 view .LVU155
+ 495              	.LBE5:
+ 496              	.LBB6:
+ 204:modules/imu/BMI088driver.c ****             if (gNormDiff > 0.5f ||
+ 497              		.loc 1 204 17 is_stmt 1 view .LVU156
+ 204:modules/imu/BMI088driver.c ****             if (gNormDiff > 0.5f ||
+ 498              		.loc 1 204 38 is_stmt 0 view .LVU157
+ 499 0194 08AA     		add	r2, sp, #32
+ 500 0196 02EB8302 		add	r2, r2, r3, lsl #2
+ 501 019a 52ED057A 		vldr.32	s15, [r2, #-20]
+ 204:modules/imu/BMI088driver.c ****             if (gNormDiff > 0.5f ||
+ 502              		.loc 1 204 51 view .LVU158
+ 503 019e 12ED087A 		vldr.32	s14, [r2, #-32]
+ 204:modules/imu/BMI088driver.c ****             if (gNormDiff > 0.5f ||
+ 504              		.loc 1 204 42 view .LVU159
+ 505 01a2 77EEC77A 		vsub.f32	s15, s15, s14
+ 204:modules/imu/BMI088driver.c ****             if (gNormDiff > 0.5f ||
+ 506              		.loc 1 204 29 view .LVU160
+ 507 01a6 654A     		ldr	r2, .L49+40
+ 508 01a8 02EB8302 		add	r2, r2, r3, lsl #2
+ 509 01ac C2ED007A 		vstr.32	s15, [r2]
+ 203:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 510              		.loc 1 203 40 is_stmt 1 discriminator 3 view .LVU161
+ 511 01b0 0133     		adds	r3, r3, #1
+ 512              	.LVL44:
+ 203:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 513              		.loc 1 203 40 is_stmt 0 discriminator 3 view .LVU162
+ 514 01b2 DBB2     		uxtb	r3, r3
+ 515              	.LVL45:
+ 516              	.L27:
+ 203:modules/imu/BMI088driver.c ****                 gyroDiff[j] = gyroMax[j] - gyroMin[j];
+ 517              		.loc 1 203 35 is_stmt 1 discriminator 1 view .LVU163
+ 518 01b4 022B     		cmp	r3, #2
+ 519 01b6 EDD9     		bls	.L28
+ 520              	.LBE6:
+ 205:modules/imu/BMI088driver.c ****                 gyroDiff[0] > 0.15f ||
+ 521              		.loc 1 205 13 view .LVU164
+ 205:modules/imu/BMI088driver.c ****                 gyroDiff[0] > 0.15f ||
+ 522              		.loc 1 205 16 is_stmt 0 view .LVU165
+ 523 01b8 F6EE007A 		vmov.f32	s15, #5.0e-1
+ 524 01bc F4EEE76A 		vcmpe.f32	s13, s15
+ 525 01c0 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 526 01c4 00F39C80 		bgt	.L29
+ 206:modules/imu/BMI088driver.c ****                 gyroDiff[1] > 0.15f ||
+ 527              		.loc 1 206 25 view .LVU166
+ 528 01c8 5C4B     		ldr	r3, .L49+40
+ 529              	.LVL46:
+ 206:modules/imu/BMI088driver.c ****                 gyroDiff[1] > 0.15f ||
+ 530              		.loc 1 206 25 view .LVU167
+ 531 01ca 93ED007A 		vldr.32	s14, [r3]
+ 205:modules/imu/BMI088driver.c ****                 gyroDiff[0] > 0.15f ||
+ 532              		.loc 1 205 34 discriminator 1 view .LVU168
+ 533 01ce DFED5C7A 		vldr.32	s15, .L49+44
+ 534 01d2 B4EEE77A 		vcmpe.f32	s14, s15
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 20
+
+
+ 535 01d6 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 536 01da 00F39180 		bgt	.L29
+ 207:modules/imu/BMI088driver.c ****                 gyroDiff[2] > 0.15f)
+ 537              		.loc 1 207 25 view .LVU169
+ 538 01de 93ED017A 		vldr.32	s14, [r3, #4]
+ 206:modules/imu/BMI088driver.c ****                 gyroDiff[1] > 0.15f ||
+ 539              		.loc 1 206 37 view .LVU170
+ 540 01e2 B4EEE77A 		vcmpe.f32	s14, s15
+ 541 01e6 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 542 01ea 00F38980 		bgt	.L29
+ 208:modules/imu/BMI088driver.c ****             {
+ 543              		.loc 1 208 25 view .LVU171
+ 544 01ee 93ED027A 		vldr.32	s14, [r3, #8]
+ 207:modules/imu/BMI088driver.c ****                 gyroDiff[2] > 0.15f)
+ 545              		.loc 1 207 37 view .LVU172
+ 546 01f2 B4EEE77A 		vcmpe.f32	s14, s15
+ 547 01f6 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 548 01fa 00F38180 		bgt	.L29
+ 214:modules/imu/BMI088driver.c ****         }
+ 549              		.loc 1 214 13 is_stmt 1 view .LVU173
+ 550 01fe 9FED510A 		vldr.32	s0, .L49+48
+ 551 0202 FFF7FEFF 		bl	DWT_Delay
+ 552              	.LVL47:
+ 149:modules/imu/BMI088driver.c ****         {
+ 553              		.loc 1 149 45 discriminator 2 view .LVU174
+ 554 0206 0135     		adds	r5, r5, #1
+ 555              	.LVL48:
+ 149:modules/imu/BMI088driver.c ****         {
+ 556              		.loc 1 149 45 is_stmt 0 discriminator 2 view .LVU175
+ 557 0208 ADB2     		uxth	r5, r5
+ 558              	.LVL49:
+ 149:modules/imu/BMI088driver.c ****         {
+ 559              		.loc 1 149 45 discriminator 2 view .LVU176
+ 560 020a B0EE689A 		vmov.f32	s18, s17
+ 561              	.LVL50:
+ 562              	.L13:
+ 149:modules/imu/BMI088driver.c ****         {
+ 563              		.loc 1 149 32 is_stmt 1 discriminator 1 view .LVU177
+ 564 020e 41F26F73 		movw	r3, #5999
+ 565 0212 9D42     		cmp	r5, r3
+ 566 0214 72D8     		bhi	.L47
+ 151:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 567              		.loc 1 151 13 view .LVU178
+ 568 0216 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 569              	.LVL51:
+ 151:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 570              		.loc 1 151 13 discriminator 1 view .LVU179
+ 571 021a 9220     		movs	r0, #146
+ 572 021c FFF7FEFF 		bl	BMI088_read_write_byte
+ 573              	.LVL52:
+ 151:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 574              		.loc 1 151 13 discriminator 2 view .LVU180
+ 575 0220 0622     		movs	r2, #6
+ 576 0222 06A9     		add	r1, sp, #24
+ 577 0224 1220     		movs	r0, #18
+ 578 0226 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 579              	.LVL53:
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 21
+
+
+ 151:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 580              		.loc 1 151 13 discriminator 3 view .LVU181
+ 581 022a FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 582              	.LVL54:
+ 151:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 583              		.loc 1 151 68 discriminator 4 view .LVU182
+ 152:modules/imu/BMI088driver.c ****             bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 584              		.loc 1 152 13 view .LVU183
+ 152:modules/imu/BMI088driver.c ****             bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 585              		.loc 1 152 45 is_stmt 0 view .LVU184
+ 586 022e 9DF81930 		ldrb	r3, [sp, #25]	@ zero_extendqisi2
+ 152:modules/imu/BMI088driver.c ****             bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 587              		.loc 1 152 31 view .LVU185
+ 588 0232 1B02     		lsls	r3, r3, #8
+ 589 0234 1BB2     		sxth	r3, r3
+ 152:modules/imu/BMI088driver.c ****             bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 590              		.loc 1 152 61 view .LVU186
+ 591 0236 9DF81820 		ldrb	r2, [sp, #24]	@ zero_extendqisi2
+ 152:modules/imu/BMI088driver.c ****             bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 592              		.loc 1 152 29 view .LVU187
+ 593 023a 1343     		orrs	r3, r3, r2
+ 594 023c 07EE903A 		vmov	s15, r3	@ int
+ 595              	.LVL55:
+ 153:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 596              		.loc 1 153 13 is_stmt 1 view .LVU188
+ 153:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 597              		.loc 1 153 48 is_stmt 0 view .LVU189
+ 598 0240 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 599              	.LVL56:
+ 153:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 600              		.loc 1 153 48 view .LVU190
+ 601 0244 404A     		ldr	r2, .L49+52
+ 602 0246 92ED007A 		vldr.32	s14, [r2]
+ 603 024a 67EE877A 		vmul.f32	s15, s15, s14
+ 153:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 604              		.loc 1 153 30 view .LVU191
+ 605 024e C4ED007A 		vstr.32	s15, [r4]
+ 154:modules/imu/BMI088driver.c ****             bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 606              		.loc 1 154 13 is_stmt 1 view .LVU192
+ 154:modules/imu/BMI088driver.c ****             bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 607              		.loc 1 154 45 is_stmt 0 view .LVU193
+ 608 0252 9DF81B30 		ldrb	r3, [sp, #27]	@ zero_extendqisi2
+ 609              	.LVL57:
+ 154:modules/imu/BMI088driver.c ****             bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 610              		.loc 1 154 31 view .LVU194
+ 611 0256 1B02     		lsls	r3, r3, #8
+ 612 0258 1BB2     		sxth	r3, r3
+ 154:modules/imu/BMI088driver.c ****             bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 613              		.loc 1 154 61 view .LVU195
+ 614 025a 9DF81A10 		ldrb	r1, [sp, #26]	@ zero_extendqisi2
+ 154:modules/imu/BMI088driver.c ****             bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 615              		.loc 1 154 29 view .LVU196
+ 616 025e 0B43     		orrs	r3, r3, r1
+ 617 0260 07EE103A 		vmov	s14, r3	@ int
+ 618              	.LVL58:
+ 155:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 619              		.loc 1 155 13 is_stmt 1 view .LVU197
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 22
+
+
+ 155:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 620              		.loc 1 155 48 is_stmt 0 view .LVU198
+ 621 0264 D2ED006A 		vldr.32	s13, [r2]
+ 622 0268 B8EEC77A 		vcvt.f32.s32	s14, s14
+ 623              	.LVL59:
+ 155:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 624              		.loc 1 155 48 view .LVU199
+ 625 026c 27EE267A 		vmul.f32	s14, s14, s13
+ 155:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 626              		.loc 1 155 30 view .LVU200
+ 627 0270 84ED017A 		vstr.32	s14, [r4, #4]
+ 156:modules/imu/BMI088driver.c ****             bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 628              		.loc 1 156 13 is_stmt 1 view .LVU201
+ 156:modules/imu/BMI088driver.c ****             bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 629              		.loc 1 156 45 is_stmt 0 view .LVU202
+ 630 0274 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
+ 631              	.LVL60:
+ 156:modules/imu/BMI088driver.c ****             bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 632              		.loc 1 156 31 view .LVU203
+ 633 0278 1B02     		lsls	r3, r3, #8
+ 634 027a 1BB2     		sxth	r3, r3
+ 156:modules/imu/BMI088driver.c ****             bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 635              		.loc 1 156 61 view .LVU204
+ 636 027c 9DF81C20 		ldrb	r2, [sp, #28]	@ zero_extendqisi2
+ 156:modules/imu/BMI088driver.c ****             bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 637              		.loc 1 156 29 view .LVU205
+ 638 0280 1343     		orrs	r3, r3, r2
+ 639 0282 00EE103A 		vmov	s0, r3	@ int
+ 640              	.LVL61:
+ 157:modules/imu/BMI088driver.c ****             gNormTemp = sqrtf(bmi088->Accel[0] * bmi088->Accel[0] +
+ 641              		.loc 1 157 13 is_stmt 1 view .LVU206
+ 157:modules/imu/BMI088driver.c ****             gNormTemp = sqrtf(bmi088->Accel[0] * bmi088->Accel[0] +
+ 642              		.loc 1 157 48 is_stmt 0 view .LVU207
+ 643 0286 B8EEC00A 		vcvt.f32.s32	s0, s0
+ 644              	.LVL62:
+ 157:modules/imu/BMI088driver.c ****             gNormTemp = sqrtf(bmi088->Accel[0] * bmi088->Accel[0] +
+ 645              		.loc 1 157 48 view .LVU208
+ 646 028a 20EE260A 		vmul.f32	s0, s0, s13
+ 157:modules/imu/BMI088driver.c ****             gNormTemp = sqrtf(bmi088->Accel[0] * bmi088->Accel[0] +
+ 647              		.loc 1 157 30 view .LVU209
+ 648 028e 84ED020A 		vstr.32	s0, [r4, #8]
+ 158:modules/imu/BMI088driver.c ****                               bmi088->Accel[1] * bmi088->Accel[1] +
+ 649              		.loc 1 158 13 is_stmt 1 view .LVU210
+ 158:modules/imu/BMI088driver.c ****                               bmi088->Accel[1] * bmi088->Accel[1] +
+ 650              		.loc 1 158 48 is_stmt 0 view .LVU211
+ 651 0292 67EEA77A 		vmul.f32	s15, s15, s15
+ 159:modules/imu/BMI088driver.c ****                               bmi088->Accel[2] * bmi088->Accel[2]);
+ 652              		.loc 1 159 48 view .LVU212
+ 653 0296 27EE077A 		vmul.f32	s14, s14, s14
+ 158:modules/imu/BMI088driver.c ****                               bmi088->Accel[1] * bmi088->Accel[1] +
+ 654              		.loc 1 158 67 view .LVU213
+ 655 029a 77EE877A 		vadd.f32	s15, s15, s14
+ 160:modules/imu/BMI088driver.c ****             bmi088->gNorm += gNormTemp;
+ 656              		.loc 1 160 48 view .LVU214
+ 657 029e 20EE000A 		vmul.f32	s0, s0, s0
+ 158:modules/imu/BMI088driver.c ****                               bmi088->Accel[1] * bmi088->Accel[1] +
+ 658              		.loc 1 158 25 view .LVU215
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 23
+
+
+ 659 02a2 37EE800A 		vadd.f32	s0, s15, s0
+ 660 02a6 FFF7FEFF 		bl	sqrtf
+ 661              	.LVL63:
+ 158:modules/imu/BMI088driver.c ****                               bmi088->Accel[1] * bmi088->Accel[1] +
+ 662              		.loc 1 158 25 view .LVU216
+ 663 02aa F0EE408A 		vmov.f32	s17, s0
+ 664              	.LVL64:
+ 161:modules/imu/BMI088driver.c **** 
+ 665              		.loc 1 161 13 is_stmt 1 view .LVU217
+ 161:modules/imu/BMI088driver.c **** 
+ 666              		.loc 1 161 19 is_stmt 0 view .LVU218
+ 667 02ae D4ED0C7A 		vldr.32	s15, [r4, #48]
+ 161:modules/imu/BMI088driver.c **** 
+ 668              		.loc 1 161 27 view .LVU219
+ 669 02b2 77EE807A 		vadd.f32	s15, s15, s0
+ 670 02b6 C4ED0C7A 		vstr.32	s15, [r4, #48]
+ 163:modules/imu/BMI088driver.c ****             if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 671              		.loc 1 163 13 is_stmt 1 view .LVU220
+ 672 02ba FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 673              	.LVL65:
+ 163:modules/imu/BMI088driver.c ****             if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 674              		.loc 1 163 13 discriminator 1 view .LVU221
+ 675 02be 0822     		movs	r2, #8
+ 676 02c0 06A9     		add	r1, sp, #24
+ 677 02c2 0020     		movs	r0, #0
+ 678 02c4 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 679              	.LVL66:
+ 163:modules/imu/BMI088driver.c ****             if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 680              		.loc 1 163 13 discriminator 2 view .LVU222
+ 681 02c8 FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 682              	.LVL67:
+ 163:modules/imu/BMI088driver.c ****             if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 683              		.loc 1 163 67 discriminator 3 view .LVU223
+ 164:modules/imu/BMI088driver.c ****             {
+ 684              		.loc 1 164 13 view .LVU224
+ 164:modules/imu/BMI088driver.c ****             {
+ 685              		.loc 1 164 20 is_stmt 0 view .LVU225
+ 686 02cc 9DF81830 		ldrb	r3, [sp, #24]	@ zero_extendqisi2
+ 164:modules/imu/BMI088driver.c ****             {
+ 687              		.loc 1 164 16 view .LVU226
+ 688 02d0 0F2B     		cmp	r3, #15
+ 689 02d2 3FF4D6AE 		beq	.L48
+ 690              	.LVL68:
+ 691              	.L14:
+ 177:modules/imu/BMI088driver.c ****             {
+ 692              		.loc 1 177 13 is_stmt 1 view .LVU227
+ 177:modules/imu/BMI088driver.c ****             {
+ 693              		.loc 1 177 16 is_stmt 0 view .LVU228
+ 694 02d6 002D     		cmp	r5, #0
+ 695 02d8 3FF416AF 		beq	.L35
+ 189:modules/imu/BMI088driver.c ****                     gNormMax = gNormTemp;
+ 696              		.loc 1 189 17 is_stmt 1 view .LVU229
+ 189:modules/imu/BMI088driver.c ****                     gNormMax = gNormTemp;
+ 697              		.loc 1 189 20 is_stmt 0 view .LVU230
+ 698 02dc B4EEE89A 		vcmpe.f32	s18, s17
+ 699 02e0 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 700 02e4 01D5     		bpl	.L19
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 24
+
+
+ 190:modules/imu/BMI088driver.c ****                 if (gNormTemp < gNormMin)
+ 701              		.loc 1 190 30 view .LVU231
+ 702 02e6 B0EE689A 		vmov.f32	s18, s17
+ 703              	.LVL69:
+ 704              	.L19:
+ 191:modules/imu/BMI088driver.c ****                     gNormMin = gNormTemp;
+ 705              		.loc 1 191 17 is_stmt 1 view .LVU232
+ 191:modules/imu/BMI088driver.c ****                     gNormMin = gNormTemp;
+ 706              		.loc 1 191 20 is_stmt 0 view .LVU233
+ 707 02ea B4EEE88A 		vcmpe.f32	s16, s17
+ 708 02ee F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 709 02f2 01DD     		ble	.L20
+ 192:modules/imu/BMI088driver.c ****                 for (uint8_t j = 0; j < 3; ++j)
+ 710              		.loc 1 192 30 view .LVU234
+ 711 02f4 B0EE688A 		vmov.f32	s16, s17
+ 712              	.LVL70:
+ 713              	.L20:
+ 193:modules/imu/BMI088driver.c ****                 {
+ 714              		.loc 1 193 17 is_stmt 1 view .LVU235
+ 715              	.LBB7:
+ 193:modules/imu/BMI088driver.c ****                 {
+ 716              		.loc 1 193 22 view .LVU236
+ 193:modules/imu/BMI088driver.c ****                 {
+ 717              		.loc 1 193 30 is_stmt 0 view .LVU237
+ 718 02f8 0023     		movs	r3, #0
+ 193:modules/imu/BMI088driver.c ****                 {
+ 719              		.loc 1 193 17 view .LVU238
+ 720 02fa 21E7     		b	.L21
+ 721              	.LVL71:
+ 722              	.L47:
+ 193:modules/imu/BMI088driver.c ****                 {
+ 723              		.loc 1 193 17 view .LVU239
+ 724              	.LBE7:
+ 725 02fc F0EE498A 		vmov.f32	s17, s18
+ 726              	.LVL72:
+ 727              	.L29:
+ 193:modules/imu/BMI088driver.c ****                 {
+ 728              		.loc 1 193 17 view .LVU240
+ 729              	.LBE8:
+ 217:modules/imu/BMI088driver.c ****         for (uint8_t i = 0; i < 3; ++i)
+ 730              		.loc 1 217 9 is_stmt 1 view .LVU241
+ 217:modules/imu/BMI088driver.c ****         for (uint8_t i = 0; i < 3; ++i)
+ 731              		.loc 1 217 15 is_stmt 0 view .LVU242
+ 732 0300 D4ED0C6A 		vldr.32	s13, [r4, #48]
+ 217:modules/imu/BMI088driver.c ****         for (uint8_t i = 0; i < 3; ++i)
+ 733              		.loc 1 217 23 view .LVU243
+ 734 0304 9FED117A 		vldr.32	s14, .L49+56
+ 735 0308 C6EE877A 		vdiv.f32	s15, s13, s14
+ 736 030c C4ED0C7A 		vstr.32	s15, [r4, #48]
+ 218:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[i] /= (float)CaliTimes;
+ 737              		.loc 1 218 9 is_stmt 1 view .LVU244
+ 738              	.LBB9:
+ 218:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[i] /= (float)CaliTimes;
+ 739              		.loc 1 218 14 view .LVU245
+ 740              	.LVL73:
+ 218:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[i] /= (float)CaliTimes;
+ 741              		.loc 1 218 22 is_stmt 0 view .LVU246
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 25
+
+
+ 742 0310 0023     		movs	r3, #0
+ 218:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[i] /= (float)CaliTimes;
+ 743              		.loc 1 218 9 view .LVU247
+ 744 0312 2BE0     		b	.L31
+ 745              	.L50:
+ 746              		.align	2
+ 747              	.L49:
+ 748 0314 00000000 		.word	startTime.3
+ 749 0318 00000000 		.word	0
+ 750 031c 0AD7A33B 		.word	1000593162
+ 751 0320 AC38223B 		.word	992098476
+ 752 0324 B016CE39 		.word	969807536
+ 753 0328 3F161B41 		.word	1092294207
+ 754 032c 00002042 		.word	1109393408
+ 755 0330 C3F51C41 		.word	1092416963
+ 756 0334 00000000 		.word	BMI088_GYRO_SEN
+ 757 0338 00000000 		.word	gNormDiff
+ 758 033c 00000000 		.word	gyroDiff
+ 759 0340 9A99193E 		.word	1041865114
+ 760 0344 6F12033A 		.word	973279855
+ 761 0348 00000000 		.word	BMI088_ACCEL_SEN
+ 762 034c 0080BB45 		.word	1169915904
+ 763              	.LVL74:
+ 764              	.L32:
+ 219:modules/imu/BMI088driver.c **** 
+ 765              		.loc 1 219 13 is_stmt 1 view .LVU248
+ 219:modules/imu/BMI088driver.c **** 
+ 766              		.loc 1 219 31 is_stmt 0 view .LVU249
+ 767 0350 03F10802 		add	r2, r3, #8
+ 768 0354 04EB8202 		add	r2, r4, r2, lsl #2
+ 769 0358 D2ED016A 		vldr.32	s13, [r2, #4]
+ 219:modules/imu/BMI088driver.c **** 
+ 770              		.loc 1 219 35 view .LVU250
+ 771 035c 1FED057A 		vldr.32	s14, .L49+56
+ 772 0360 C6EE877A 		vdiv.f32	s15, s13, s14
+ 773 0364 C2ED017A 		vstr.32	s15, [r2, #4]
+ 218:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[i] /= (float)CaliTimes;
+ 774              		.loc 1 218 36 is_stmt 1 discriminator 3 view .LVU251
+ 775 0368 0133     		adds	r3, r3, #1
+ 776              	.LVL75:
+ 218:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[i] /= (float)CaliTimes;
+ 777              		.loc 1 218 36 is_stmt 0 discriminator 3 view .LVU252
+ 778 036a DBB2     		uxtb	r3, r3
+ 779              	.LVL76:
+ 780              	.L31:
+ 218:modules/imu/BMI088driver.c ****             bmi088->GyroOffset[i] /= (float)CaliTimes;
+ 781              		.loc 1 218 31 is_stmt 1 discriminator 1 view .LVU253
+ 782 036c 022B     		cmp	r3, #2
+ 783 036e EFD9     		bls	.L32
+ 784              	.LBE9:
+ 221:modules/imu/BMI088driver.c ****         bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 785              		.loc 1 221 9 view .LVU254
+ 786 0370 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 787              	.LVL77:
+ 221:modules/imu/BMI088driver.c ****         bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 788              		.loc 1 221 9 discriminator 1 view .LVU255
+ 789 0374 A220     		movs	r0, #162
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 26
+
+
+ 790 0376 FFF7FEFF 		bl	BMI088_read_write_byte
+ 791              	.LVL78:
+ 221:modules/imu/BMI088driver.c ****         bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 792              		.loc 1 221 9 discriminator 2 view .LVU256
+ 793 037a 0222     		movs	r2, #2
+ 794 037c 06A9     		add	r1, sp, #24
+ 795 037e 2220     		movs	r0, #34
+ 796 0380 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 797              	.LVL79:
+ 221:modules/imu/BMI088driver.c ****         bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 798              		.loc 1 221 9 discriminator 3 view .LVU257
+ 799 0384 FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 800              	.LVL80:
+ 221:modules/imu/BMI088driver.c ****         bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 801              		.loc 1 221 58 discriminator 4 view .LVU258
+ 222:modules/imu/BMI088driver.c ****         if (bmi088_raw_temp > 1023)
+ 802              		.loc 1 222 9 view .LVU259
+ 222:modules/imu/BMI088driver.c ****         if (bmi088_raw_temp > 1023)
+ 803              		.loc 1 222 41 is_stmt 0 view .LVU260
+ 804 0388 9DF81820 		ldrb	r2, [sp, #24]	@ zero_extendqisi2
+ 222:modules/imu/BMI088driver.c ****         if (bmi088_raw_temp > 1023)
+ 805              		.loc 1 222 57 view .LVU261
+ 806 038c 9DF81930 		ldrb	r3, [sp, #25]	@ zero_extendqisi2
+ 222:modules/imu/BMI088driver.c ****         if (bmi088_raw_temp > 1023)
+ 807              		.loc 1 222 27 view .LVU262
+ 808 0390 5B09     		lsrs	r3, r3, #5
+ 222:modules/imu/BMI088driver.c ****         if (bmi088_raw_temp > 1023)
+ 809              		.loc 1 222 25 view .LVU263
+ 810 0392 43EAC203 		orr	r3, r3, r2, lsl #3
+ 811              	.LVL81:
+ 223:modules/imu/BMI088driver.c ****             bmi088_raw_temp -= 2048;
+ 812              		.loc 1 223 9 is_stmt 1 view .LVU264
+ 223:modules/imu/BMI088driver.c ****             bmi088_raw_temp -= 2048;
+ 813              		.loc 1 223 12 is_stmt 0 view .LVU265
+ 814 0396 B3F5806F 		cmp	r3, #1024
+ 815 039a 01DB     		blt	.L33
+ 224:modules/imu/BMI088driver.c ****         bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+ 816              		.loc 1 224 13 is_stmt 1 view .LVU266
+ 224:modules/imu/BMI088driver.c ****         bmi088->TempWhenCali = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+ 817              		.loc 1 224 29 is_stmt 0 view .LVU267
+ 818 039c A3F50063 		sub	r3, r3, #2048
+ 819              	.LVL82:
+ 820              	.L33:
+ 225:modules/imu/BMI088driver.c **** 
+ 821              		.loc 1 225 9 is_stmt 1 view .LVU268
+ 225:modules/imu/BMI088driver.c **** 
+ 822              		.loc 1 225 48 is_stmt 0 view .LVU269
+ 823 03a0 07EE903A 		vmov	s15, r3	@ int
+ 824 03a4 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 825 03a8 B4EE007A 		vmov.f32	s14, #1.25e-1
+ 826 03ac 67EE877A 		vmul.f32	s15, s15, s14
+ 225:modules/imu/BMI088driver.c **** 
+ 827              		.loc 1 225 69 view .LVU270
+ 828 03b0 B3EE077A 		vmov.f32	s14, #2.3e+1
+ 829 03b4 77EE877A 		vadd.f32	s15, s15, s14
+ 225:modules/imu/BMI088driver.c **** 
+ 830              		.loc 1 225 30 view .LVU271
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 27
+
+
+ 831 03b8 C4ED067A 		vstr.32	s15, [r4, #24]
+ 227:modules/imu/BMI088driver.c ****     } while (gNormDiff > 0.5f ||
+ 832              		.loc 1 227 9 is_stmt 1 view .LVU272
+ 227:modules/imu/BMI088driver.c ****     } while (gNormDiff > 0.5f ||
+ 833              		.loc 1 227 18 is_stmt 0 view .LVU273
+ 834 03bc 2D4A     		ldr	r2, .L51
+ 835 03be 1388     		ldrh	r3, [r2]
+ 836              	.LVL83:
+ 227:modules/imu/BMI088driver.c ****     } while (gNormDiff > 0.5f ||
+ 837              		.loc 1 227 18 view .LVU274
+ 838 03c0 0133     		adds	r3, r3, #1
+ 839 03c2 1380     		strh	r3, [r2]	@ movhi
+ 234:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[2]) > 0.01f);
+ 840              		.loc 1 234 51 is_stmt 1 view .LVU275
+ 228:modules/imu/BMI088driver.c ****              fabsf(bmi088->gNorm - 9.8f) > 0.5f ||
+ 841              		.loc 1 228 24 is_stmt 0 view .LVU276
+ 842 03c4 2C4B     		ldr	r3, .L51+4
+ 843 03c6 93ED007A 		vldr.32	s14, [r3]
+ 234:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[2]) > 0.01f);
+ 844              		.loc 1 234 51 view .LVU277
+ 845 03ca F6EE007A 		vmov.f32	s15, #5.0e-1
+ 846 03ce B4EEE77A 		vcmpe.f32	s14, s15
+ 847 03d2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 848 03d6 3FF724AE 		bgt	.L34
+ 229:modules/imu/BMI088driver.c ****              gyroDiff[0] > 0.15f ||
+ 849              		.loc 1 229 26 view .LVU278
+ 850 03da D4ED0C7A 		vldr.32	s15, [r4, #48]
+ 229:modules/imu/BMI088driver.c ****              gyroDiff[0] > 0.15f ||
+ 851              		.loc 1 229 34 view .LVU279
+ 852 03de 9FED277A 		vldr.32	s14, .L51+8
+ 853 03e2 77EEC77A 		vsub.f32	s15, s15, s14
+ 229:modules/imu/BMI088driver.c ****              gyroDiff[0] > 0.15f ||
+ 854              		.loc 1 229 14 view .LVU280
+ 855 03e6 F0EEE77A 		vabs.f32	s15, s15
+ 228:modules/imu/BMI088driver.c ****              fabsf(bmi088->gNorm - 9.8f) > 0.5f ||
+ 856              		.loc 1 228 31 view .LVU281
+ 857 03ea B6EE007A 		vmov.f32	s14, #5.0e-1
+ 858 03ee F4EEC77A 		vcmpe.f32	s15, s14
+ 859 03f2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 860 03f6 3FF714AE 		bgt	.L34
+ 230:modules/imu/BMI088driver.c ****              gyroDiff[1] > 0.15f ||
+ 861              		.loc 1 230 22 view .LVU282
+ 862 03fa 214B     		ldr	r3, .L51+12
+ 863 03fc 93ED007A 		vldr.32	s14, [r3]
+ 229:modules/imu/BMI088driver.c ****              gyroDiff[0] > 0.15f ||
+ 864              		.loc 1 229 49 view .LVU283
+ 865 0400 DFED207A 		vldr.32	s15, .L51+16
+ 866 0404 B4EEE77A 		vcmpe.f32	s14, s15
+ 867 0408 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 868 040c 3FF709AE 		bgt	.L34
+ 231:modules/imu/BMI088driver.c ****              gyroDiff[2] > 0.15f ||
+ 869              		.loc 1 231 22 view .LVU284
+ 870 0410 93ED017A 		vldr.32	s14, [r3, #4]
+ 230:modules/imu/BMI088driver.c ****              gyroDiff[1] > 0.15f ||
+ 871              		.loc 1 230 34 view .LVU285
+ 872 0414 B4EEE77A 		vcmpe.f32	s14, s15
+ 873 0418 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 28
+
+
+ 874 041c 3FF701AE 		bgt	.L34
+ 232:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[0]) > 0.01f ||
+ 875              		.loc 1 232 22 view .LVU286
+ 876 0420 93ED027A 		vldr.32	s14, [r3, #8]
+ 231:modules/imu/BMI088driver.c ****              gyroDiff[2] > 0.15f ||
+ 877              		.loc 1 231 34 view .LVU287
+ 878 0424 B4EEE77A 		vcmpe.f32	s14, s15
+ 879 0428 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 880 042c 3FF7F9AD 		bgt	.L34
+ 233:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[1]) > 0.01f ||
+ 881              		.loc 1 233 38 view .LVU288
+ 882 0430 D4ED097A 		vldr.32	s15, [r4, #36]
+ 233:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[1]) > 0.01f ||
+ 883              		.loc 1 233 14 view .LVU289
+ 884 0434 F0EEE77A 		vabs.f32	s15, s15
+ 232:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[0]) > 0.01f ||
+ 885              		.loc 1 232 34 view .LVU290
+ 886 0438 9FED137A 		vldr.32	s14, .L51+20
+ 887 043c F4EEC77A 		vcmpe.f32	s15, s14
+ 888 0440 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 889 0444 3FF7EDAD 		bgt	.L34
+ 234:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[2]) > 0.01f);
+ 890              		.loc 1 234 38 view .LVU291
+ 891 0448 D4ED0A7A 		vldr.32	s15, [r4, #40]
+ 234:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[2]) > 0.01f);
+ 892              		.loc 1 234 14 view .LVU292
+ 893 044c F0EEE77A 		vabs.f32	s15, s15
+ 233:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[1]) > 0.01f ||
+ 894              		.loc 1 233 51 view .LVU293
+ 895 0450 F4EEC77A 		vcmpe.f32	s15, s14
+ 896 0454 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 897 0458 3FF7E3AD 		bgt	.L34
+ 235:modules/imu/BMI088driver.c **** 
+ 898              		.loc 1 235 38 view .LVU294
+ 899 045c D4ED0B7A 		vldr.32	s15, [r4, #44]
+ 235:modules/imu/BMI088driver.c **** 
+ 900              		.loc 1 235 14 view .LVU295
+ 901 0460 F0EEE77A 		vabs.f32	s15, s15
+ 234:modules/imu/BMI088driver.c ****              fabsf(bmi088->GyroOffset[2]) > 0.01f);
+ 902              		.loc 1 234 51 view .LVU296
+ 903 0464 F4EEC77A 		vcmpe.f32	s15, s14
+ 904 0468 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 905 046c 3FF7D9AD 		bgt	.L34
+ 906 0470 FBE5     		b	.L12
+ 907              	.L52:
+ 908 0472 00BF     		.align	2
+ 909              	.L51:
+ 910 0474 00000000 		.word	caliCount
+ 911 0478 00000000 		.word	gNormDiff
+ 912 047c CDCC1C41 		.word	1092406477
+ 913 0480 00000000 		.word	gyroDiff
+ 914 0484 9A99193E 		.word	1041865114
+ 915 0488 0AD7233C 		.word	1008981770
+ 916              		.cfi_endproc
+ 917              	.LFE354:
+ 919              		.section	.text.bmi088_accel_init,"ax",%progbits
+ 920              		.align	1
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 29
+
+
+ 921              		.global	bmi088_accel_init
+ 922              		.syntax unified
+ 923              		.thumb
+ 924              		.thumb_func
+ 926              	bmi088_accel_init:
+ 927              	.LFB355:
+ 241:modules/imu/BMI088driver.c ****     // check commiunication
+ 928              		.loc 1 241 1 is_stmt 1 view -0
+ 929              		.cfi_startproc
+ 930              		@ args = 0, pretend = 0, frame = 0
+ 931              		@ frame_needed = 0, uses_anonymous_args = 0
+ 932 0000 70B5     		push	{r4, r5, r6, lr}
+ 933              	.LCFI9:
+ 934              		.cfi_def_cfa_offset 16
+ 935              		.cfi_offset 4, -16
+ 936              		.cfi_offset 5, -12
+ 937              		.cfi_offset 6, -8
+ 938              		.cfi_offset 14, -4
+ 939 0002 2DED028B 		vpush.64	{d8}
+ 940              	.LCFI10:
+ 941              		.cfi_def_cfa_offset 24
+ 942              		.cfi_offset 80, -24
+ 943              		.cfi_offset 81, -20
+ 243:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 944              		.loc 1 243 5 view .LVU298
+ 945 0006 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 946              	.LVL84:
+ 243:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 947              		.loc 1 243 5 discriminator 1 view .LVU299
+ 948 000a 8020     		movs	r0, #128
+ 949 000c FFF7FEFF 		bl	BMI088_read_write_byte
+ 950              	.LVL85:
+ 243:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 951              		.loc 1 243 5 discriminator 2 view .LVU300
+ 952 0010 5520     		movs	r0, #85
+ 953 0012 FFF7FEFF 		bl	BMI088_read_write_byte
+ 954              	.LVL86:
+ 243:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 955              		.loc 1 243 5 discriminator 3 view .LVU301
+ 956 0016 5520     		movs	r0, #85
+ 957 0018 FFF7FEFF 		bl	BMI088_read_write_byte
+ 958              	.LVL87:
+ 243:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 959              		.loc 1 243 5 is_stmt 0 discriminator 4 view .LVU302
+ 960 001c 4C4C     		ldr	r4, .L61
+ 961 001e 2070     		strb	r0, [r4]
+ 243:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 962              		.loc 1 243 5 is_stmt 1 discriminator 4 view .LVU303
+ 963 0020 FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 964              	.LVL88:
+ 243:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 965              		.loc 1 243 58 discriminator 5 view .LVU304
+ 244:modules/imu/BMI088driver.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 966              		.loc 1 244 5 view .LVU305
+ 967 0024 9FED4B8A 		vldr.32	s16, .L61+4
+ 968 0028 B0EE480A 		vmov.f32	s0, s16
+ 969 002c FFF7FEFF 		bl	DWT_Delay
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 30
+
+
+ 970              	.LVL89:
+ 245:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 971              		.loc 1 245 5 view .LVU306
+ 972 0030 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 973              	.LVL90:
+ 245:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 974              		.loc 1 245 5 discriminator 1 view .LVU307
+ 975 0034 8020     		movs	r0, #128
+ 976 0036 FFF7FEFF 		bl	BMI088_read_write_byte
+ 977              	.LVL91:
+ 245:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 978              		.loc 1 245 5 discriminator 2 view .LVU308
+ 979 003a 5520     		movs	r0, #85
+ 980 003c FFF7FEFF 		bl	BMI088_read_write_byte
+ 981              	.LVL92:
+ 245:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 982              		.loc 1 245 5 discriminator 3 view .LVU309
+ 983 0040 5520     		movs	r0, #85
+ 984 0042 FFF7FEFF 		bl	BMI088_read_write_byte
+ 985              	.LVL93:
+ 245:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 986              		.loc 1 245 5 is_stmt 0 discriminator 4 view .LVU310
+ 987 0046 2070     		strb	r0, [r4]
+ 245:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 988              		.loc 1 245 5 is_stmt 1 discriminator 4 view .LVU311
+ 989 0048 FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 990              	.LVL94:
+ 245:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 991              		.loc 1 245 58 discriminator 5 view .LVU312
+ 246:modules/imu/BMI088driver.c ****     // accel software reset
+ 992              		.loc 1 246 5 view .LVU313
+ 993 004c B0EE480A 		vmov.f32	s0, s16
+ 994 0050 FFF7FEFF 		bl	DWT_Delay
+ 995              	.LVL95:
+ 248:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 996              		.loc 1 248 5 view .LVU314
+ 997 0054 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 998              	.LVL96:
+ 248:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 999              		.loc 1 248 5 discriminator 1 view .LVU315
+ 1000 0058 B621     		movs	r1, #182
+ 1001 005a 7E20     		movs	r0, #126
+ 1002 005c FFF7FEFF 		bl	BMI088_write_single_reg
+ 1003              	.LVL97:
+ 248:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 1004              		.loc 1 248 5 discriminator 2 view .LVU316
+ 1005 0060 FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 1006              	.LVL98:
+ 248:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 1007              		.loc 1 248 84 discriminator 3 view .LVU317
+ 250:modules/imu/BMI088driver.c ****     // check commiunication is normal after reset
+ 1008              		.loc 1 250 5 view .LVU318
+ 1009 0064 9FED3C0A 		vldr.32	s0, .L61+8
+ 1010 0068 FFF7FEFF 		bl	DWT_Delay
+ 1011              	.LVL99:
+ 252:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1012              		.loc 1 252 5 view .LVU319
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 31
+
+
+ 1013 006c FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 1014              	.LVL100:
+ 252:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1015              		.loc 1 252 5 discriminator 1 view .LVU320
+ 1016 0070 8020     		movs	r0, #128
+ 1017 0072 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1018              	.LVL101:
+ 252:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1019              		.loc 1 252 5 discriminator 2 view .LVU321
+ 1020 0076 5520     		movs	r0, #85
+ 1021 0078 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1022              	.LVL102:
+ 252:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1023              		.loc 1 252 5 discriminator 3 view .LVU322
+ 1024 007c 5520     		movs	r0, #85
+ 1025 007e FFF7FEFF 		bl	BMI088_read_write_byte
+ 1026              	.LVL103:
+ 252:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1027              		.loc 1 252 5 is_stmt 0 discriminator 4 view .LVU323
+ 1028 0082 2070     		strb	r0, [r4]
+ 252:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1029              		.loc 1 252 5 is_stmt 1 discriminator 4 view .LVU324
+ 1030 0084 FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 1031              	.LVL104:
+ 252:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1032              		.loc 1 252 58 discriminator 5 view .LVU325
+ 253:modules/imu/BMI088driver.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 1033              		.loc 1 253 5 view .LVU326
+ 1034 0088 B0EE480A 		vmov.f32	s0, s16
+ 1035 008c FFF7FEFF 		bl	DWT_Delay
+ 1036              	.LVL105:
+ 254:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1037              		.loc 1 254 5 view .LVU327
+ 1038 0090 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 1039              	.LVL106:
+ 254:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1040              		.loc 1 254 5 discriminator 1 view .LVU328
+ 1041 0094 8020     		movs	r0, #128
+ 1042 0096 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1043              	.LVL107:
+ 254:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1044              		.loc 1 254 5 discriminator 2 view .LVU329
+ 1045 009a 5520     		movs	r0, #85
+ 1046 009c FFF7FEFF 		bl	BMI088_read_write_byte
+ 1047              	.LVL108:
+ 254:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1048              		.loc 1 254 5 discriminator 3 view .LVU330
+ 1049 00a0 5520     		movs	r0, #85
+ 1050 00a2 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1051              	.LVL109:
+ 254:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1052              		.loc 1 254 5 is_stmt 0 discriminator 4 view .LVU331
+ 1053 00a6 2070     		strb	r0, [r4]
+ 254:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1054              		.loc 1 254 5 is_stmt 1 discriminator 4 view .LVU332
+ 1055 00a8 FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 1056              	.LVL110:
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 32
+
+
+ 254:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1057              		.loc 1 254 58 discriminator 5 view .LVU333
+ 255:modules/imu/BMI088driver.c **** 
+ 1058              		.loc 1 255 5 view .LVU334
+ 1059 00ac B0EE480A 		vmov.f32	s0, s16
+ 1060 00b0 FFF7FEFF 		bl	DWT_Delay
+ 1061              	.LVL111:
+ 258:modules/imu/BMI088driver.c ****     {
+ 1062              		.loc 1 258 5 view .LVU335
+ 258:modules/imu/BMI088driver.c ****     {
+ 1063              		.loc 1 258 13 is_stmt 0 view .LVU336
+ 1064 00b4 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 258:modules/imu/BMI088driver.c ****     {
+ 1065              		.loc 1 258 8 view .LVU337
+ 1066 00b6 1E2B     		cmp	r3, #30
+ 1067 00b8 48D1     		bne	.L58
+ 265:modules/imu/BMI088driver.c ****     {
+ 1068              		.loc 1 265 5 is_stmt 1 view .LVU338
+ 265:modules/imu/BMI088driver.c ****     {
+ 1069              		.loc 1 265 24 is_stmt 0 view .LVU339
+ 1070 00ba 284B     		ldr	r3, .L61+12
+ 1071 00bc 0022     		movs	r2, #0
+ 1072 00be 1A70     		strb	r2, [r3]
+ 265:modules/imu/BMI088driver.c ****     {
+ 1073              		.loc 1 265 5 view .LVU340
+ 1074 00c0 02E0     		b	.L55
+ 1075              	.L56:
+ 265:modules/imu/BMI088driver.c ****     {
+ 1076              		.loc 1 265 86 is_stmt 1 discriminator 2 view .LVU341
+ 1077 00c2 0133     		adds	r3, r3, #1
+ 1078 00c4 254A     		ldr	r2, .L61+12
+ 1079 00c6 1370     		strb	r3, [r2]
+ 1080              	.L55:
+ 265:modules/imu/BMI088driver.c ****     {
+ 1081              		.loc 1 265 43 discriminator 1 view .LVU342
+ 1082 00c8 244B     		ldr	r3, .L61+12
+ 1083 00ca 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1084 00cc 052B     		cmp	r3, #5
+ 1085 00ce 39D8     		bhi	.L60
+ 268:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1086              		.loc 1 268 9 view .LVU343
+ 1087 00d0 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 1088              	.LVL112:
+ 268:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1089              		.loc 1 268 9 discriminator 1 view .LVU344
+ 1090 00d4 214D     		ldr	r5, .L61+12
+ 1091 00d6 2B78     		ldrb	r3, [r5]	@ zero_extendqisi2
+ 1092 00d8 214C     		ldr	r4, .L61+16
+ 1093 00da 03EB4303 		add	r3, r3, r3, lsl #1
+ 1094 00de E218     		adds	r2, r4, r3
+ 1095 00e0 5178     		ldrb	r1, [r2, #1]	@ zero_extendqisi2
+ 1096 00e2 E05C     		ldrb	r0, [r4, r3]	@ zero_extendqisi2
+ 1097 00e4 FFF7FEFF 		bl	BMI088_write_single_reg
+ 1098              	.LVL113:
+ 268:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1099              		.loc 1 268 9 discriminator 2 view .LVU345
+ 1100 00e8 FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 33
+
+
+ 1101              	.LVL114:
+ 268:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1102              		.loc 1 268 124 discriminator 3 view .LVU346
+ 269:modules/imu/BMI088driver.c **** 
+ 1103              		.loc 1 269 9 view .LVU347
+ 1104 00ec 9FED198A 		vldr.32	s16, .L61+4
+ 1105 00f0 B0EE480A 		vmov.f32	s0, s16
+ 1106 00f4 FFF7FEFF 		bl	DWT_Delay
+ 1107              	.LVL115:
+ 271:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1108              		.loc 1 271 9 view .LVU348
+ 1109 00f8 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 1110              	.LVL116:
+ 271:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1111              		.loc 1 271 9 discriminator 1 view .LVU349
+ 1112 00fc 2B78     		ldrb	r3, [r5]	@ zero_extendqisi2
+ 1113 00fe 03EB4303 		add	r3, r3, r3, lsl #1
+ 1114 0102 E05C     		ldrb	r0, [r4, r3]	@ zero_extendqisi2
+ 1115 0104 40F08000 		orr	r0, r0, #128
+ 1116 0108 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1117              	.LVL117:
+ 271:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1118              		.loc 1 271 9 discriminator 2 view .LVU350
+ 1119 010c 5520     		movs	r0, #85
+ 1120 010e FFF7FEFF 		bl	BMI088_read_write_byte
+ 1121              	.LVL118:
+ 271:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1122              		.loc 1 271 9 discriminator 3 view .LVU351
+ 1123 0112 5520     		movs	r0, #85
+ 1124 0114 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1125              	.LVL119:
+ 271:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1126              		.loc 1 271 9 is_stmt 0 discriminator 4 view .LVU352
+ 1127 0118 0D4E     		ldr	r6, .L61
+ 1128 011a 3070     		strb	r0, [r6]
+ 271:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1129              		.loc 1 271 9 is_stmt 1 discriminator 4 view .LVU353
+ 1130 011c FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 1131              	.LVL120:
+ 271:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1132              		.loc 1 271 85 discriminator 5 view .LVU354
+ 272:modules/imu/BMI088driver.c **** 
+ 1133              		.loc 1 272 9 view .LVU355
+ 1134 0120 B0EE480A 		vmov.f32	s0, s16
+ 1135 0124 FFF7FEFF 		bl	DWT_Delay
+ 1136              	.LVL121:
+ 274:modules/imu/BMI088driver.c ****         {
+ 1137              		.loc 1 274 9 view .LVU356
+ 274:modules/imu/BMI088driver.c ****         {
+ 1138              		.loc 1 274 58 is_stmt 0 view .LVU357
+ 1139 0128 2B78     		ldrb	r3, [r5]	@ zero_extendqisi2
+ 1140 012a 03EB4302 		add	r2, r3, r3, lsl #1
+ 1141 012e 1444     		add	r4, r4, r2
+ 1142 0130 6178     		ldrb	r1, [r4, #1]	@ zero_extendqisi2
+ 274:modules/imu/BMI088driver.c ****         {
+ 1143              		.loc 1 274 17 view .LVU358
+ 1144 0132 3278     		ldrb	r2, [r6]	@ zero_extendqisi2
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 34
+
+
+ 274:modules/imu/BMI088driver.c ****         {
+ 1145              		.loc 1 274 12 view .LVU359
+ 1146 0134 9142     		cmp	r1, r2
+ 1147 0136 C4D0     		beq	.L56
+ 278:modules/imu/BMI088driver.c ****         }
+ 1148              		.loc 1 278 13 is_stmt 1 view .LVU360
+ 278:modules/imu/BMI088driver.c ****         }
+ 1149              		.loc 1 278 60 is_stmt 0 view .LVU361
+ 1150 0138 A278     		ldrb	r2, [r4, #2]	@ zero_extendqisi2
+ 278:modules/imu/BMI088driver.c ****         }
+ 1151              		.loc 1 278 19 view .LVU362
+ 1152 013a 0A49     		ldr	r1, .L61+20
+ 1153 013c 0878     		ldrb	r0, [r1]	@ zero_extendqisi2
+ 1154 013e 0243     		orrs	r2, r2, r0
+ 1155 0140 0A70     		strb	r2, [r1]
+ 1156 0142 BEE7     		b	.L56
+ 1157              	.L60:
+ 281:modules/imu/BMI088driver.c **** }
+ 1158              		.loc 1 281 12 view .LVU363
+ 1159 0144 0020     		movs	r0, #0
+ 1160              	.L54:
+ 282:modules/imu/BMI088driver.c **** 
+ 1161              		.loc 1 282 1 view .LVU364
+ 1162 0146 BDEC028B 		vldm	sp!, {d8}
+ 1163              	.LCFI11:
+ 1164              		.cfi_remember_state
+ 1165              		.cfi_restore 80
+ 1166              		.cfi_restore 81
+ 1167              		.cfi_def_cfa_offset 16
+ 1168 014a 70BD     		pop	{r4, r5, r6, pc}
+ 1169              	.L58:
+ 1170              	.LCFI12:
+ 1171              		.cfi_restore_state
+ 261:modules/imu/BMI088driver.c ****     }
+ 1172              		.loc 1 261 16 view .LVU365
+ 1173 014c FF20     		movs	r0, #255
+ 1174 014e FAE7     		b	.L54
+ 1175              	.L62:
+ 1176              		.align	2
+ 1177              	.L61:
+ 1178 0150 00000000 		.word	res
+ 1179 0154 6F12833A 		.word	981668463
+ 1180 0158 0AD7A33D 		.word	1034147594
+ 1181 015c 00000000 		.word	write_reg_num
+ 1182 0160 00000000 		.word	BMI088_Accel_Init_Table
+ 1183 0164 00000000 		.word	error
+ 1184              		.cfi_endproc
+ 1185              	.LFE355:
+ 1187              		.section	.text.bmi088_gyro_init,"ax",%progbits
+ 1188              		.align	1
+ 1189              		.global	bmi088_gyro_init
+ 1190              		.syntax unified
+ 1191              		.thumb
+ 1192              		.thumb_func
+ 1194              	bmi088_gyro_init:
+ 1195              	.LFB356:
+ 285:modules/imu/BMI088driver.c ****     // check commiunication
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 35
+
+
+ 1196              		.loc 1 285 1 is_stmt 1 view -0
+ 1197              		.cfi_startproc
+ 1198              		@ args = 0, pretend = 0, frame = 0
+ 1199              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1200 0000 70B5     		push	{r4, r5, r6, lr}
+ 1201              	.LCFI13:
+ 1202              		.cfi_def_cfa_offset 16
+ 1203              		.cfi_offset 4, -16
+ 1204              		.cfi_offset 5, -12
+ 1205              		.cfi_offset 6, -8
+ 1206              		.cfi_offset 14, -4
+ 1207 0002 2DED028B 		vpush.64	{d8}
+ 1208              	.LCFI14:
+ 1209              		.cfi_def_cfa_offset 24
+ 1210              		.cfi_offset 80, -24
+ 1211              		.cfi_offset 81, -20
+ 287:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1212              		.loc 1 287 5 view .LVU367
+ 1213 0006 FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 1214              	.LVL122:
+ 287:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1215              		.loc 1 287 5 discriminator 1 view .LVU368
+ 1216 000a 454C     		ldr	r4, .L71
+ 1217 000c 2146     		mov	r1, r4
+ 1218 000e 0020     		movs	r0, #0
+ 1219 0010 FFF7FEFF 		bl	BMI088_read_single_reg
+ 1220              	.LVL123:
+ 287:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1221              		.loc 1 287 5 discriminator 2 view .LVU369
+ 1222 0014 FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 1223              	.LVL124:
+ 287:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1224              		.loc 1 287 58 discriminator 3 view .LVU370
+ 288:modules/imu/BMI088driver.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 1225              		.loc 1 288 5 view .LVU371
+ 1226 0018 9FED428A 		vldr.32	s16, .L71+4
+ 1227 001c B0EE480A 		vmov.f32	s0, s16
+ 1228 0020 FFF7FEFF 		bl	DWT_Delay
+ 1229              	.LVL125:
+ 289:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1230              		.loc 1 289 5 view .LVU372
+ 1231 0024 FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 1232              	.LVL126:
+ 289:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1233              		.loc 1 289 5 discriminator 1 view .LVU373
+ 1234 0028 2146     		mov	r1, r4
+ 1235 002a 0020     		movs	r0, #0
+ 1236 002c FFF7FEFF 		bl	BMI088_read_single_reg
+ 1237              	.LVL127:
+ 289:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1238              		.loc 1 289 5 discriminator 2 view .LVU374
+ 1239 0030 FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 1240              	.LVL128:
+ 289:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1241              		.loc 1 289 58 discriminator 3 view .LVU375
+ 290:modules/imu/BMI088driver.c **** 
+ 1242              		.loc 1 290 5 view .LVU376
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 36
+
+
+ 1243 0034 B0EE480A 		vmov.f32	s0, s16
+ 1244 0038 FFF7FEFF 		bl	DWT_Delay
+ 1245              	.LVL129:
+ 293:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 1246              		.loc 1 293 5 view .LVU377
+ 1247 003c FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 1248              	.LVL130:
+ 293:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 1249              		.loc 1 293 5 discriminator 1 view .LVU378
+ 1250 0040 B621     		movs	r1, #182
+ 1251 0042 1420     		movs	r0, #20
+ 1252 0044 FFF7FEFF 		bl	BMI088_write_single_reg
+ 1253              	.LVL131:
+ 293:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 1254              		.loc 1 293 5 discriminator 2 view .LVU379
+ 1255 0048 FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 1256              	.LVL132:
+ 293:modules/imu/BMI088driver.c ****     // HAL_Delay(BMI088_LONG_DELAY_TIME);
+ 1257              		.loc 1 293 85 discriminator 3 view .LVU380
+ 295:modules/imu/BMI088driver.c ****     // check commiunication is normal after reset
+ 1258              		.loc 1 295 5 view .LVU381
+ 1259 004c 9FED360A 		vldr.32	s0, .L71+8
+ 1260 0050 FFF7FEFF 		bl	DWT_Delay
+ 1261              	.LVL133:
+ 297:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1262              		.loc 1 297 5 view .LVU382
+ 1263 0054 FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 1264              	.LVL134:
+ 297:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1265              		.loc 1 297 5 discriminator 1 view .LVU383
+ 1266 0058 2146     		mov	r1, r4
+ 1267 005a 0020     		movs	r0, #0
+ 1268 005c FFF7FEFF 		bl	BMI088_read_single_reg
+ 1269              	.LVL135:
+ 297:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1270              		.loc 1 297 5 discriminator 2 view .LVU384
+ 1271 0060 FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 1272              	.LVL136:
+ 297:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1273              		.loc 1 297 58 discriminator 3 view .LVU385
+ 298:modules/imu/BMI088driver.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 1274              		.loc 1 298 5 view .LVU386
+ 1275 0064 B0EE480A 		vmov.f32	s0, s16
+ 1276 0068 FFF7FEFF 		bl	DWT_Delay
+ 1277              	.LVL137:
+ 299:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1278              		.loc 1 299 5 view .LVU387
+ 1279 006c FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 1280              	.LVL138:
+ 299:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1281              		.loc 1 299 5 discriminator 1 view .LVU388
+ 1282 0070 2146     		mov	r1, r4
+ 1283 0072 0020     		movs	r0, #0
+ 1284 0074 FFF7FEFF 		bl	BMI088_read_single_reg
+ 1285              	.LVL139:
+ 299:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1286              		.loc 1 299 5 discriminator 2 view .LVU389
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 37
+
+
+ 1287 0078 FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 1288              	.LVL140:
+ 299:modules/imu/BMI088driver.c ****     DWT_Delay(0.001);
+ 1289              		.loc 1 299 58 discriminator 3 view .LVU390
+ 300:modules/imu/BMI088driver.c **** 
+ 1290              		.loc 1 300 5 view .LVU391
+ 1291 007c B0EE480A 		vmov.f32	s0, s16
+ 1292 0080 FFF7FEFF 		bl	DWT_Delay
+ 1293              	.LVL141:
+ 303:modules/imu/BMI088driver.c ****     {
+ 1294              		.loc 1 303 5 view .LVU392
+ 303:modules/imu/BMI088driver.c ****     {
+ 1295              		.loc 1 303 13 is_stmt 0 view .LVU393
+ 1296 0084 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 303:modules/imu/BMI088driver.c ****     {
+ 1297              		.loc 1 303 8 view .LVU394
+ 1298 0086 0F2B     		cmp	r3, #15
+ 1299 0088 48D1     		bne	.L68
+ 310:modules/imu/BMI088driver.c ****     {
+ 1300              		.loc 1 310 5 is_stmt 1 view .LVU395
+ 310:modules/imu/BMI088driver.c ****     {
+ 1301              		.loc 1 310 24 is_stmt 0 view .LVU396
+ 1302 008a 284B     		ldr	r3, .L71+12
+ 1303 008c 0022     		movs	r2, #0
+ 1304 008e 1A70     		strb	r2, [r3]
+ 310:modules/imu/BMI088driver.c ****     {
+ 1305              		.loc 1 310 5 view .LVU397
+ 1306 0090 03E0     		b	.L65
+ 1307              	.L66:
+ 310:modules/imu/BMI088driver.c ****     {
+ 1308              		.loc 1 310 85 is_stmt 1 discriminator 2 view .LVU398
+ 1309 0092 264A     		ldr	r2, .L71+12
+ 1310 0094 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 1311 0096 0133     		adds	r3, r3, #1
+ 1312 0098 1370     		strb	r3, [r2]
+ 1313              	.L65:
+ 310:modules/imu/BMI088driver.c ****     {
+ 1314              		.loc 1 310 43 discriminator 1 view .LVU399
+ 1315 009a 244B     		ldr	r3, .L71+12
+ 1316 009c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1317 009e 052B     		cmp	r3, #5
+ 1318 00a0 38D8     		bhi	.L70
+ 313:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1319              		.loc 1 313 9 view .LVU400
+ 1320 00a2 FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 1321              	.LVL142:
+ 313:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1322              		.loc 1 313 9 discriminator 1 view .LVU401
+ 1323 00a6 214D     		ldr	r5, .L71+12
+ 1324 00a8 2B78     		ldrb	r3, [r5]	@ zero_extendqisi2
+ 1325 00aa 214C     		ldr	r4, .L71+16
+ 1326 00ac 03EB4303 		add	r3, r3, r3, lsl #1
+ 1327 00b0 E218     		adds	r2, r4, r3
+ 1328 00b2 5178     		ldrb	r1, [r2, #1]	@ zero_extendqisi2
+ 1329 00b4 E05C     		ldrb	r0, [r4, r3]	@ zero_extendqisi2
+ 1330 00b6 FFF7FEFF 		bl	BMI088_write_single_reg
+ 1331              	.LVL143:
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 38
+
+
+ 313:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1332              		.loc 1 313 9 discriminator 2 view .LVU402
+ 1333 00ba FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 1334              	.LVL144:
+ 313:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1335              		.loc 1 313 121 discriminator 3 view .LVU403
+ 314:modules/imu/BMI088driver.c **** 
+ 1336              		.loc 1 314 9 view .LVU404
+ 1337 00be 9FED198A 		vldr.32	s16, .L71+4
+ 1338 00c2 B0EE480A 		vmov.f32	s0, s16
+ 1339 00c6 FFF7FEFF 		bl	DWT_Delay
+ 1340              	.LVL145:
+ 316:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1341              		.loc 1 316 9 view .LVU405
+ 1342 00ca FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 1343              	.LVL146:
+ 316:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1344              		.loc 1 316 9 discriminator 1 view .LVU406
+ 1345 00ce 144E     		ldr	r6, .L71
+ 1346 00d0 2B78     		ldrb	r3, [r5]	@ zero_extendqisi2
+ 1347 00d2 03EB4303 		add	r3, r3, r3, lsl #1
+ 1348 00d6 3146     		mov	r1, r6
+ 1349 00d8 E05C     		ldrb	r0, [r4, r3]	@ zero_extendqisi2
+ 1350 00da FFF7FEFF 		bl	BMI088_read_single_reg
+ 1351              	.LVL147:
+ 316:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1352              		.loc 1 316 9 discriminator 2 view .LVU407
+ 1353 00de FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 1354              	.LVL148:
+ 316:modules/imu/BMI088driver.c ****         DWT_Delay(0.001);
+ 1355              		.loc 1 316 83 discriminator 3 view .LVU408
+ 317:modules/imu/BMI088driver.c **** 
+ 1356              		.loc 1 317 9 view .LVU409
+ 1357 00e2 B0EE480A 		vmov.f32	s0, s16
+ 1358 00e6 FFF7FEFF 		bl	DWT_Delay
+ 1359              	.LVL149:
+ 319:modules/imu/BMI088driver.c ****         {
+ 1360              		.loc 1 319 9 view .LVU410
+ 319:modules/imu/BMI088driver.c ****         {
+ 1361              		.loc 1 319 57 is_stmt 0 view .LVU411
+ 1362 00ea 2B78     		ldrb	r3, [r5]	@ zero_extendqisi2
+ 1363 00ec 03EB4302 		add	r2, r3, r3, lsl #1
+ 1364 00f0 1444     		add	r4, r4, r2
+ 1365 00f2 6178     		ldrb	r1, [r4, #1]	@ zero_extendqisi2
+ 319:modules/imu/BMI088driver.c ****         {
+ 1366              		.loc 1 319 17 view .LVU412
+ 1367 00f4 3278     		ldrb	r2, [r6]	@ zero_extendqisi2
+ 319:modules/imu/BMI088driver.c ****         {
+ 1368              		.loc 1 319 12 view .LVU413
+ 1369 00f6 9142     		cmp	r1, r2
+ 1370 00f8 CBD0     		beq	.L66
+ 321:modules/imu/BMI088driver.c ****             // return BMI088_Gyro_Init_Table[write_reg_num][2];
+ 1371              		.loc 1 321 13 is_stmt 1 view .LVU414
+ 321:modules/imu/BMI088driver.c ****             // return BMI088_Gyro_Init_Table[write_reg_num][2];
+ 1372              		.loc 1 321 26 is_stmt 0 view .LVU415
+ 1373 00fa 013B     		subs	r3, r3, #1
+ 1374 00fc DBB2     		uxtb	r3, r3
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 39
+
+
+ 1375 00fe 2B70     		strb	r3, [r5]
+ 323:modules/imu/BMI088driver.c ****         }
+ 1376              		.loc 1 323 13 is_stmt 1 view .LVU416
+ 323:modules/imu/BMI088driver.c ****         }
+ 1377              		.loc 1 323 60 is_stmt 0 view .LVU417
+ 1378 0100 03EB4303 		add	r3, r3, r3, lsl #1
+ 1379 0104 0B4A     		ldr	r2, .L71+20
+ 1380 0106 1344     		add	r3, r3, r2
+ 1381 0108 9B78     		ldrb	r3, [r3, #2]	@ zero_extendqisi2
+ 323:modules/imu/BMI088driver.c ****         }
+ 1382              		.loc 1 323 19 view .LVU418
+ 1383 010a 0B4A     		ldr	r2, .L71+24
+ 1384 010c 1178     		ldrb	r1, [r2]	@ zero_extendqisi2
+ 1385 010e 0B43     		orrs	r3, r3, r1
+ 1386 0110 1370     		strb	r3, [r2]
+ 1387 0112 BEE7     		b	.L66
+ 1388              	.L70:
+ 327:modules/imu/BMI088driver.c **** }
+ 1389              		.loc 1 327 12 view .LVU419
+ 1390 0114 0020     		movs	r0, #0
+ 1391              	.L64:
+ 328:modules/imu/BMI088driver.c **** 
+ 1392              		.loc 1 328 1 view .LVU420
+ 1393 0116 BDEC028B 		vldm	sp!, {d8}
+ 1394              	.LCFI15:
+ 1395              		.cfi_remember_state
+ 1396              		.cfi_restore 80
+ 1397              		.cfi_restore 81
+ 1398              		.cfi_def_cfa_offset 16
+ 1399 011a 70BD     		pop	{r4, r5, r6, pc}
+ 1400              	.L68:
+ 1401              	.LCFI16:
+ 1402              		.cfi_restore_state
+ 306:modules/imu/BMI088driver.c ****     }
+ 1403              		.loc 1 306 16 view .LVU421
+ 1404 011c FF20     		movs	r0, #255
+ 1405 011e FAE7     		b	.L64
+ 1406              	.L72:
+ 1407              		.align	2
+ 1408              	.L71:
+ 1409 0120 00000000 		.word	res
+ 1410 0124 6F12833A 		.word	981668463
+ 1411 0128 0AD7A33D 		.word	1034147594
+ 1412 012c 00000000 		.word	write_reg_num
+ 1413 0130 00000000 		.word	BMI088_Gyro_Init_Table
+ 1414 0134 00000000 		.word	BMI088_Accel_Init_Table
+ 1415 0138 00000000 		.word	error
+ 1416              		.cfi_endproc
+ 1417              	.LFE356:
+ 1419              		.section	.text.BMI088Init,"ax",%progbits
+ 1420              		.align	1
+ 1421              		.global	BMI088Init
+ 1422              		.syntax unified
+ 1423              		.thumb
+ 1424              		.thumb_func
+ 1426              	BMI088Init:
+ 1427              	.LVL150:
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 40
+
+
+ 1428              	.LFB353:
+  98:modules/imu/BMI088driver.c ****     BMI088_SPI = bmi088_SPI;
+ 1429              		.loc 1 98 1 is_stmt 1 view -0
+ 1430              		.cfi_startproc
+ 1431              		@ args = 0, pretend = 0, frame = 0
+ 1432              		@ frame_needed = 0, uses_anonymous_args = 0
+  98:modules/imu/BMI088driver.c ****     BMI088_SPI = bmi088_SPI;
+ 1433              		.loc 1 98 1 is_stmt 0 view .LVU423
+ 1434 0000 38B5     		push	{r3, r4, r5, lr}
+ 1435              	.LCFI17:
+ 1436              		.cfi_def_cfa_offset 16
+ 1437              		.cfi_offset 3, -16
+ 1438              		.cfi_offset 4, -12
+ 1439              		.cfi_offset 5, -8
+ 1440              		.cfi_offset 14, -4
+ 1441 0002 0D46     		mov	r5, r1
+  99:modules/imu/BMI088driver.c ****     error = BMI088_NO_ERROR;
+ 1442              		.loc 1 99 5 is_stmt 1 view .LVU424
+  99:modules/imu/BMI088driver.c ****     error = BMI088_NO_ERROR;
+ 1443              		.loc 1 99 16 is_stmt 0 view .LVU425
+ 1444 0004 114B     		ldr	r3, .L78
+ 1445 0006 1860     		str	r0, [r3]
+ 100:modules/imu/BMI088driver.c **** 
+ 1446              		.loc 1 100 5 is_stmt 1 view .LVU426
+ 100:modules/imu/BMI088driver.c **** 
+ 1447              		.loc 1 100 11 is_stmt 0 view .LVU427
+ 1448 0008 114C     		ldr	r4, .L78+4
+ 1449 000a 0023     		movs	r3, #0
+ 1450 000c 2370     		strb	r3, [r4]
+ 102:modules/imu/BMI088driver.c ****     error |= bmi088_gyro_init();
+ 1451              		.loc 1 102 5 is_stmt 1 view .LVU428
+ 102:modules/imu/BMI088driver.c ****     error |= bmi088_gyro_init();
+ 1452              		.loc 1 102 14 is_stmt 0 view .LVU429
+ 1453 000e FFF7FEFF 		bl	bmi088_accel_init
+ 1454              	.LVL151:
+ 102:modules/imu/BMI088driver.c ****     error |= bmi088_gyro_init();
+ 1455              		.loc 1 102 11 discriminator 1 view .LVU430
+ 1456 0012 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 1457 0014 1843     		orrs	r0, r0, r3
+ 1458 0016 2070     		strb	r0, [r4]
+ 103:modules/imu/BMI088driver.c ****     if (calibrate)
+ 1459              		.loc 1 103 5 is_stmt 1 view .LVU431
+ 103:modules/imu/BMI088driver.c ****     if (calibrate)
+ 1460              		.loc 1 103 14 is_stmt 0 view .LVU432
+ 1461 0018 FFF7FEFF 		bl	bmi088_gyro_init
+ 1462              	.LVL152:
+ 103:modules/imu/BMI088driver.c ****     if (calibrate)
+ 1463              		.loc 1 103 11 discriminator 1 view .LVU433
+ 1464 001c 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 1465 001e 1843     		orrs	r0, r0, r3
+ 1466 0020 2070     		strb	r0, [r4]
+ 104:modules/imu/BMI088driver.c ****         Calibrate_MPU_Offset(&BMI088);
+ 1467              		.loc 1 104 5 is_stmt 1 view .LVU434
+ 104:modules/imu/BMI088driver.c ****         Calibrate_MPU_Offset(&BMI088);
+ 1468              		.loc 1 104 8 is_stmt 0 view .LVU435
+ 1469 0022 75B9     		cbnz	r5, .L77
+ 108:modules/imu/BMI088driver.c ****         BMI088.GyroOffset[1] = GyOFFSET;
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 41
+
+
+ 1470              		.loc 1 108 9 is_stmt 1 view .LVU436
+ 108:modules/imu/BMI088driver.c ****         BMI088.GyroOffset[1] = GyOFFSET;
+ 1471              		.loc 1 108 30 is_stmt 0 view .LVU437
+ 1472 0024 0B4B     		ldr	r3, .L78+8
+ 1473 0026 0C4A     		ldr	r2, .L78+12
+ 1474 0028 5A62     		str	r2, [r3, #36]	@ float
+ 109:modules/imu/BMI088driver.c ****         BMI088.GyroOffset[2] = GzOFFSET;
+ 1475              		.loc 1 109 9 is_stmt 1 view .LVU438
+ 109:modules/imu/BMI088driver.c ****         BMI088.GyroOffset[2] = GzOFFSET;
+ 1476              		.loc 1 109 30 is_stmt 0 view .LVU439
+ 1477 002a 0C4A     		ldr	r2, .L78+16
+ 1478 002c 9A62     		str	r2, [r3, #40]	@ float
+ 110:modules/imu/BMI088driver.c ****         BMI088.gNorm = gNORM;
+ 1479              		.loc 1 110 9 is_stmt 1 view .LVU440
+ 110:modules/imu/BMI088driver.c ****         BMI088.gNorm = gNORM;
+ 1480              		.loc 1 110 30 is_stmt 0 view .LVU441
+ 1481 002e DA62     		str	r2, [r3, #44]	@ float
+ 111:modules/imu/BMI088driver.c ****         BMI088.AccelScale = 9.81f / BMI088.gNorm;
+ 1482              		.loc 1 111 9 is_stmt 1 view .LVU442
+ 111:modules/imu/BMI088driver.c ****         BMI088.AccelScale = 9.81f / BMI088.gNorm;
+ 1483              		.loc 1 111 22 is_stmt 0 view .LVU443
+ 1484 0030 0B4A     		ldr	r2, .L78+20
+ 1485 0032 1A63     		str	r2, [r3, #48]	@ float
+ 112:modules/imu/BMI088driver.c ****         BMI088.TempWhenCali = 40;
+ 1486              		.loc 1 112 9 is_stmt 1 view .LVU444
+ 112:modules/imu/BMI088driver.c ****         BMI088.TempWhenCali = 40;
+ 1487              		.loc 1 112 27 is_stmt 0 view .LVU445
+ 1488 0034 0B4A     		ldr	r2, .L78+24
+ 1489 0036 1A62     		str	r2, [r3, #32]	@ float
+ 113:modules/imu/BMI088driver.c ****     }
+ 1490              		.loc 1 113 9 is_stmt 1 view .LVU446
+ 113:modules/imu/BMI088driver.c ****     }
+ 1491              		.loc 1 113 29 is_stmt 0 view .LVU447
+ 1492 0038 0B4A     		ldr	r2, .L78+28
+ 1493 003a 9A61     		str	r2, [r3, #24]	@ float
+ 1494              	.L75:
+ 116:modules/imu/BMI088driver.c **** }
+ 1495              		.loc 1 116 5 is_stmt 1 view .LVU448
+ 117:modules/imu/BMI088driver.c **** 
+ 1496              		.loc 1 117 1 is_stmt 0 view .LVU449
+ 1497 003c 044B     		ldr	r3, .L78+4
+ 1498 003e 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 1499 0040 38BD     		pop	{r3, r4, r5, pc}
+ 1500              	.LVL153:
+ 1501              	.L77:
+ 105:modules/imu/BMI088driver.c ****     else
+ 1502              		.loc 1 105 9 is_stmt 1 view .LVU450
+ 1503 0042 0448     		ldr	r0, .L78+8
+ 1504 0044 FFF7FEFF 		bl	Calibrate_MPU_Offset
+ 1505              	.LVL154:
+ 1506 0048 F8E7     		b	.L75
+ 1507              	.L79:
+ 1508 004a 00BF     		.align	2
+ 1509              	.L78:
+ 1510 004c 00000000 		.word	BMI088_SPI
+ 1511 0050 00000000 		.word	error
+ 1512 0054 00000000 		.word	BMI088
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 42
+
+
+ 1513 0058 AC38223B 		.word	992098476
+ 1514 005c B016CE39 		.word	969807536
+ 1515 0060 3F161B41 		.word	1092294207
+ 1516 0064 C48B813F 		.word	1065454532
+ 1517 0068 00002042 		.word	1109393408
+ 1518              		.cfi_endproc
+ 1519              	.LFE353:
+ 1521              		.section	.text.BMI088_Read,"ax",%progbits
+ 1522              		.align	1
+ 1523              		.global	BMI088_Read
+ 1524              		.syntax unified
+ 1525              		.thumb
+ 1526              		.thumb_func
+ 1528              	BMI088_Read:
+ 1529              	.LVL155:
+ 1530              	.LFB357:
+ 331:modules/imu/BMI088driver.c ****     static uint8_t buf[8] = {0};
+ 1531              		.loc 1 331 1 view -0
+ 1532              		.cfi_startproc
+ 1533              		@ args = 0, pretend = 0, frame = 0
+ 1534              		@ frame_needed = 0, uses_anonymous_args = 0
+ 331:modules/imu/BMI088driver.c ****     static uint8_t buf[8] = {0};
+ 1535              		.loc 1 331 1 is_stmt 0 view .LVU452
+ 1536 0000 38B5     		push	{r3, r4, r5, lr}
+ 1537              	.LCFI18:
+ 1538              		.cfi_def_cfa_offset 16
+ 1539              		.cfi_offset 3, -16
+ 1540              		.cfi_offset 4, -12
+ 1541              		.cfi_offset 5, -8
+ 1542              		.cfi_offset 14, -4
+ 1543 0002 0546     		mov	r5, r0
+ 332:modules/imu/BMI088driver.c ****     static int16_t bmi088_raw_temp;
+ 1544              		.loc 1 332 5 is_stmt 1 view .LVU453
+ 333:modules/imu/BMI088driver.c **** 
+ 1545              		.loc 1 333 5 view .LVU454
+ 335:modules/imu/BMI088driver.c **** 
+ 1546              		.loc 1 335 5 view .LVU455
+ 1547 0004 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 1548              	.LVL156:
+ 335:modules/imu/BMI088driver.c **** 
+ 1549              		.loc 1 335 5 discriminator 1 view .LVU456
+ 1550 0008 9220     		movs	r0, #146
+ 1551 000a FFF7FEFF 		bl	BMI088_read_write_byte
+ 1552              	.LVL157:
+ 335:modules/imu/BMI088driver.c **** 
+ 1553              		.loc 1 335 5 discriminator 2 view .LVU457
+ 1554 000e 734C     		ldr	r4, .L86
+ 1555 0010 0622     		movs	r2, #6
+ 1556 0012 2146     		mov	r1, r4
+ 1557 0014 1220     		movs	r0, #18
+ 1558 0016 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 1559              	.LVL158:
+ 335:modules/imu/BMI088driver.c **** 
+ 1560              		.loc 1 335 5 discriminator 3 view .LVU458
+ 1561 001a FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 1562              	.LVL159:
+ 335:modules/imu/BMI088driver.c **** 
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 43
+
+
+ 1563              		.loc 1 335 60 discriminator 4 view .LVU459
+ 337:modules/imu/BMI088driver.c ****     bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1564              		.loc 1 337 5 view .LVU460
+ 337:modules/imu/BMI088driver.c ****     bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1565              		.loc 1 337 37 is_stmt 0 view .LVU461
+ 1566 001e 6378     		ldrb	r3, [r4, #1]	@ zero_extendqisi2
+ 337:modules/imu/BMI088driver.c ****     bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1567              		.loc 1 337 23 view .LVU462
+ 1568 0020 1B02     		lsls	r3, r3, #8
+ 1569 0022 1BB2     		sxth	r3, r3
+ 337:modules/imu/BMI088driver.c ****     bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1570              		.loc 1 337 53 view .LVU463
+ 1571 0024 2278     		ldrb	r2, [r4]	@ zero_extendqisi2
+ 337:modules/imu/BMI088driver.c ****     bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1572              		.loc 1 337 48 view .LVU464
+ 1573 0026 1343     		orrs	r3, r3, r2
+ 337:modules/imu/BMI088driver.c ****     bmi088->Accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1574              		.loc 1 337 21 view .LVU465
+ 1575 0028 6D4A     		ldr	r2, .L86+4
+ 1576 002a 1380     		strh	r3, [r2]	@ movhi
+ 338:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 1577              		.loc 1 338 5 is_stmt 1 view .LVU466
+ 338:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 1578              		.loc 1 338 40 is_stmt 0 view .LVU467
+ 1579 002c 07EE903A 		vmov	s15, r3	@ int
+ 1580 0030 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1581 0034 6B49     		ldr	r1, .L86+8
+ 1582 0036 91ED007A 		vldr.32	s14, [r1]
+ 1583 003a 67EE877A 		vmul.f32	s15, s15, s14
+ 338:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 1584              		.loc 1 338 67 view .LVU468
+ 1585 003e 95ED087A 		vldr.32	s14, [r5, #32]
+ 338:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 1586              		.loc 1 338 59 view .LVU469
+ 1587 0042 67EE877A 		vmul.f32	s15, s15, s14
+ 338:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 1588              		.loc 1 338 22 view .LVU470
+ 1589 0046 C5ED007A 		vstr.32	s15, [r5]
+ 339:modules/imu/BMI088driver.c ****     bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1590              		.loc 1 339 5 is_stmt 1 view .LVU471
+ 339:modules/imu/BMI088driver.c ****     bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1591              		.loc 1 339 37 is_stmt 0 view .LVU472
+ 1592 004a E378     		ldrb	r3, [r4, #3]	@ zero_extendqisi2
+ 339:modules/imu/BMI088driver.c ****     bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1593              		.loc 1 339 23 view .LVU473
+ 1594 004c 1B02     		lsls	r3, r3, #8
+ 1595 004e 1BB2     		sxth	r3, r3
+ 339:modules/imu/BMI088driver.c ****     bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1596              		.loc 1 339 53 view .LVU474
+ 1597 0050 A078     		ldrb	r0, [r4, #2]	@ zero_extendqisi2
+ 339:modules/imu/BMI088driver.c ****     bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1598              		.loc 1 339 48 view .LVU475
+ 1599 0052 0343     		orrs	r3, r3, r0
+ 339:modules/imu/BMI088driver.c ****     bmi088->Accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1600              		.loc 1 339 21 view .LVU476
+ 1601 0054 1380     		strh	r3, [r2]	@ movhi
+ 340:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 44
+
+
+ 1602              		.loc 1 340 5 is_stmt 1 view .LVU477
+ 340:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1603              		.loc 1 340 40 is_stmt 0 view .LVU478
+ 1604 0056 D1ED006A 		vldr.32	s13, [r1]
+ 1605 005a 07EE903A 		vmov	s15, r3	@ int
+ 1606 005e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1607 0062 67EEA67A 		vmul.f32	s15, s15, s13
+ 340:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1608              		.loc 1 340 59 view .LVU479
+ 1609 0066 67EE277A 		vmul.f32	s15, s14, s15
+ 340:modules/imu/BMI088driver.c ****     bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1610              		.loc 1 340 22 view .LVU480
+ 1611 006a C5ED017A 		vstr.32	s15, [r5, #4]
+ 341:modules/imu/BMI088driver.c ****     bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1612              		.loc 1 341 5 is_stmt 1 view .LVU481
+ 341:modules/imu/BMI088driver.c ****     bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1613              		.loc 1 341 37 is_stmt 0 view .LVU482
+ 1614 006e 6379     		ldrb	r3, [r4, #5]	@ zero_extendqisi2
+ 341:modules/imu/BMI088driver.c ****     bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1615              		.loc 1 341 23 view .LVU483
+ 1616 0070 1B02     		lsls	r3, r3, #8
+ 1617 0072 1BB2     		sxth	r3, r3
+ 341:modules/imu/BMI088driver.c ****     bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1618              		.loc 1 341 53 view .LVU484
+ 1619 0074 2179     		ldrb	r1, [r4, #4]	@ zero_extendqisi2
+ 341:modules/imu/BMI088driver.c ****     bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1620              		.loc 1 341 48 view .LVU485
+ 1621 0076 0B43     		orrs	r3, r3, r1
+ 341:modules/imu/BMI088driver.c ****     bmi088->Accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN * bmi088->AccelScale;
+ 1622              		.loc 1 341 21 view .LVU486
+ 1623 0078 1380     		strh	r3, [r2]	@ movhi
+ 342:modules/imu/BMI088driver.c **** 
+ 1624              		.loc 1 342 5 is_stmt 1 view .LVU487
+ 342:modules/imu/BMI088driver.c **** 
+ 1625              		.loc 1 342 40 is_stmt 0 view .LVU488
+ 1626 007a 07EE903A 		vmov	s15, r3	@ int
+ 1627 007e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1628 0082 67EEA67A 		vmul.f32	s15, s15, s13
+ 342:modules/imu/BMI088driver.c **** 
+ 1629              		.loc 1 342 59 view .LVU489
+ 1630 0086 27EE277A 		vmul.f32	s14, s14, s15
+ 342:modules/imu/BMI088driver.c **** 
+ 1631              		.loc 1 342 22 view .LVU490
+ 1632 008a 85ED027A 		vstr.32	s14, [r5, #8]
+ 344:modules/imu/BMI088driver.c ****     if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 1633              		.loc 1 344 5 is_stmt 1 view .LVU491
+ 1634 008e FFF7FEFF 		bl	BMI088_GYRO_NS_L
+ 1635              	.LVL160:
+ 344:modules/imu/BMI088driver.c ****     if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 1636              		.loc 1 344 5 discriminator 1 view .LVU492
+ 1637 0092 0822     		movs	r2, #8
+ 1638 0094 2146     		mov	r1, r4
+ 1639 0096 0020     		movs	r0, #0
+ 1640 0098 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 1641              	.LVL161:
+ 344:modules/imu/BMI088driver.c ****     if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 1642              		.loc 1 344 5 discriminator 2 view .LVU493
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 45
+
+
+ 1643 009c FFF7FEFF 		bl	BMI088_GYRO_NS_H
+ 1644              	.LVL162:
+ 344:modules/imu/BMI088driver.c ****     if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 1645              		.loc 1 344 59 discriminator 3 view .LVU494
+ 345:modules/imu/BMI088driver.c ****     {
+ 1646              		.loc 1 345 5 view .LVU495
+ 345:modules/imu/BMI088driver.c ****     {
+ 1647              		.loc 1 345 12 is_stmt 0 view .LVU496
+ 1648 00a0 2378     		ldrb	r3, [r4]	@ zero_extendqisi2
+ 345:modules/imu/BMI088driver.c ****     {
+ 1649              		.loc 1 345 8 view .LVU497
+ 1650 00a2 0F2B     		cmp	r3, #15
+ 1651 00a4 2BD0     		beq	.L85
+ 1652              	.L81:
+ 366:modules/imu/BMI088driver.c **** 
+ 1653              		.loc 1 366 5 is_stmt 1 view .LVU498
+ 1654 00a6 FFF7FEFF 		bl	BMI088_ACCEL_NS_L
+ 1655              	.LVL163:
+ 366:modules/imu/BMI088driver.c **** 
+ 1656              		.loc 1 366 5 discriminator 1 view .LVU499
+ 1657 00aa A220     		movs	r0, #162
+ 1658 00ac FFF7FEFF 		bl	BMI088_read_write_byte
+ 1659              	.LVL164:
+ 366:modules/imu/BMI088driver.c **** 
+ 1660              		.loc 1 366 5 discriminator 2 view .LVU500
+ 1661 00b0 4A4C     		ldr	r4, .L86
+ 1662 00b2 0222     		movs	r2, #2
+ 1663 00b4 2146     		mov	r1, r4
+ 1664 00b6 2220     		movs	r0, #34
+ 1665 00b8 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 1666              	.LVL165:
+ 366:modules/imu/BMI088driver.c **** 
+ 1667              		.loc 1 366 5 discriminator 3 view .LVU501
+ 1668 00bc FFF7FEFF 		bl	BMI088_ACCEL_NS_H
+ 1669              	.LVL166:
+ 366:modules/imu/BMI088driver.c **** 
+ 1670              		.loc 1 366 54 discriminator 4 view .LVU502
+ 368:modules/imu/BMI088driver.c **** 
+ 1671              		.loc 1 368 5 view .LVU503
+ 368:modules/imu/BMI088driver.c **** 
+ 1672              		.loc 1 368 37 is_stmt 0 view .LVU504
+ 1673 00c0 2278     		ldrb	r2, [r4]	@ zero_extendqisi2
+ 368:modules/imu/BMI088driver.c **** 
+ 1674              		.loc 1 368 53 view .LVU505
+ 1675 00c2 6378     		ldrb	r3, [r4, #1]	@ zero_extendqisi2
+ 368:modules/imu/BMI088driver.c **** 
+ 1676              		.loc 1 368 23 view .LVU506
+ 1677 00c4 5B09     		lsrs	r3, r3, #5
+ 1678 00c6 43EAC203 		orr	r3, r3, r2, lsl #3
+ 368:modules/imu/BMI088driver.c **** 
+ 1679              		.loc 1 368 21 view .LVU507
+ 1680 00ca 454A     		ldr	r2, .L86+4
+ 1681 00cc 1380     		strh	r3, [r2]	@ movhi
+ 370:modules/imu/BMI088driver.c ****     {
+ 1682              		.loc 1 370 5 is_stmt 1 view .LVU508
+ 370:modules/imu/BMI088driver.c ****     {
+ 1683              		.loc 1 370 8 is_stmt 0 view .LVU509
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 46
+
+
+ 1684 00ce B3F5806F 		cmp	r3, #1024
+ 1685 00d2 02DB     		blt	.L83
+ 372:modules/imu/BMI088driver.c ****     }
+ 1686              		.loc 1 372 9 is_stmt 1 view .LVU510
+ 372:modules/imu/BMI088driver.c ****     }
+ 1687              		.loc 1 372 25 is_stmt 0 view .LVU511
+ 1688 00d4 A3F50063 		sub	r3, r3, #2048
+ 1689 00d8 1380     		strh	r3, [r2]	@ movhi
+ 1690              	.L83:
+ 375:modules/imu/BMI088driver.c **** }
+ 1691              		.loc 1 375 5 is_stmt 1 view .LVU512
+ 375:modules/imu/BMI088driver.c **** }
+ 1692              		.loc 1 375 43 is_stmt 0 view .LVU513
+ 1693 00da 414B     		ldr	r3, .L86+4
+ 1694 00dc B3F90030 		ldrsh	r3, [r3]
+ 1695 00e0 07EE903A 		vmov	s15, r3	@ int
+ 1696 00e4 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1697 00e8 B4EE007A 		vmov.f32	s14, #1.25e-1
+ 1698 00ec 67EE877A 		vmul.f32	s15, s15, s14
+ 375:modules/imu/BMI088driver.c **** }
+ 1699              		.loc 1 375 64 view .LVU514
+ 1700 00f0 B3EE077A 		vmov.f32	s14, #2.3e+1
+ 1701 00f4 77EE877A 		vadd.f32	s15, s15, s14
+ 375:modules/imu/BMI088driver.c **** }
+ 1702              		.loc 1 375 25 view .LVU515
+ 1703 00f8 C5ED077A 		vstr.32	s15, [r5, #28]
+ 376:modules/imu/BMI088driver.c **** 
+ 1704              		.loc 1 376 1 view .LVU516
+ 1705 00fc 38BD     		pop	{r3, r4, r5, pc}
+ 1706              	.LVL167:
+ 1707              	.L85:
+ 347:modules/imu/BMI088driver.c ****         {
+ 1708              		.loc 1 347 9 is_stmt 1 view .LVU517
+ 347:modules/imu/BMI088driver.c ****         {
+ 1709              		.loc 1 347 13 is_stmt 0 view .LVU518
+ 1710 00fe 3A4B     		ldr	r3, .L86+12
+ 1711 0100 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 347:modules/imu/BMI088driver.c ****         {
+ 1712              		.loc 1 347 12 view .LVU519
+ 1713 0102 002B     		cmp	r3, #0
+ 1714 0104 3AD0     		beq	.L82
+ 349:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[0];
+ 1715              		.loc 1 349 13 is_stmt 1 view .LVU520
+ 349:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[0];
+ 1716              		.loc 1 349 45 is_stmt 0 view .LVU521
+ 1717 0106 E378     		ldrb	r3, [r4, #3]	@ zero_extendqisi2
+ 349:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[0];
+ 1718              		.loc 1 349 31 view .LVU522
+ 1719 0108 1B02     		lsls	r3, r3, #8
+ 1720 010a 1BB2     		sxth	r3, r3
+ 349:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[0];
+ 1721              		.loc 1 349 61 view .LVU523
+ 1722 010c A178     		ldrb	r1, [r4, #2]	@ zero_extendqisi2
+ 349:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[0];
+ 1723              		.loc 1 349 56 view .LVU524
+ 1724 010e 0B43     		orrs	r3, r3, r1
+ 349:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[0];
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 47
+
+
+ 1725              		.loc 1 349 29 view .LVU525
+ 1726 0110 3349     		ldr	r1, .L86+4
+ 1727 0112 0B80     		strh	r3, [r1]	@ movhi
+ 350:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1728              		.loc 1 350 13 is_stmt 1 view .LVU526
+ 350:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1729              		.loc 1 350 47 is_stmt 0 view .LVU527
+ 1730 0114 3548     		ldr	r0, .L86+16
+ 1731 0116 90ED007A 		vldr.32	s14, [r0]
+ 1732 011a 07EE903A 		vmov	s15, r3	@ int
+ 1733 011e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1734 0122 67EE877A 		vmul.f32	s15, s15, s14
+ 350:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1735              		.loc 1 350 85 view .LVU528
+ 1736 0126 D5ED096A 		vldr.32	s13, [r5, #36]
+ 350:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1737              		.loc 1 350 65 view .LVU529
+ 1738 012a 77EEE67A 		vsub.f32	s15, s15, s13
+ 350:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1739              		.loc 1 350 29 view .LVU530
+ 1740 012e C5ED037A 		vstr.32	s15, [r5, #12]
+ 351:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
+ 1741              		.loc 1 351 13 is_stmt 1 view .LVU531
+ 351:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
+ 1742              		.loc 1 351 45 is_stmt 0 view .LVU532
+ 1743 0132 6379     		ldrb	r3, [r4, #5]	@ zero_extendqisi2
+ 351:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
+ 1744              		.loc 1 351 31 view .LVU533
+ 1745 0134 1B02     		lsls	r3, r3, #8
+ 1746 0136 1BB2     		sxth	r3, r3
+ 351:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
+ 1747              		.loc 1 351 61 view .LVU534
+ 1748 0138 2079     		ldrb	r0, [r4, #4]	@ zero_extendqisi2
+ 351:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
+ 1749              		.loc 1 351 56 view .LVU535
+ 1750 013a 0343     		orrs	r3, r3, r0
+ 351:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[1];
+ 1751              		.loc 1 351 29 view .LVU536
+ 1752 013c 0B80     		strh	r3, [r1]	@ movhi
+ 352:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 1753              		.loc 1 352 13 is_stmt 1 view .LVU537
+ 352:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 1754              		.loc 1 352 47 is_stmt 0 view .LVU538
+ 1755 013e 07EE903A 		vmov	s15, r3	@ int
+ 1756 0142 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1757 0146 67EE877A 		vmul.f32	s15, s15, s14
+ 352:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 1758              		.loc 1 352 85 view .LVU539
+ 1759 014a D5ED0A6A 		vldr.32	s13, [r5, #40]
+ 352:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 1760              		.loc 1 352 65 view .LVU540
+ 1761 014e 77EEE67A 		vsub.f32	s15, s15, s13
+ 352:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 1762              		.loc 1 352 29 view .LVU541
+ 1763 0152 C5ED047A 		vstr.32	s15, [r5, #16]
+ 353:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
+ 1764              		.loc 1 353 13 is_stmt 1 view .LVU542
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 48
+
+
+ 353:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
+ 1765              		.loc 1 353 45 is_stmt 0 view .LVU543
+ 1766 0156 E379     		ldrb	r3, [r4, #7]	@ zero_extendqisi2
+ 353:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
+ 1767              		.loc 1 353 31 view .LVU544
+ 1768 0158 1B02     		lsls	r3, r3, #8
+ 1769 015a 1BB2     		sxth	r3, r3
+ 353:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
+ 1770              		.loc 1 353 61 view .LVU545
+ 1771 015c A279     		ldrb	r2, [r4, #6]	@ zero_extendqisi2
+ 353:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
+ 1772              		.loc 1 353 56 view .LVU546
+ 1773 015e 1343     		orrs	r3, r3, r2
+ 353:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN - bmi088->GyroOffset[2];
+ 1774              		.loc 1 353 29 view .LVU547
+ 1775 0160 0B80     		strh	r3, [r1]	@ movhi
+ 354:modules/imu/BMI088driver.c ****         }
+ 1776              		.loc 1 354 13 is_stmt 1 view .LVU548
+ 354:modules/imu/BMI088driver.c ****         }
+ 1777              		.loc 1 354 47 is_stmt 0 view .LVU549
+ 1778 0162 07EE903A 		vmov	s15, r3	@ int
+ 1779 0166 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1780 016a 67EE877A 		vmul.f32	s15, s15, s14
+ 354:modules/imu/BMI088driver.c ****         }
+ 1781              		.loc 1 354 85 view .LVU550
+ 1782 016e 95ED0B7A 		vldr.32	s14, [r5, #44]
+ 354:modules/imu/BMI088driver.c ****         }
+ 1783              		.loc 1 354 65 view .LVU551
+ 1784 0172 77EEC77A 		vsub.f32	s15, s15, s14
+ 354:modules/imu/BMI088driver.c ****         }
+ 1785              		.loc 1 354 29 view .LVU552
+ 1786 0176 C5ED057A 		vstr.32	s15, [r5, #20]
+ 1787 017a 94E7     		b	.L81
+ 1788              	.L82:
+ 358:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1789              		.loc 1 358 13 is_stmt 1 view .LVU553
+ 358:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1790              		.loc 1 358 45 is_stmt 0 view .LVU554
+ 1791 017c 174A     		ldr	r2, .L86
+ 1792 017e D378     		ldrb	r3, [r2, #3]	@ zero_extendqisi2
+ 358:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1793              		.loc 1 358 31 view .LVU555
+ 1794 0180 1B02     		lsls	r3, r3, #8
+ 1795 0182 1BB2     		sxth	r3, r3
+ 358:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1796              		.loc 1 358 61 view .LVU556
+ 1797 0184 9178     		ldrb	r1, [r2, #2]	@ zero_extendqisi2
+ 358:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1798              		.loc 1 358 56 view .LVU557
+ 1799 0186 0B43     		orrs	r3, r3, r1
+ 358:modules/imu/BMI088driver.c ****             bmi088->Gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1800              		.loc 1 358 29 view .LVU558
+ 1801 0188 1549     		ldr	r1, .L86+4
+ 1802 018a 0B80     		strh	r3, [r1]	@ movhi
+ 359:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1803              		.loc 1 359 13 is_stmt 1 view .LVU559
+ 359:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 49
+
+
+ 1804              		.loc 1 359 47 is_stmt 0 view .LVU560
+ 1805 018c 1748     		ldr	r0, .L86+16
+ 1806 018e 90ED007A 		vldr.32	s14, [r0]
+ 1807 0192 07EE903A 		vmov	s15, r3	@ int
+ 1808 0196 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1809 019a 67EE877A 		vmul.f32	s15, s15, s14
+ 359:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 1810              		.loc 1 359 29 view .LVU561
+ 1811 019e C5ED037A 		vstr.32	s15, [r5, #12]
+ 360:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1812              		.loc 1 360 13 is_stmt 1 view .LVU562
+ 360:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1813              		.loc 1 360 45 is_stmt 0 view .LVU563
+ 1814 01a2 5379     		ldrb	r3, [r2, #5]	@ zero_extendqisi2
+ 360:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1815              		.loc 1 360 31 view .LVU564
+ 1816 01a4 1B02     		lsls	r3, r3, #8
+ 1817 01a6 1BB2     		sxth	r3, r3
+ 360:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1818              		.loc 1 360 61 view .LVU565
+ 1819 01a8 1079     		ldrb	r0, [r2, #4]	@ zero_extendqisi2
+ 360:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1820              		.loc 1 360 56 view .LVU566
+ 1821 01aa 0343     		orrs	r3, r3, r0
+ 360:modules/imu/BMI088driver.c ****             bmi088->Gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1822              		.loc 1 360 29 view .LVU567
+ 1823 01ac 0B80     		strh	r3, [r1]	@ movhi
+ 361:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 1824              		.loc 1 361 13 is_stmt 1 view .LVU568
+ 361:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 1825              		.loc 1 361 47 is_stmt 0 view .LVU569
+ 1826 01ae 07EE903A 		vmov	s15, r3	@ int
+ 1827 01b2 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1828 01b6 67EE877A 		vmul.f32	s15, s15, s14
+ 361:modules/imu/BMI088driver.c ****             bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 1829              		.loc 1 361 29 view .LVU570
+ 1830 01ba C5ED047A 		vstr.32	s15, [r5, #16]
+ 362:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1831              		.loc 1 362 13 is_stmt 1 view .LVU571
+ 362:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1832              		.loc 1 362 45 is_stmt 0 view .LVU572
+ 1833 01be D379     		ldrb	r3, [r2, #7]	@ zero_extendqisi2
+ 362:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1834              		.loc 1 362 31 view .LVU573
+ 1835 01c0 1B02     		lsls	r3, r3, #8
+ 1836 01c2 1BB2     		sxth	r3, r3
+ 362:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1837              		.loc 1 362 61 view .LVU574
+ 1838 01c4 9279     		ldrb	r2, [r2, #6]	@ zero_extendqisi2
+ 362:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1839              		.loc 1 362 56 view .LVU575
+ 1840 01c6 1343     		orrs	r3, r3, r2
+ 362:modules/imu/BMI088driver.c ****             bmi088->Gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 1841              		.loc 1 362 29 view .LVU576
+ 1842 01c8 0B80     		strh	r3, [r1]	@ movhi
+ 363:modules/imu/BMI088driver.c ****         }
+ 1843              		.loc 1 363 13 is_stmt 1 view .LVU577
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 50
+
+
+ 363:modules/imu/BMI088driver.c ****         }
+ 1844              		.loc 1 363 47 is_stmt 0 view .LVU578
+ 1845 01ca 07EE903A 		vmov	s15, r3	@ int
+ 1846 01ce F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1847 01d2 67EE877A 		vmul.f32	s15, s15, s14
+ 363:modules/imu/BMI088driver.c ****         }
+ 1848              		.loc 1 363 29 view .LVU579
+ 1849 01d6 C5ED057A 		vstr.32	s15, [r5, #20]
+ 1850 01da 64E7     		b	.L81
+ 1851              	.L87:
+ 1852              		.align	2
+ 1853              	.L86:
+ 1854 01dc 00000000 		.word	buf.1
+ 1855 01e0 00000000 		.word	bmi088_raw_temp.0
+ 1856 01e4 00000000 		.word	BMI088_ACCEL_SEN
+ 1857 01e8 00000000 		.word	caliOffset
+ 1858 01ec 00000000 		.word	BMI088_GYRO_SEN
+ 1859              		.cfi_endproc
+ 1860              	.LFE357:
+ 1862              		.section	.bss.bmi088_raw_temp.0,"aw",%nobits
+ 1863              		.align	1
+ 1866              	bmi088_raw_temp.0:
+ 1867 0000 0000     		.space	2
+ 1868              		.section	.bss.buf.1,"aw",%nobits
+ 1869              		.align	2
+ 1872              	buf.1:
+ 1873 0000 00000000 		.space	8
+ 1873      00000000 
+ 1874              		.section	.bss.startTime.3,"aw",%nobits
+ 1875              		.align	2
+ 1878              	startTime.3:
+ 1879 0000 00000000 		.space	4
+ 1880              		.section	.rodata.BMI088_Gyro_Init_Table,"a"
+ 1881              		.align	2
+ 1884              	BMI088_Gyro_Init_Table:
+ 1885 0000 0F0008   		.ascii	"\017\000\010"
+ 1886 0003 108109   		.ascii	"\020\201\011"
+ 1887 0006 11000A   		.ascii	"\021\000\012"
+ 1888 0009 15800B   		.ascii	"\025\200\013"
+ 1889 000c 16000C   		.ascii	"\026\000\014"
+ 1890 000f 18010D   		.ascii	"\030\001\015"
+ 1891              		.section	.rodata.BMI088_Accel_Init_Table,"a"
+ 1892              		.align	2
+ 1895              	BMI088_Accel_Init_Table:
+ 1896 0000 7D0401   		.ascii	"}\004\001"
+ 1897 0003 7C0002   		.ascii	"|\000\002"
+ 1898 0006 40AB03   		.ascii	"@\253\003"
+ 1899 0009 410105   		.ascii	"A\001\005"
+ 1900 000c 530806   		.ascii	"S\010\006"
+ 1901 000f 580407   		.ascii	"X\004\007"
+ 1902              		.global	BMI088
+ 1903              		.section	.bss.BMI088,"aw",%nobits
+ 1904              		.align	2
+ 1907              	BMI088:
+ 1908 0000 00000000 		.space	52
+ 1908      00000000 
+ 1908      00000000 
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 51
+
+
+ 1908      00000000 
+ 1908      00000000 
+ 1909              		.global	caliCount
+ 1910              		.section	.bss.caliCount,"aw",%nobits
+ 1911              		.align	1
+ 1914              	caliCount:
+ 1915 0000 0000     		.space	2
+ 1916              		.global	caliOffset
+ 1917              		.section	.data.caliOffset,"aw"
+ 1920              	caliOffset:
+ 1921 0000 01       		.byte	1
+ 1922              		.global	gNormDiff
+ 1923              		.section	.bss.gNormDiff,"aw",%nobits
+ 1924              		.align	2
+ 1927              	gNormDiff:
+ 1928 0000 00000000 		.space	4
+ 1929              		.global	gyroDiff
+ 1930              		.section	.bss.gyroDiff,"aw",%nobits
+ 1931              		.align	2
+ 1934              	gyroDiff:
+ 1935 0000 00000000 		.space	12
+ 1935      00000000 
+ 1935      00000000 
+ 1936              		.section	.bss.error,"aw",%nobits
+ 1939              	error:
+ 1940 0000 00       		.space	1
+ 1941              		.section	.bss.write_reg_num,"aw",%nobits
+ 1944              	write_reg_num:
+ 1945 0000 00       		.space	1
+ 1946              		.section	.bss.res,"aw",%nobits
+ 1949              	res:
+ 1950 0000 00       		.space	1
+ 1951              		.global	BMI088_GYRO_SEN
+ 1952              		.section	.data.BMI088_GYRO_SEN,"aw"
+ 1953              		.align	2
+ 1956              	BMI088_GYRO_SEN:
+ 1957 0000 58A08B3A 		.word	982229080
+ 1958              		.global	BMI088_ACCEL_SEN
+ 1959              		.section	.data.BMI088_ACCEL_SEN,"aw"
+ 1960              		.align	2
+ 1963              	BMI088_ACCEL_SEN:
+ 1964 0000 3333EB3A 		.word	988492595
+ 1965              		.text
+ 1966              	.Letext0:
+ 1967              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 1968              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 1969              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 1970              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 1971              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 1972              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_spi.h"
+ 1973              		.file 8 "modules/imu/BMI088driver.h"
+ 1974              		.file 9 "modules/imu/BMI088Middleware.h"
+ 1975              		.file 10 "D:/msys2/mingw64/arm-none-eabi/include/math.h"
+ 1976              		.file 11 "bsp/dwt/bsp_dwt.h"
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 52
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 BMI088driver.c
+C:\WINDOWS\ccipDoSo.s:20     .text.BMI088_read_muli_reg:00000000 $t
+C:\WINDOWS\ccipDoSo.s:25     .text.BMI088_read_muli_reg:00000000 BMI088_read_muli_reg
+C:\WINDOWS\ccipDoSo.s:79     .text.BMI088_write_single_reg:00000000 $t
+C:\WINDOWS\ccipDoSo.s:84     .text.BMI088_write_single_reg:00000000 BMI088_write_single_reg
+C:\WINDOWS\ccipDoSo.s:112    .text.BMI088_read_single_reg:00000000 $t
+C:\WINDOWS\ccipDoSo.s:117    .text.BMI088_read_single_reg:00000000 BMI088_read_single_reg
+C:\WINDOWS\ccipDoSo.s:151    .text.Calibrate_MPU_Offset:00000000 $t
+C:\WINDOWS\ccipDoSo.s:156    .text.Calibrate_MPU_Offset:00000000 Calibrate_MPU_Offset
+C:\WINDOWS\ccipDoSo.s:748    .text.Calibrate_MPU_Offset:00000314 $d
+C:\WINDOWS\ccipDoSo.s:1878   .bss.startTime.3:00000000 startTime.3
+C:\WINDOWS\ccipDoSo.s:1956   .data.BMI088_GYRO_SEN:00000000 BMI088_GYRO_SEN
+C:\WINDOWS\ccipDoSo.s:1927   .bss.gNormDiff:00000000 gNormDiff
+C:\WINDOWS\ccipDoSo.s:1934   .bss.gyroDiff:00000000 gyroDiff
+C:\WINDOWS\ccipDoSo.s:1963   .data.BMI088_ACCEL_SEN:00000000 BMI088_ACCEL_SEN
+C:\WINDOWS\ccipDoSo.s:767    .text.Calibrate_MPU_Offset:00000350 $t
+C:\WINDOWS\ccipDoSo.s:910    .text.Calibrate_MPU_Offset:00000474 $d
+C:\WINDOWS\ccipDoSo.s:1914   .bss.caliCount:00000000 caliCount
+C:\WINDOWS\ccipDoSo.s:920    .text.bmi088_accel_init:00000000 $t
+C:\WINDOWS\ccipDoSo.s:926    .text.bmi088_accel_init:00000000 bmi088_accel_init
+C:\WINDOWS\ccipDoSo.s:1178   .text.bmi088_accel_init:00000150 $d
+C:\WINDOWS\ccipDoSo.s:1949   .bss.res:00000000 res
+C:\WINDOWS\ccipDoSo.s:1944   .bss.write_reg_num:00000000 write_reg_num
+C:\WINDOWS\ccipDoSo.s:1895   .rodata.BMI088_Accel_Init_Table:00000000 BMI088_Accel_Init_Table
+C:\WINDOWS\ccipDoSo.s:1939   .bss.error:00000000 error
+C:\WINDOWS\ccipDoSo.s:1188   .text.bmi088_gyro_init:00000000 $t
+C:\WINDOWS\ccipDoSo.s:1194   .text.bmi088_gyro_init:00000000 bmi088_gyro_init
+C:\WINDOWS\ccipDoSo.s:1409   .text.bmi088_gyro_init:00000120 $d
+C:\WINDOWS\ccipDoSo.s:1884   .rodata.BMI088_Gyro_Init_Table:00000000 BMI088_Gyro_Init_Table
+C:\WINDOWS\ccipDoSo.s:1420   .text.BMI088Init:00000000 $t
+C:\WINDOWS\ccipDoSo.s:1426   .text.BMI088Init:00000000 BMI088Init
+C:\WINDOWS\ccipDoSo.s:1510   .text.BMI088Init:0000004c $d
+C:\WINDOWS\ccipDoSo.s:1907   .bss.BMI088:00000000 BMI088
+C:\WINDOWS\ccipDoSo.s:1522   .text.BMI088_Read:00000000 $t
+C:\WINDOWS\ccipDoSo.s:1528   .text.BMI088_Read:00000000 BMI088_Read
+C:\WINDOWS\ccipDoSo.s:1854   .text.BMI088_Read:000001dc $d
+C:\WINDOWS\ccipDoSo.s:1872   .bss.buf.1:00000000 buf.1
+C:\WINDOWS\ccipDoSo.s:1866   .bss.bmi088_raw_temp.0:00000000 bmi088_raw_temp.0
+C:\WINDOWS\ccipDoSo.s:1920   .data.caliOffset:00000000 caliOffset
+C:\WINDOWS\ccipDoSo.s:1863   .bss.bmi088_raw_temp.0:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1869   .bss.buf.1:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1875   .bss.startTime.3:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1881   .rodata.BMI088_Gyro_Init_Table:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1892   .rodata.BMI088_Accel_Init_Table:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1904   .bss.BMI088:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1911   .bss.caliCount:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1924   .bss.gNormDiff:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1931   .bss.gyroDiff:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1940   .bss.error:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1945   .bss.write_reg_num:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1950   .bss.res:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1953   .data.BMI088_GYRO_SEN:00000000 $d
+C:\WINDOWS\ccipDoSo.s:1960   .data.BMI088_ACCEL_SEN:00000000 $d
+
+UNDEFINED SYMBOLS
+BMI088_read_write_byte
+ARM GAS  C:\WINDOWS\ccipDoSo.s 			page 53
+
+
+DWT_GetTimeline_s
+DWT_Delay
+BMI088_ACCEL_NS_L
+BMI088_ACCEL_NS_H
+sqrtf
+BMI088_GYRO_NS_L
+BMI088_GYRO_NS_H
+BMI088_SPI

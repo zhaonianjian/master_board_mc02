@@ -1,0 +1,31 @@
+{
+    // 仿照 D:\spr\moulde_test_motor\2026-engineer\Engineer_arm\.vscode\c_cpp_properties.json
+    // 针对本工程 (STM32H723VGTx + GCC 16) 做了三处必要调整, 见下面注释。
+    "configurations": [
+        {
+            "name": "STM32H723",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            // 参考工程这里是 _DEBUG / UNICODE / _UNICODE(Windows 桌面程序的宏), 对单片机没有意义。
+            // 改成 Makefile 里 C_DEFS 实际传给编译器的宏。
+            // 其中 STM32H723xx 必须有: stm32h7xx.h 靠它选择器件, 不定义会直接 #error。
+            "defines": [
+                "USE_HAL_DRIVER",
+                "STM32H723xx",
+                "ARM_MATH_CM7",
+                "DISABLE_LOG_SYSTEM"
+            ],
+            // 参考工程写的是 c17, 但本工程用的 GCC 16 默认是 C23。
+            // 这里跟着写 c23, 编辑器才会和编译器判断一致 ——
+            // 例如 void f() 在 C23 下表示"无参数", 传参就会报错, 按 c17 判断则不会提示。
+            // 如果你的 C/C++ 插件版本较老不认 c23, 改成 "c17" 也不会影响编译, 只是提示会偏松。
+            "cStandard": "c23",
+            "cppStandard": "gnu++14",
+            // 参考工程写的是 windows-gcc-x86, 目标是 Cortex-M7 属于 ARM, 这里修正。
+            "intelliSenseMode": "windows-gcc-arm",
+            "configurationProvider": "ms-vscode.makefile-tools"
+        }
+    ],
+    "version": 4
+}

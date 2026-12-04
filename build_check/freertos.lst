@@ -1,0 +1,524 @@
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"freertos.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "Core/Src/freertos.c"
+  19              		.section	.text.StartDefaultTask,"ax",%progbits
+  20              		.align	1
+  21              		.global	StartDefaultTask
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	StartDefaultTask:
+  27              	.LVL0:
+  28              	.LFB360:
+   1:Core/Src/freertos.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/freertos.c **** /**
+   3:Core/Src/freertos.c ****   ******************************************************************************
+   4:Core/Src/freertos.c ****   * File Name          : freertos.c
+   5:Core/Src/freertos.c ****   * Description        : Code for freertos applications
+   6:Core/Src/freertos.c ****   ******************************************************************************
+   7:Core/Src/freertos.c ****   * @attention
+   8:Core/Src/freertos.c ****   *
+   9:Core/Src/freertos.c ****   * Copyright (c) 2024 STMicroelectronics.
+  10:Core/Src/freertos.c ****   * All rights reserved.
+  11:Core/Src/freertos.c ****   *
+  12:Core/Src/freertos.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  13:Core/Src/freertos.c ****   * in the root directory of this software component.
+  14:Core/Src/freertos.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  15:Core/Src/freertos.c ****   *
+  16:Core/Src/freertos.c ****   ******************************************************************************
+  17:Core/Src/freertos.c ****   */
+  18:Core/Src/freertos.c **** /* USER CODE END Header */
+  19:Core/Src/freertos.c **** 
+  20:Core/Src/freertos.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/freertos.c **** #include "FreeRTOS.h"
+  22:Core/Src/freertos.c **** #include "task.h"
+  23:Core/Src/freertos.c **** #include "main.h"
+  24:Core/Src/freertos.c **** #include "cmsis_os.h"
+  25:Core/Src/freertos.c **** 
+  26:Core/Src/freertos.c **** /* Private includes ----------------------------------------------------------*/
+  27:Core/Src/freertos.c **** /* USER CODE BEGIN Includes */
+  28:Core/Src/freertos.c **** 
+  29:Core/Src/freertos.c **** /* USER CODE END Includes */
+  30:Core/Src/freertos.c **** 
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 2
+
+
+  31:Core/Src/freertos.c **** /* Private typedef -----------------------------------------------------------*/
+  32:Core/Src/freertos.c **** /* USER CODE BEGIN PTD */
+  33:Core/Src/freertos.c **** 
+  34:Core/Src/freertos.c **** /* USER CODE END PTD */
+  35:Core/Src/freertos.c **** 
+  36:Core/Src/freertos.c **** /* Private define ------------------------------------------------------------*/
+  37:Core/Src/freertos.c **** /* USER CODE BEGIN PD */
+  38:Core/Src/freertos.c **** 
+  39:Core/Src/freertos.c **** /* USER CODE END PD */
+  40:Core/Src/freertos.c **** 
+  41:Core/Src/freertos.c **** /* Private macro -------------------------------------------------------------*/
+  42:Core/Src/freertos.c **** /* USER CODE BEGIN PM */
+  43:Core/Src/freertos.c **** 
+  44:Core/Src/freertos.c **** /* USER CODE END PM */
+  45:Core/Src/freertos.c **** 
+  46:Core/Src/freertos.c **** /* Private variables ---------------------------------------------------------*/
+  47:Core/Src/freertos.c **** /* USER CODE BEGIN Variables */
+  48:Core/Src/freertos.c **** 
+  49:Core/Src/freertos.c **** /* USER CODE END Variables */
+  50:Core/Src/freertos.c **** osThreadId defaultTaskHandle;
+  51:Core/Src/freertos.c **** 
+  52:Core/Src/freertos.c **** /* Private function prototypes -----------------------------------------------*/
+  53:Core/Src/freertos.c **** /* USER CODE BEGIN FunctionPrototypes */
+  54:Core/Src/freertos.c **** 
+  55:Core/Src/freertos.c **** /* USER CODE END FunctionPrototypes */
+  56:Core/Src/freertos.c **** 
+  57:Core/Src/freertos.c **** void StartDefaultTask(void const * argument);
+  58:Core/Src/freertos.c **** 
+  59:Core/Src/freertos.c **** extern void MX_USB_DEVICE_Init(void);
+  60:Core/Src/freertos.c **** void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
+  61:Core/Src/freertos.c **** 
+  62:Core/Src/freertos.c **** /* GetIdleTaskMemory prototype (linked to static allocation support) */
+  63:Core/Src/freertos.c **** void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackType_t **ppxIdleTaskS
+  64:Core/Src/freertos.c **** 
+  65:Core/Src/freertos.c **** /* GetTimerTaskMemory prototype (linked to static allocation support) */
+  66:Core/Src/freertos.c **** void vApplicationGetTimerTaskMemory( StaticTask_t **ppxTimerTaskTCBBuffer, StackType_t **ppxTimerTa
+  67:Core/Src/freertos.c **** 
+  68:Core/Src/freertos.c **** /* Hook prototypes */
+  69:Core/Src/freertos.c **** void configureTimerForRunTimeStats(void);
+  70:Core/Src/freertos.c **** unsigned long getRunTimeCounterValue(void);
+  71:Core/Src/freertos.c **** 
+  72:Core/Src/freertos.c **** /* USER CODE BEGIN 1 */
+  73:Core/Src/freertos.c **** /* Functions needed when configGENERATE_RUN_TIME_STATS is on */
+  74:Core/Src/freertos.c **** __weak void configureTimerForRunTimeStats(void)
+  75:Core/Src/freertos.c **** {
+  76:Core/Src/freertos.c **** 
+  77:Core/Src/freertos.c **** }
+  78:Core/Src/freertos.c **** 
+  79:Core/Src/freertos.c **** __weak unsigned long getRunTimeCounterValue(void)
+  80:Core/Src/freertos.c **** {
+  81:Core/Src/freertos.c **** return 0;
+  82:Core/Src/freertos.c **** }
+  83:Core/Src/freertos.c **** /* USER CODE END 1 */
+  84:Core/Src/freertos.c **** 
+  85:Core/Src/freertos.c **** /* USER CODE BEGIN GET_IDLE_TASK_MEMORY */
+  86:Core/Src/freertos.c **** static StaticTask_t xIdleTaskTCBBuffer;
+  87:Core/Src/freertos.c **** static StackType_t xIdleStack[configMINIMAL_STACK_SIZE];
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 3
+
+
+  88:Core/Src/freertos.c **** 
+  89:Core/Src/freertos.c **** void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackType_t **ppxIdleTaskS
+  90:Core/Src/freertos.c **** {
+  91:Core/Src/freertos.c ****   *ppxIdleTaskTCBBuffer = &xIdleTaskTCBBuffer;
+  92:Core/Src/freertos.c ****   *ppxIdleTaskStackBuffer = &xIdleStack[0];
+  93:Core/Src/freertos.c ****   *pulIdleTaskStackSize = configMINIMAL_STACK_SIZE;
+  94:Core/Src/freertos.c ****   /* place for user code */
+  95:Core/Src/freertos.c **** }
+  96:Core/Src/freertos.c **** /* USER CODE END GET_IDLE_TASK_MEMORY */
+  97:Core/Src/freertos.c **** 
+  98:Core/Src/freertos.c **** /* USER CODE BEGIN GET_TIMER_TASK_MEMORY */
+  99:Core/Src/freertos.c **** static StaticTask_t xTimerTaskTCBBuffer;
+ 100:Core/Src/freertos.c **** static StackType_t xTimerStack[configTIMER_TASK_STACK_DEPTH];
+ 101:Core/Src/freertos.c **** 
+ 102:Core/Src/freertos.c **** void vApplicationGetTimerTaskMemory( StaticTask_t **ppxTimerTaskTCBBuffer, StackType_t **ppxTimerTa
+ 103:Core/Src/freertos.c **** {
+ 104:Core/Src/freertos.c ****   *ppxTimerTaskTCBBuffer = &xTimerTaskTCBBuffer;
+ 105:Core/Src/freertos.c ****   *ppxTimerTaskStackBuffer = &xTimerStack[0];
+ 106:Core/Src/freertos.c ****   *pulTimerTaskStackSize = configTIMER_TASK_STACK_DEPTH;
+ 107:Core/Src/freertos.c ****   /* place for user code */
+ 108:Core/Src/freertos.c **** }
+ 109:Core/Src/freertos.c **** /* USER CODE END GET_TIMER_TASK_MEMORY */
+ 110:Core/Src/freertos.c **** 
+ 111:Core/Src/freertos.c **** /**
+ 112:Core/Src/freertos.c ****   * @brief  FreeRTOS initialization
+ 113:Core/Src/freertos.c ****   * @param  None
+ 114:Core/Src/freertos.c ****   * @retval None
+ 115:Core/Src/freertos.c ****   */
+ 116:Core/Src/freertos.c **** void MX_FREERTOS_Init(void) {
+ 117:Core/Src/freertos.c ****   /* USER CODE BEGIN Init */
+ 118:Core/Src/freertos.c **** 
+ 119:Core/Src/freertos.c ****   /* USER CODE END Init */
+ 120:Core/Src/freertos.c **** 
+ 121:Core/Src/freertos.c ****   /* USER CODE BEGIN RTOS_MUTEX */
+ 122:Core/Src/freertos.c ****   /* add mutexes, ... */
+ 123:Core/Src/freertos.c ****   /* USER CODE END RTOS_MUTEX */
+ 124:Core/Src/freertos.c **** 
+ 125:Core/Src/freertos.c ****   /* USER CODE BEGIN RTOS_SEMAPHORES */
+ 126:Core/Src/freertos.c ****   /* add semaphores, ... */
+ 127:Core/Src/freertos.c ****   /* USER CODE END RTOS_SEMAPHORES */
+ 128:Core/Src/freertos.c **** 
+ 129:Core/Src/freertos.c ****   /* USER CODE BEGIN RTOS_TIMERS */
+ 130:Core/Src/freertos.c ****   /* start timers, add new ones, ... */
+ 131:Core/Src/freertos.c ****   /* USER CODE END RTOS_TIMERS */
+ 132:Core/Src/freertos.c **** 
+ 133:Core/Src/freertos.c ****   /* USER CODE BEGIN RTOS_QUEUES */
+ 134:Core/Src/freertos.c ****   /* add queues, ... */
+ 135:Core/Src/freertos.c ****   /* USER CODE END RTOS_QUEUES */
+ 136:Core/Src/freertos.c **** 
+ 137:Core/Src/freertos.c ****   /* Create the thread(s) */
+ 138:Core/Src/freertos.c ****   /* definition and creation of defaultTask */
+ 139:Core/Src/freertos.c ****   osThreadDef(defaultTask, StartDefaultTask, osPriorityNormal, 0, 128);
+ 140:Core/Src/freertos.c ****   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
+ 141:Core/Src/freertos.c **** 
+ 142:Core/Src/freertos.c ****   /* USER CODE BEGIN RTOS_THREADS */
+ 143:Core/Src/freertos.c ****   /* add threads, ... */
+ 144:Core/Src/freertos.c ****   /* USER CODE END RTOS_THREADS */
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 4
+
+
+ 145:Core/Src/freertos.c **** 
+ 146:Core/Src/freertos.c **** }
+ 147:Core/Src/freertos.c **** 
+ 148:Core/Src/freertos.c **** /* USER CODE BEGIN Header_StartDefaultTask */
+ 149:Core/Src/freertos.c **** /**
+ 150:Core/Src/freertos.c ****   * @brief  Function implementing the defaultTask thread.
+ 151:Core/Src/freertos.c ****   * @param  argument: Not used
+ 152:Core/Src/freertos.c ****   * @retval None
+ 153:Core/Src/freertos.c ****   */
+ 154:Core/Src/freertos.c **** /* USER CODE END Header_StartDefaultTask */
+ 155:Core/Src/freertos.c **** void StartDefaultTask(void const * argument)
+ 156:Core/Src/freertos.c **** {
+  29              		.loc 1 156 1 view -0
+  30              		.cfi_startproc
+  31              		@ Volatile: function does not return.
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 156 1 is_stmt 0 view .LVU1
+  35 0000 08B5     		push	{r3, lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 8
+  38              		.cfi_offset 3, -8
+  39              		.cfi_offset 14, -4
+ 157:Core/Src/freertos.c ****   /* init code for USB_DEVICE */
+ 158:Core/Src/freertos.c ****   MX_USB_DEVICE_Init();
+  40              		.loc 1 158 3 is_stmt 1 view .LVU2
+  41 0002 FFF7FEFF 		bl	MX_USB_DEVICE_Init
+  42              	.LVL1:
+  43              	.L2:
+ 159:Core/Src/freertos.c ****   /* USER CODE BEGIN StartDefaultTask */
+ 160:Core/Src/freertos.c ****   /* Infinite loop */
+ 161:Core/Src/freertos.c ****   for(;;)
+  44              		.loc 1 161 3 view .LVU3
+ 162:Core/Src/freertos.c ****   {
+ 163:Core/Src/freertos.c ****     osDelay(1);
+  45              		.loc 1 163 5 discriminator 1 view .LVU4
+  46 0006 0120     		movs	r0, #1
+  47 0008 FFF7FEFF 		bl	osDelay
+  48              	.LVL2:
+ 161:Core/Src/freertos.c ****   {
+  49              		.loc 1 161 3 view .LVU5
+  50 000c FBE7     		b	.L2
+  51              		.cfi_endproc
+  52              	.LFE360:
+  54              		.section	.text.configureTimerForRunTimeStats,"ax",%progbits
+  55              		.align	1
+  56              		.weak	configureTimerForRunTimeStats
+  57              		.syntax unified
+  58              		.thumb
+  59              		.thumb_func
+  61              	configureTimerForRunTimeStats:
+  62              	.LFB355:
+  75:Core/Src/freertos.c **** 
+  63              		.loc 1 75 1 view -0
+  64              		.cfi_startproc
+  65              		@ args = 0, pretend = 0, frame = 0
+  66              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 5
+
+
+  67              		@ link register save eliminated.
+  77:Core/Src/freertos.c **** 
+  68              		.loc 1 77 1 view .LVU7
+  69 0000 7047     		bx	lr
+  70              		.cfi_endproc
+  71              	.LFE355:
+  73              		.section	.text.getRunTimeCounterValue,"ax",%progbits
+  74              		.align	1
+  75              		.weak	getRunTimeCounterValue
+  76              		.syntax unified
+  77              		.thumb
+  78              		.thumb_func
+  80              	getRunTimeCounterValue:
+  81              	.LFB356:
+  80:Core/Src/freertos.c **** return 0;
+  82              		.loc 1 80 1 view -0
+  83              		.cfi_startproc
+  84              		@ args = 0, pretend = 0, frame = 0
+  85              		@ frame_needed = 0, uses_anonymous_args = 0
+  86              		@ link register save eliminated.
+  81:Core/Src/freertos.c **** }
+  87              		.loc 1 81 1 view .LVU9
+  82:Core/Src/freertos.c **** /* USER CODE END 1 */
+  88              		.loc 1 82 1 is_stmt 0 view .LVU10
+  89 0000 0020     		movs	r0, #0
+  90 0002 7047     		bx	lr
+  91              		.cfi_endproc
+  92              	.LFE356:
+  94              		.section	.text.vApplicationGetIdleTaskMemory,"ax",%progbits
+  95              		.align	1
+  96              		.global	vApplicationGetIdleTaskMemory
+  97              		.syntax unified
+  98              		.thumb
+  99              		.thumb_func
+ 101              	vApplicationGetIdleTaskMemory:
+ 102              	.LVL3:
+ 103              	.LFB357:
+  90:Core/Src/freertos.c ****   *ppxIdleTaskTCBBuffer = &xIdleTaskTCBBuffer;
+ 104              		.loc 1 90 1 is_stmt 1 view -0
+ 105              		.cfi_startproc
+ 106              		@ args = 0, pretend = 0, frame = 0
+ 107              		@ frame_needed = 0, uses_anonymous_args = 0
+ 108              		@ link register save eliminated.
+  91:Core/Src/freertos.c ****   *ppxIdleTaskStackBuffer = &xIdleStack[0];
+ 109              		.loc 1 91 3 view .LVU12
+  91:Core/Src/freertos.c ****   *ppxIdleTaskStackBuffer = &xIdleStack[0];
+ 110              		.loc 1 91 25 is_stmt 0 view .LVU13
+ 111 0000 034B     		ldr	r3, .L7
+ 112 0002 0360     		str	r3, [r0]
+  92:Core/Src/freertos.c ****   *pulIdleTaskStackSize = configMINIMAL_STACK_SIZE;
+ 113              		.loc 1 92 3 is_stmt 1 view .LVU14
+  92:Core/Src/freertos.c ****   *pulIdleTaskStackSize = configMINIMAL_STACK_SIZE;
+ 114              		.loc 1 92 27 is_stmt 0 view .LVU15
+ 115 0004 034B     		ldr	r3, .L7+4
+ 116 0006 0B60     		str	r3, [r1]
+  93:Core/Src/freertos.c ****   /* place for user code */
+ 117              		.loc 1 93 3 is_stmt 1 view .LVU16
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 6
+
+
+  93:Core/Src/freertos.c ****   /* place for user code */
+ 118              		.loc 1 93 25 is_stmt 0 view .LVU17
+ 119 0008 8023     		movs	r3, #128
+ 120 000a 1360     		str	r3, [r2]
+  95:Core/Src/freertos.c **** /* USER CODE END GET_IDLE_TASK_MEMORY */
+ 121              		.loc 1 95 1 view .LVU18
+ 122 000c 7047     		bx	lr
+ 123              	.L8:
+ 124 000e 00BF     		.align	2
+ 125              	.L7:
+ 126 0010 00000000 		.word	xIdleTaskTCBBuffer
+ 127 0014 00000000 		.word	xIdleStack
+ 128              		.cfi_endproc
+ 129              	.LFE357:
+ 131              		.section	.text.vApplicationGetTimerTaskMemory,"ax",%progbits
+ 132              		.align	1
+ 133              		.global	vApplicationGetTimerTaskMemory
+ 134              		.syntax unified
+ 135              		.thumb
+ 136              		.thumb_func
+ 138              	vApplicationGetTimerTaskMemory:
+ 139              	.LVL4:
+ 140              	.LFB358:
+ 103:Core/Src/freertos.c ****   *ppxTimerTaskTCBBuffer = &xTimerTaskTCBBuffer;
+ 141              		.loc 1 103 1 is_stmt 1 view -0
+ 142              		.cfi_startproc
+ 143              		@ args = 0, pretend = 0, frame = 0
+ 144              		@ frame_needed = 0, uses_anonymous_args = 0
+ 145              		@ link register save eliminated.
+ 104:Core/Src/freertos.c ****   *ppxTimerTaskStackBuffer = &xTimerStack[0];
+ 146              		.loc 1 104 3 view .LVU20
+ 104:Core/Src/freertos.c ****   *ppxTimerTaskStackBuffer = &xTimerStack[0];
+ 147              		.loc 1 104 26 is_stmt 0 view .LVU21
+ 148 0000 034B     		ldr	r3, .L10
+ 149 0002 0360     		str	r3, [r0]
+ 105:Core/Src/freertos.c ****   *pulTimerTaskStackSize = configTIMER_TASK_STACK_DEPTH;
+ 150              		.loc 1 105 3 is_stmt 1 view .LVU22
+ 105:Core/Src/freertos.c ****   *pulTimerTaskStackSize = configTIMER_TASK_STACK_DEPTH;
+ 151              		.loc 1 105 28 is_stmt 0 view .LVU23
+ 152 0004 034B     		ldr	r3, .L10+4
+ 153 0006 0B60     		str	r3, [r1]
+ 106:Core/Src/freertos.c ****   /* place for user code */
+ 154              		.loc 1 106 3 is_stmt 1 view .LVU24
+ 106:Core/Src/freertos.c ****   /* place for user code */
+ 155              		.loc 1 106 26 is_stmt 0 view .LVU25
+ 156 0008 4FF48073 		mov	r3, #256
+ 157 000c 1360     		str	r3, [r2]
+ 108:Core/Src/freertos.c **** /* USER CODE END GET_TIMER_TASK_MEMORY */
+ 158              		.loc 1 108 1 view .LVU26
+ 159 000e 7047     		bx	lr
+ 160              	.L11:
+ 161              		.align	2
+ 162              	.L10:
+ 163 0010 00000000 		.word	xTimerTaskTCBBuffer
+ 164 0014 00000000 		.word	xTimerStack
+ 165              		.cfi_endproc
+ 166              	.LFE358:
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 7
+
+
+ 168              		.section	.text.MX_FREERTOS_Init,"ax",%progbits
+ 169              		.align	1
+ 170              		.global	MX_FREERTOS_Init
+ 171              		.syntax unified
+ 172              		.thumb
+ 173              		.thumb_func
+ 175              	MX_FREERTOS_Init:
+ 176              	.LFB359:
+ 116:Core/Src/freertos.c ****   /* USER CODE BEGIN Init */
+ 177              		.loc 1 116 29 is_stmt 1 view -0
+ 178              		.cfi_startproc
+ 179              		@ args = 0, pretend = 0, frame = 32
+ 180              		@ frame_needed = 0, uses_anonymous_args = 0
+ 181 0000 10B5     		push	{r4, lr}
+ 182              	.LCFI1:
+ 183              		.cfi_def_cfa_offset 8
+ 184              		.cfi_offset 4, -8
+ 185              		.cfi_offset 14, -4
+ 186 0002 88B0     		sub	sp, sp, #32
+ 187              	.LCFI2:
+ 188              		.cfi_def_cfa_offset 40
+ 139:Core/Src/freertos.c ****   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
+ 189              		.loc 1 139 3 view .LVU28
+ 190 0004 0DF1040C 		add	ip, sp, #4
+ 191 0008 074C     		ldr	r4, .L14
+ 192 000a 0FCC     		ldmia	r4!, {r0, r1, r2, r3}
+ 193 000c ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 194 0010 94E80700 		ldm	r4, {r0, r1, r2}
+ 195 0014 8CE80700 		stm	ip, {r0, r1, r2}
+ 140:Core/Src/freertos.c **** 
+ 196              		.loc 1 140 3 view .LVU29
+ 140:Core/Src/freertos.c **** 
+ 197              		.loc 1 140 23 is_stmt 0 view .LVU30
+ 198 0018 0021     		movs	r1, #0
+ 199 001a 01A8     		add	r0, sp, #4
+ 200 001c FFF7FEFF 		bl	osThreadCreate
+ 201              	.LVL5:
+ 140:Core/Src/freertos.c **** 
+ 202              		.loc 1 140 21 discriminator 1 view .LVU31
+ 203 0020 024B     		ldr	r3, .L14+4
+ 204 0022 1860     		str	r0, [r3]
+ 146:Core/Src/freertos.c **** 
+ 205              		.loc 1 146 1 view .LVU32
+ 206 0024 08B0     		add	sp, sp, #32
+ 207              	.LCFI3:
+ 208              		.cfi_def_cfa_offset 8
+ 209              		@ sp needed
+ 210 0026 10BD     		pop	{r4, pc}
+ 211              	.L15:
+ 212              		.align	2
+ 213              	.L14:
+ 214 0028 00000000 		.word	.LANCHOR0
+ 215 002c 00000000 		.word	defaultTaskHandle
+ 216              		.cfi_endproc
+ 217              	.LFE359:
+ 219              		.section	.rodata.str1.4,"aMS",%progbits,1
+ 220              		.align	2
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 8
+
+
+ 221              	.LC0:
+ 222 0000 64656661 		.ascii	"defaultTask\000"
+ 222      756C7454 
+ 222      61736B00 
+ 223              		.section	.bss.xTimerStack,"aw",%nobits
+ 224              		.align	2
+ 227              	xTimerStack:
+ 228 0000 00000000 		.space	1024
+ 228      00000000 
+ 228      00000000 
+ 228      00000000 
+ 228      00000000 
+ 229              		.section	.bss.xTimerTaskTCBBuffer,"aw",%nobits
+ 230              		.align	2
+ 233              	xTimerTaskTCBBuffer:
+ 234 0000 00000000 		.space	96
+ 234      00000000 
+ 234      00000000 
+ 234      00000000 
+ 234      00000000 
+ 235              		.section	.bss.xIdleStack,"aw",%nobits
+ 236              		.align	2
+ 239              	xIdleStack:
+ 240 0000 00000000 		.space	512
+ 240      00000000 
+ 240      00000000 
+ 240      00000000 
+ 240      00000000 
+ 241              		.section	.bss.xIdleTaskTCBBuffer,"aw",%nobits
+ 242              		.align	2
+ 245              	xIdleTaskTCBBuffer:
+ 246 0000 00000000 		.space	96
+ 246      00000000 
+ 246      00000000 
+ 246      00000000 
+ 246      00000000 
+ 247              		.global	defaultTaskHandle
+ 248              		.section	.bss.defaultTaskHandle,"aw",%nobits
+ 249              		.align	2
+ 252              	defaultTaskHandle:
+ 253 0000 00000000 		.space	4
+ 254              		.section	.rodata
+ 255              		.align	2
+ 256              		.set	.LANCHOR0,. + 0
+ 257              	.LC2:
+ 258 0000 00000000 		.word	.LC0
+ 259 0004 00000000 		.word	StartDefaultTask
+ 260 0008 0000     		.short	0
+ 261 000a 0000     		.space	2
+ 262 000c 00000000 		.word	0
+ 263 0010 80000000 		.word	128
+ 264 0014 00000000 		.word	0
+ 265 0018 00000000 		.word	0
+ 266              		.text
+ 267              	.Letext0:
+ 268              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 269              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 9
+
+
+ 270              		.file 4 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h"
+ 271              		.file 5 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
+ 272              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/include/task.h"
+ 273              		.file 7 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ARM GAS  C:\WINDOWS\ccDurK4Q.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 freertos.c
+C:\WINDOWS\ccDurK4Q.s:20     .text.StartDefaultTask:00000000 $t
+C:\WINDOWS\ccDurK4Q.s:26     .text.StartDefaultTask:00000000 StartDefaultTask
+C:\WINDOWS\ccDurK4Q.s:55     .text.configureTimerForRunTimeStats:00000000 $t
+C:\WINDOWS\ccDurK4Q.s:61     .text.configureTimerForRunTimeStats:00000000 configureTimerForRunTimeStats
+C:\WINDOWS\ccDurK4Q.s:74     .text.getRunTimeCounterValue:00000000 $t
+C:\WINDOWS\ccDurK4Q.s:80     .text.getRunTimeCounterValue:00000000 getRunTimeCounterValue
+C:\WINDOWS\ccDurK4Q.s:95     .text.vApplicationGetIdleTaskMemory:00000000 $t
+C:\WINDOWS\ccDurK4Q.s:101    .text.vApplicationGetIdleTaskMemory:00000000 vApplicationGetIdleTaskMemory
+C:\WINDOWS\ccDurK4Q.s:126    .text.vApplicationGetIdleTaskMemory:00000010 $d
+C:\WINDOWS\ccDurK4Q.s:245    .bss.xIdleTaskTCBBuffer:00000000 xIdleTaskTCBBuffer
+C:\WINDOWS\ccDurK4Q.s:239    .bss.xIdleStack:00000000 xIdleStack
+C:\WINDOWS\ccDurK4Q.s:132    .text.vApplicationGetTimerTaskMemory:00000000 $t
+C:\WINDOWS\ccDurK4Q.s:138    .text.vApplicationGetTimerTaskMemory:00000000 vApplicationGetTimerTaskMemory
+C:\WINDOWS\ccDurK4Q.s:163    .text.vApplicationGetTimerTaskMemory:00000010 $d
+C:\WINDOWS\ccDurK4Q.s:233    .bss.xTimerTaskTCBBuffer:00000000 xTimerTaskTCBBuffer
+C:\WINDOWS\ccDurK4Q.s:227    .bss.xTimerStack:00000000 xTimerStack
+C:\WINDOWS\ccDurK4Q.s:169    .text.MX_FREERTOS_Init:00000000 $t
+C:\WINDOWS\ccDurK4Q.s:175    .text.MX_FREERTOS_Init:00000000 MX_FREERTOS_Init
+C:\WINDOWS\ccDurK4Q.s:214    .text.MX_FREERTOS_Init:00000028 $d
+C:\WINDOWS\ccDurK4Q.s:252    .bss.defaultTaskHandle:00000000 defaultTaskHandle
+C:\WINDOWS\ccDurK4Q.s:220    .rodata.str1.4:00000000 $d
+C:\WINDOWS\ccDurK4Q.s:224    .bss.xTimerStack:00000000 $d
+C:\WINDOWS\ccDurK4Q.s:230    .bss.xTimerTaskTCBBuffer:00000000 $d
+C:\WINDOWS\ccDurK4Q.s:236    .bss.xIdleStack:00000000 $d
+C:\WINDOWS\ccDurK4Q.s:242    .bss.xIdleTaskTCBBuffer:00000000 $d
+C:\WINDOWS\ccDurK4Q.s:249    .bss.defaultTaskHandle:00000000 $d
+C:\WINDOWS\ccDurK4Q.s:255    .rodata:00000000 $d
+
+UNDEFINED SYMBOLS
+MX_USB_DEVICE_Init
+osDelay
+osThreadCreate

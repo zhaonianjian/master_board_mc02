@@ -1,0 +1,306 @@
+ARM GAS  C:\WINDOWS\ccneA6Tb.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"fsm.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/fsm/fsm.c"
+  19              		.section	.text.FsmRegist,"ax",%progbits
+  20              		.align	1
+  21              		.global	FsmRegist
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	FsmRegist:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:modules/fsm/fsm.c **** /**
+   2:modules/fsm/fsm.c ****  * @file fsm.c/h
+   3:modules/fsm/fsm.c ****  * @author 何清华
+   4:modules/fsm/fsm.c ****  * @brief 有限状态机实现函数
+   5:modules/fsm/fsm.c ****  * @version 1.0
+   6:modules/fsm/fsm.c ****  * @date 2022-03-05
+   7:modules/fsm/fsm.c ****  *
+   8:modules/fsm/fsm.c ****  * @copyright Copyright (c) 2022 SPR
+   9:modules/fsm/fsm.c ****  *
+  10:modules/fsm/fsm.c ****  */
+  11:modules/fsm/fsm.c **** 
+  12:modules/fsm/fsm.c **** #include "fsm.h"
+  13:modules/fsm/fsm.c **** #include <stddef.h>
+  14:modules/fsm/fsm.c **** 
+  15:modules/fsm/fsm.c **** /**
+  16:modules/fsm/fsm.c ****  * @brief           状态机注册
+  17:modules/fsm/fsm.c ****  * @param[out]      pFsm:   状态机数据结构体指针
+  18:modules/fsm/fsm.c ****  * @param[in]       pTable: 状态机表指针
+  19:modules/fsm/fsm.c ****  */
+  20:modules/fsm/fsm.c **** 
+  21:modules/fsm/fsm.c **** void FsmRegist(FSM_t *pFsm, FsmTable_t *pTable)
+  22:modules/fsm/fsm.c **** {
+  29              		.loc 1 22 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  23:modules/fsm/fsm.c ****     pFsm->pFsmTable = pTable;
+  34              		.loc 1 23 5 view .LVU1
+  35              		.loc 1 23 21 is_stmt 0 view .LVU2
+ARM GAS  C:\WINDOWS\ccneA6Tb.s 			page 2
+
+
+  36 0000 4160     		str	r1, [r0, #4]
+  24:modules/fsm/fsm.c **** }
+  37              		.loc 1 24 1 view .LVU3
+  38 0002 7047     		bx	lr
+  39              		.cfi_endproc
+  40              	.LFE0:
+  42              		.section	.text.FsmStateTransfer,"ax",%progbits
+  43              		.align	1
+  44              		.global	FsmStateTransfer
+  45              		.syntax unified
+  46              		.thumb
+  47              		.thumb_func
+  49              	FsmStateTransfer:
+  50              	.LVL1:
+  51              	.LFB1:
+  25:modules/fsm/fsm.c **** 
+  26:modules/fsm/fsm.c **** 
+  27:modules/fsm/fsm.c **** /**
+  28:modules/fsm/fsm.c ****  * @brief           状态迁移
+  29:modules/fsm/fsm.c ****  * @param[out]      pFsm:   状态机数据结构体指针
+  30:modules/fsm/fsm.c ****  * @param[in]       state:  状态
+  31:modules/fsm/fsm.c ****  */
+  32:modules/fsm/fsm.c **** void FsmStateTransfer(FSM_t *pFsm, int state)
+  33:modules/fsm/fsm.c **** {
+  52              		.loc 1 33 1 is_stmt 1 view -0
+  53              		.cfi_startproc
+  54              		@ args = 0, pretend = 0, frame = 0
+  55              		@ frame_needed = 0, uses_anonymous_args = 0
+  56              		@ link register save eliminated.
+  34:modules/fsm/fsm.c ****     pFsm->transfer_flag = 0;
+  57              		.loc 1 34 5 view .LVU5
+  58              		.loc 1 34 25 is_stmt 0 view .LVU6
+  59 0000 0023     		movs	r3, #0
+  60 0002 C360     		str	r3, [r0, #12]
+  35:modules/fsm/fsm.c ****     pFsm->curState = state;
+  61              		.loc 1 35 5 is_stmt 1 view .LVU7
+  62              		.loc 1 35 20 is_stmt 0 view .LVU8
+  63 0004 0160     		str	r1, [r0]
+  36:modules/fsm/fsm.c **** }
+  64              		.loc 1 36 1 view .LVU9
+  65 0006 7047     		bx	lr
+  66              		.cfi_endproc
+  67              	.LFE1:
+  69              		.section	.text.FsmEventHandle,"ax",%progbits
+  70              		.align	1
+  71              		.global	FsmEventHandle
+  72              		.syntax unified
+  73              		.thumb
+  74              		.thumb_func
+  76              	FsmEventHandle:
+  77              	.LVL2:
+  78              	.LFB2:
+  37:modules/fsm/fsm.c **** 
+  38:modules/fsm/fsm.c **** /**
+  39:modules/fsm/fsm.c ****  * @brief           事件处理
+  40:modules/fsm/fsm.c ****  * @param[out]      pFsm:   状态机数据结构体指针
+  41:modules/fsm/fsm.c ****  * @param[in]       event:  事件
+ARM GAS  C:\WINDOWS\ccneA6Tb.s 			page 3
+
+
+  42:modules/fsm/fsm.c ****  */
+  43:modules/fsm/fsm.c **** void FsmEventHandle(FSM_t *pFsm, int event)
+  44:modules/fsm/fsm.c **** {
+  79              		.loc 1 44 1 is_stmt 1 view -0
+  80              		.cfi_startproc
+  81              		@ args = 0, pretend = 0, frame = 0
+  82              		@ frame_needed = 0, uses_anonymous_args = 0
+  83              		.loc 1 44 1 is_stmt 0 view .LVU11
+  84 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+  85              	.LCFI0:
+  86              		.cfi_def_cfa_offset 24
+  87              		.cfi_offset 3, -24
+  88              		.cfi_offset 4, -20
+  89              		.cfi_offset 5, -16
+  90              		.cfi_offset 6, -12
+  91              		.cfi_offset 7, -8
+  92              		.cfi_offset 14, -4
+  93 0002 0546     		mov	r5, r0
+  45:modules/fsm/fsm.c ****     FsmTable_t *pActTable = pFsm->pFsmTable;
+  94              		.loc 1 45 5 is_stmt 1 view .LVU12
+  95              		.loc 1 45 17 is_stmt 0 view .LVU13
+  96 0004 4468     		ldr	r4, [r0, #4]
+  97              	.LVL3:
+  46:modules/fsm/fsm.c ****     void (*eventActFun)() = NULL;           // 事件动作函数指针初始化为空
+  98              		.loc 1 46 5 is_stmt 1 view .LVU14
+  47:modules/fsm/fsm.c ****     int NextState;
+  99              		.loc 1 47 5 view .LVU15
+  48:modules/fsm/fsm.c ****     int CurState = pFsm->curState;
+ 100              		.loc 1 48 5 view .LVU16
+ 101              		.loc 1 48 9 is_stmt 0 view .LVU17
+ 102 0006 D0F800E0 		ldr	lr, [r0]
+ 103              	.LVL4:
+  49:modules/fsm/fsm.c ****     int g_max_num = pFsm->size;
+ 104              		.loc 1 49 5 is_stmt 1 view .LVU18
+ 105              		.loc 1 49 9 is_stmt 0 view .LVU19
+ 106 000a 8068     		ldr	r0, [r0, #8]
+ 107              	.LVL5:
+  50:modules/fsm/fsm.c ****     int flag = 0;                           // 标识是否满足条件
+ 108              		.loc 1 50 5 is_stmt 1 view .LVU20
+  51:modules/fsm/fsm.c ****     int Transfer_flag;
+ 109              		.loc 1 51 5 view .LVU21
+  52:modules/fsm/fsm.c ****     int i;
+ 110              		.loc 1 52 5 view .LVU22
+  53:modules/fsm/fsm.c **** 
+  54:modules/fsm/fsm.c ****     /* 获取当前动作函数 */
+  55:modules/fsm/fsm.c ****     for (i = 0; i < g_max_num; i++)
+ 111              		.loc 1 55 5 view .LVU23
+ 112              		.loc 1 55 12 is_stmt 0 view .LVU24
+ 113 000c 0023     		movs	r3, #0
+ 114              		.loc 1 55 5 view .LVU25
+ 115 000e 00E0     		b	.L4
+ 116              	.LVL6:
+ 117              	.L5:
+ 118              		.loc 1 55 33 is_stmt 1 discriminator 2 view .LVU26
+ 119 0010 0133     		adds	r3, r3, #1
+ 120              	.LVL7:
+ 121              	.L4:
+ARM GAS  C:\WINDOWS\ccneA6Tb.s 			page 4
+
+
+ 122              		.loc 1 55 19 discriminator 1 view .LVU27
+ 123 0012 8342     		cmp	r3, r0
+ 124 0014 0EDA     		bge	.L11
+  56:modules/fsm/fsm.c ****     {
+  57:modules/fsm/fsm.c ****         // 在当前的状态下，接收到指定的事件后，才获取执行事件动作函数
+  58:modules/fsm/fsm.c ****         if (event == pActTable[i].event && CurState == pActTable[i].CurState)
+ 125              		.loc 1 58 9 view .LVU28
+ 126              		.loc 1 58 31 is_stmt 0 view .LVU29
+ 127 0016 4FEA031C 		lsl	ip, r3, #4
+ 128 001a 04EB0312 		add	r2, r4, r3, lsl #4
+ 129              		.loc 1 58 12 view .LVU30
+ 130 001e 5768     		ldr	r7, [r2, #4]
+ 131 0020 8F42     		cmp	r7, r1
+ 132 0022 F5D1     		bne	.L5
+ 133              		.loc 1 58 68 discriminator 1 view .LVU31
+ 134 0024 54F80C70 		ldr	r7, [r4, ip]
+ 135              		.loc 1 58 41 discriminator 1 view .LVU32
+ 136 0028 7745     		cmp	r7, lr
+ 137 002a F1D1     		bne	.L5
+  59:modules/fsm/fsm.c ****         {
+  60:modules/fsm/fsm.c ****             flag = 1; // 置位，表示满足条件，已获取新的事件动作函数
+ 138              		.loc 1 60 13 is_stmt 1 view .LVU33
+ 139              	.LVL8:
+  61:modules/fsm/fsm.c ****             eventActFun = pActTable[i].eventActFun;
+ 140              		.loc 1 61 13 view .LVU34
+ 141              		.loc 1 61 25 is_stmt 0 view .LVU35
+ 142 002c D168     		ldr	r1, [r2, #12]
+ 143              	.LVL9:
+  62:modules/fsm/fsm.c ****             NextState = pActTable[i].NextState;
+ 144              		.loc 1 62 13 is_stmt 1 view .LVU36
+ 145              		.loc 1 62 23 is_stmt 0 view .LVU37
+ 146 002e 9668     		ldr	r6, [r2, #8]
+ 147              	.LVL10:
+  63:modules/fsm/fsm.c ****             break;
+ 148              		.loc 1 63 13 is_stmt 1 view .LVU38
+  60:modules/fsm/fsm.c ****             eventActFun = pActTable[i].eventActFun;
+ 149              		.loc 1 60 18 is_stmt 0 view .LVU39
+ 150 0030 0123     		movs	r3, #1
+ 151              	.LVL11:
+ 152              		.loc 1 63 13 view .LVU40
+ 153 0032 01E0     		b	.L6
+ 154              	.LVL12:
+ 155              	.L11:
+  50:modules/fsm/fsm.c ****     int Transfer_flag;
+ 156              		.loc 1 50 9 view .LVU41
+ 157 0034 0023     		movs	r3, #0
+ 158              	.LVL13:
+  46:modules/fsm/fsm.c ****     int NextState;
+ 159              		.loc 1 46 12 view .LVU42
+ 160 0036 1946     		mov	r1, r3
+ 161              	.LVL14:
+ 162              	.L6:
+  64:modules/fsm/fsm.c ****         }
+  65:modules/fsm/fsm.c ****     }
+  66:modules/fsm/fsm.c **** 
+  67:modules/fsm/fsm.c ****     if (flag) // 若获取到了新的事件动作函数
+ 163              		.loc 1 67 5 is_stmt 1 view .LVU43
+ARM GAS  C:\WINDOWS\ccneA6Tb.s 			page 5
+
+
+ 164              		.loc 1 67 8 is_stmt 0 view .LVU44
+ 165 0038 23B1     		cbz	r3, .L3
+  68:modules/fsm/fsm.c ****     {
+  69:modules/fsm/fsm.c ****         if (eventActFun)    // 动作执行，判断函数指针是否为空
+ 166              		.loc 1 69 9 is_stmt 1 view .LVU45
+ 167              		.loc 1 69 12 is_stmt 0 view .LVU46
+ 168 003a 01B1     		cbz	r1, .L9
+  70:modules/fsm/fsm.c ****         {
+  71:modules/fsm/fsm.c ****             eventActFun();
+ 169              		.loc 1 71 13 is_stmt 1 view .LVU47
+ 170 003c 8847     		blx	r1
+ 171              	.LVL15:
+ 172              	.L9:
+  72:modules/fsm/fsm.c ****         }
+  73:modules/fsm/fsm.c **** 
+  74:modules/fsm/fsm.c ****         Transfer_flag = pFsm->transfer_flag; // 若当前状态结束，则在eventActFun()中进�
+ 173              		.loc 1 74 9 view .LVU48
+ 174              		.loc 1 74 23 is_stmt 0 view .LVU49
+ 175 003e EB68     		ldr	r3, [r5, #12]
+ 176              	.LVL16:
+  75:modules/fsm/fsm.c **** 
+  76:modules/fsm/fsm.c ****         if (Transfer_flag == 1) // 根据标志位，进行状态转换
+ 177              		.loc 1 76 9 is_stmt 1 view .LVU50
+ 178              		.loc 1 76 12 is_stmt 0 view .LVU51
+ 179 0040 012B     		cmp	r3, #1
+ 180 0042 00D0     		beq	.L12
+ 181              	.LVL17:
+ 182              	.L3:
+  77:modules/fsm/fsm.c ****         {
+  78:modules/fsm/fsm.c ****             FsmStateTransfer(pFsm, NextState);
+  79:modules/fsm/fsm.c ****         }
+  80:modules/fsm/fsm.c ****     }
+  81:modules/fsm/fsm.c **** }
+ 183              		.loc 1 81 1 view .LVU52
+ 184 0044 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 185              	.LVL18:
+ 186              	.L12:
+  78:modules/fsm/fsm.c ****         }
+ 187              		.loc 1 78 13 is_stmt 1 view .LVU53
+ 188 0046 3146     		mov	r1, r6
+ 189 0048 2846     		mov	r0, r5
+ 190 004a FFF7FEFF 		bl	FsmStateTransfer
+ 191              	.LVL19:
+ 192              		.loc 1 81 1 is_stmt 0 view .LVU54
+ 193 004e F9E7     		b	.L3
+ 194              		.cfi_endproc
+ 195              	.LFE2:
+ 197              		.text
+ 198              	.Letext0:
+ 199              		.file 2 "modules/fsm/fsm.h"
+ARM GAS  C:\WINDOWS\ccneA6Tb.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 fsm.c
+C:\WINDOWS\ccneA6Tb.s:20     .text.FsmRegist:00000000 $t
+C:\WINDOWS\ccneA6Tb.s:26     .text.FsmRegist:00000000 FsmRegist
+C:\WINDOWS\ccneA6Tb.s:43     .text.FsmStateTransfer:00000000 $t
+C:\WINDOWS\ccneA6Tb.s:49     .text.FsmStateTransfer:00000000 FsmStateTransfer
+C:\WINDOWS\ccneA6Tb.s:70     .text.FsmEventHandle:00000000 $t
+C:\WINDOWS\ccneA6Tb.s:76     .text.FsmEventHandle:00000000 FsmEventHandle
+
+NO UNDEFINED SYMBOLS

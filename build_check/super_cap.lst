@@ -1,0 +1,301 @@
+ARM GAS  C:\WINDOWS\ccX9DBYL.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"super_cap.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/super_cap/super_cap.c"
+  19              		.section	.text.SuperCapRxCallback,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	SuperCapRxCallback:
+  26              	.LVL0:
+  27              	.LFB350:
+   1:modules/super_cap/super_cap.c **** /*
+   2:modules/super_cap/super_cap.c ****  * @Descripttion:
+   3:modules/super_cap/super_cap.c ****  * @version:
+   4:modules/super_cap/super_cap.c ****  * @Author: Chenfu
+   5:modules/super_cap/super_cap.c ****  * @Date: 2022-12-02 21:32:47
+   6:modules/super_cap/super_cap.c ****  * @LastEditTime: 2022-12-05 15:29:49
+   7:modules/super_cap/super_cap.c ****  */
+   8:modules/super_cap/super_cap.c **** #include "super_cap.h"
+   9:modules/super_cap/super_cap.c **** #include "memory.h"
+  10:modules/super_cap/super_cap.c **** #include "stdlib.h"
+  11:modules/super_cap/super_cap.c **** 
+  12:modules/super_cap/super_cap.c **** static SuperCapInstance *super_cap_instance = NULL; // 可以由app保存此指针
+  13:modules/super_cap/super_cap.c **** 
+  14:modules/super_cap/super_cap.c **** static void SuperCapRxCallback(CANInstance *_instance)
+  15:modules/super_cap/super_cap.c **** {
+  28              		.loc 1 15 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+  16:modules/super_cap/super_cap.c ****     uint8_t *rxbuff;
+  33              		.loc 1 16 5 view .LVU1
+  17:modules/super_cap/super_cap.c ****     SuperCap_Msg_s *Msg;
+  34              		.loc 1 17 5 view .LVU2
+  18:modules/super_cap/super_cap.c ****     rxbuff = _instance->rx_buff;
+  35              		.loc 1 18 5 view .LVU3
+  19:modules/super_cap/super_cap.c ****     Msg = &super_cap_instance->cap_msg;
+  36              		.loc 1 19 5 view .LVU4
+  37              		.loc 1 19 30 is_stmt 0 view .LVU5
+  38 0000 0B4B     		ldr	r3, .L2
+  39 0002 1B68     		ldr	r3, [r3]
+ARM GAS  C:\WINDOWS\ccX9DBYL.s 			page 2
+
+
+  40              	.LVL1:
+  20:modules/super_cap/super_cap.c ****     Msg->vol = (uint16_t)(rxbuff[0] << 8 | rxbuff[1]);
+  41              		.loc 1 20 5 is_stmt 1 view .LVU6
+  42              		.loc 1 20 33 is_stmt 0 view .LVU7
+  43 0004 90F83810 		ldrb	r1, [r0, #56]	@ zero_extendqisi2
+  44              		.loc 1 20 50 view .LVU8
+  45 0008 90F83920 		ldrb	r2, [r0, #57]	@ zero_extendqisi2
+  46              		.loc 1 20 16 view .LVU9
+  47 000c 42EA0122 		orr	r2, r2, r1, lsl #8
+  48              		.loc 1 20 14 view .LVU10
+  49 0010 9A80     		strh	r2, [r3, #4]	@ unaligned
+  21:modules/super_cap/super_cap.c ****     Msg->current = (uint16_t)(rxbuff[2] << 8 | rxbuff[3]);
+  50              		.loc 1 21 5 is_stmt 1 view .LVU11
+  51              		.loc 1 21 37 is_stmt 0 view .LVU12
+  52 0012 90F83A10 		ldrb	r1, [r0, #58]	@ zero_extendqisi2
+  53              		.loc 1 21 54 view .LVU13
+  54 0016 90F83B20 		ldrb	r2, [r0, #59]	@ zero_extendqisi2
+  55              		.loc 1 21 20 view .LVU14
+  56 001a 42EA0122 		orr	r2, r2, r1, lsl #8
+  57              		.loc 1 21 18 view .LVU15
+  58 001e DA80     		strh	r2, [r3, #6]	@ unaligned
+  22:modules/super_cap/super_cap.c ****     Msg->power = (uint16_t)(rxbuff[4] << 8 | rxbuff[5]);
+  59              		.loc 1 22 5 is_stmt 1 view .LVU16
+  60              		.loc 1 22 35 is_stmt 0 view .LVU17
+  61 0020 90F83C10 		ldrb	r1, [r0, #60]	@ zero_extendqisi2
+  62              		.loc 1 22 52 view .LVU18
+  63 0024 90F83D20 		ldrb	r2, [r0, #61]	@ zero_extendqisi2
+  64              		.loc 1 22 18 view .LVU19
+  65 0028 42EA0122 		orr	r2, r2, r1, lsl #8
+  66              		.loc 1 22 16 view .LVU20
+  67 002c 1A81     		strh	r2, [r3, #8]	@ unaligned
+  23:modules/super_cap/super_cap.c **** }
+  68              		.loc 1 23 1 view .LVU21
+  69 002e 7047     		bx	lr
+  70              	.L3:
+  71              		.align	2
+  72              	.L2:
+  73 0030 00000000 		.word	super_cap_instance
+  74              		.cfi_endproc
+  75              	.LFE350:
+  77              		.section	.text.SuperCapInit,"ax",%progbits
+  78              		.align	1
+  79              		.global	SuperCapInit
+  80              		.syntax unified
+  81              		.thumb
+  82              		.thumb_func
+  84              	SuperCapInit:
+  85              	.LVL2:
+  86              	.LFB351:
+  24:modules/super_cap/super_cap.c **** 
+  25:modules/super_cap/super_cap.c **** SuperCapInstance *SuperCapInit(SuperCap_Init_Config_s *supercap_config)
+  26:modules/super_cap/super_cap.c **** {
+  87              		.loc 1 26 1 is_stmt 1 view -0
+  88              		.cfi_startproc
+  89              		@ args = 0, pretend = 0, frame = 0
+  90              		@ frame_needed = 0, uses_anonymous_args = 0
+  91              		.loc 1 26 1 is_stmt 0 view .LVU23
+ARM GAS  C:\WINDOWS\ccX9DBYL.s 			page 3
+
+
+  92 0000 70B5     		push	{r4, r5, r6, lr}
+  93              	.LCFI0:
+  94              		.cfi_def_cfa_offset 16
+  95              		.cfi_offset 4, -16
+  96              		.cfi_offset 5, -12
+  97              		.cfi_offset 6, -8
+  98              		.cfi_offset 14, -4
+  99 0002 0546     		mov	r5, r0
+  27:modules/super_cap/super_cap.c ****     super_cap_instance = (SuperCapInstance *)malloc(sizeof(SuperCapInstance));
+ 100              		.loc 1 27 5 is_stmt 1 view .LVU24
+ 101              		.loc 1 27 46 is_stmt 0 view .LVU25
+ 102 0004 0C20     		movs	r0, #12
+ 103              	.LVL3:
+ 104              		.loc 1 27 46 view .LVU26
+ 105 0006 FFF7FEFF 		bl	malloc
+ 106              	.LVL4:
+ 107 000a 0446     		mov	r4, r0
+ 108              		.loc 1 27 24 discriminator 1 view .LVU27
+ 109 000c 064E     		ldr	r6, .L6
+ 110 000e 3060     		str	r0, [r6]
+  28:modules/super_cap/super_cap.c ****     memset(super_cap_instance, 0, sizeof(SuperCapInstance));
+ 111              		.loc 1 28 5 is_stmt 1 view .LVU28
+ 112 0010 0023     		movs	r3, #0
+ 113 0012 0360     		str	r3, [r0]	@ unaligned
+ 114 0014 4360     		str	r3, [r0, #4]	@ unaligned
+ 115 0016 8360     		str	r3, [r0, #8]	@ unaligned
+  29:modules/super_cap/super_cap.c ****     
+  30:modules/super_cap/super_cap.c ****     supercap_config->can_config.can_module_callback = SuperCapRxCallback;
+ 116              		.loc 1 30 5 view .LVU29
+ 117              		.loc 1 30 53 is_stmt 0 view .LVU30
+ 118 0018 044B     		ldr	r3, .L6+4
+ 119 001a 6B61     		str	r3, [r5, #20]
+  31:modules/super_cap/super_cap.c ****     super_cap_instance->can_ins = CANRegister(&supercap_config->can_config);
+ 120              		.loc 1 31 5 is_stmt 1 view .LVU31
+ 121              		.loc 1 31 35 is_stmt 0 view .LVU32
+ 122 001c 2846     		mov	r0, r5
+ 123 001e FFF7FEFF 		bl	CANRegister
+ 124              	.LVL5:
+ 125              		.loc 1 31 33 discriminator 1 view .LVU33
+ 126 0022 2060     		str	r0, [r4]
+  32:modules/super_cap/super_cap.c ****     return super_cap_instance;
+ 127              		.loc 1 32 5 is_stmt 1 view .LVU34
+  33:modules/super_cap/super_cap.c **** }
+ 128              		.loc 1 33 1 is_stmt 0 view .LVU35
+ 129 0024 3068     		ldr	r0, [r6]
+ 130 0026 70BD     		pop	{r4, r5, r6, pc}
+ 131              	.LVL6:
+ 132              	.L7:
+ 133              		.loc 1 33 1 view .LVU36
+ 134              		.align	2
+ 135              	.L6:
+ 136 0028 00000000 		.word	super_cap_instance
+ 137 002c 00000000 		.word	SuperCapRxCallback
+ 138              		.cfi_endproc
+ 139              	.LFE351:
+ 141              		.section	.text.SuperCapSend,"ax",%progbits
+ 142              		.align	1
+ARM GAS  C:\WINDOWS\ccX9DBYL.s 			page 4
+
+
+ 143              		.global	SuperCapSend
+ 144              		.syntax unified
+ 145              		.thumb
+ 146              		.thumb_func
+ 148              	SuperCapSend:
+ 149              	.LVL7:
+ 150              	.LFB352:
+  34:modules/super_cap/super_cap.c **** 
+  35:modules/super_cap/super_cap.c **** void SuperCapSend(SuperCapInstance *instance, uint8_t *data)
+  36:modules/super_cap/super_cap.c **** {
+ 151              		.loc 1 36 1 is_stmt 1 view -0
+ 152              		.cfi_startproc
+ 153              		@ args = 0, pretend = 0, frame = 0
+ 154              		@ frame_needed = 0, uses_anonymous_args = 0
+ 155              		.loc 1 36 1 is_stmt 0 view .LVU38
+ 156 0000 08B5     		push	{r3, lr}
+ 157              	.LCFI1:
+ 158              		.cfi_def_cfa_offset 8
+ 159              		.cfi_offset 3, -8
+ 160              		.cfi_offset 14, -4
+  37:modules/super_cap/super_cap.c ****     memcpy(instance->can_ins->tx_buff, data, 8);
+ 161              		.loc 1 37 5 is_stmt 1 view .LVU39
+ 162              		.loc 1 37 20 is_stmt 0 view .LVU40
+ 163 0002 0368     		ldr	r3, [r0]
+ 164              		.loc 1 37 5 view .LVU41
+ 165 0004 D1F800C0 		ldr	ip, [r1]	@ unaligned
+ 166 0008 4A68     		ldr	r2, [r1, #4]	@ unaligned
+ 167 000a C3F830C0 		str	ip, [r3, #48]	@ unaligned
+ 168 000e 5A63     		str	r2, [r3, #52]	@ unaligned
+  38:modules/super_cap/super_cap.c ****     CANTransmit(instance->can_ins,1);
+ 169              		.loc 1 38 5 is_stmt 1 view .LVU42
+ 170 0010 B7EE000A 		vmov.f32	s0, #1.0e+0
+ 171 0014 0068     		ldr	r0, [r0]
+ 172              	.LVL8:
+ 173              		.loc 1 38 5 is_stmt 0 view .LVU43
+ 174 0016 FFF7FEFF 		bl	CANTransmit
+ 175              	.LVL9:
+  39:modules/super_cap/super_cap.c **** }
+ 176              		.loc 1 39 1 view .LVU44
+ 177 001a 08BD     		pop	{r3, pc}
+ 178              		.cfi_endproc
+ 179              	.LFE352:
+ 181              		.section	.text.SuperCapGet,"ax",%progbits
+ 182              		.align	1
+ 183              		.global	SuperCapGet
+ 184              		.syntax unified
+ 185              		.thumb
+ 186              		.thumb_func
+ 188              	SuperCapGet:
+ 189              	.LVL10:
+ 190              	.LFB353:
+  40:modules/super_cap/super_cap.c **** 
+  41:modules/super_cap/super_cap.c **** SuperCap_Msg_s SuperCapGet(SuperCapInstance *instance)
+  42:modules/super_cap/super_cap.c **** {
+ 191              		.loc 1 42 1 is_stmt 1 view -0
+ 192              		.cfi_startproc
+ 193              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\WINDOWS\ccX9DBYL.s 			page 5
+
+
+ 194              		@ frame_needed = 0, uses_anonymous_args = 0
+ 195              		@ link register save eliminated.
+ 196              		.loc 1 42 1 is_stmt 0 view .LVU46
+ 197 0000 0346     		mov	r3, r0
+  43:modules/super_cap/super_cap.c ****     return instance->cap_msg;
+ 198              		.loc 1 43 5 is_stmt 1 view .LVU47
+ 199              		.loc 1 43 20 is_stmt 0 view .LVU48
+ 200 0002 4868     		ldr	r0, [r1, #4]
+ 201              	.LVL11:
+ 202              		.loc 1 43 20 view .LVU49
+ 203 0004 1860     		str	r0, [r3]	@ unaligned
+ 204 0006 0A89     		ldrh	r2, [r1, #8]	@ unaligned
+ 205 0008 9A80     		strh	r2, [r3, #4]	@ unaligned
+  44:modules/super_cap/super_cap.c **** }...
+ 206              		.loc 1 44 1 view .LVU50
+ 207 000a 1846     		mov	r0, r3
+ 208 000c 7047     		bx	lr
+ 209              		.cfi_endproc
+ 210              	.LFE353:
+ 212              		.section	.bss.super_cap_instance,"aw",%nobits
+ 213              		.align	2
+ 216              	super_cap_instance:
+ 217 0000 00000000 		.space	4
+ 218              		.text
+ 219              	.Letext0:
+ 220              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 221              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 222              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 223              		.file 5 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h7xx.h"
+ 224              		.file 6 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 225              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 226              		.file 8 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_fdcan.h"
+ 227              		.file 9 "bsp/can/bsp_can.h"
+ 228              		.file 10 "modules/super_cap/super_cap.h"
+ 229              		.file 11 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ 230              		.file 12 "D:/msys2/mingw64/arm-none-eabi/include/stdlib.h"
+ARM GAS  C:\WINDOWS\ccX9DBYL.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 super_cap.c
+C:\WINDOWS\ccX9DBYL.s:20     .text.SuperCapRxCallback:00000000 $t
+C:\WINDOWS\ccX9DBYL.s:25     .text.SuperCapRxCallback:00000000 SuperCapRxCallback
+C:\WINDOWS\ccX9DBYL.s:73     .text.SuperCapRxCallback:00000030 $d
+C:\WINDOWS\ccX9DBYL.s:216    .bss.super_cap_instance:00000000 super_cap_instance
+C:\WINDOWS\ccX9DBYL.s:78     .text.SuperCapInit:00000000 $t
+C:\WINDOWS\ccX9DBYL.s:84     .text.SuperCapInit:00000000 SuperCapInit
+C:\WINDOWS\ccX9DBYL.s:136    .text.SuperCapInit:00000028 $d
+C:\WINDOWS\ccX9DBYL.s:142    .text.SuperCapSend:00000000 $t
+C:\WINDOWS\ccX9DBYL.s:148    .text.SuperCapSend:00000000 SuperCapSend
+C:\WINDOWS\ccX9DBYL.s:182    .text.SuperCapGet:00000000 $t
+C:\WINDOWS\ccX9DBYL.s:188    .text.SuperCapGet:00000000 SuperCapGet
+C:\WINDOWS\ccX9DBYL.s:213    .bss.super_cap_instance:00000000 $d
+
+UNDEFINED SYMBOLS
+malloc
+CANRegister
+CANTransmit

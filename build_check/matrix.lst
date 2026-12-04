@@ -1,0 +1,560 @@
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"matrix.cpp"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/Matrix_and_Robotics_on_STM32/matrix.cpp"
+  19              		.section	.text._ZN7MatrixfILi3ELi3EEC2Ev,"axG",%progbits,_ZN7MatrixfILi3ELi3EEC5Ev,comdat
+  20              		.align	1
+  21              		.weak	_ZN7MatrixfILi3ELi3EEC2Ev
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	_ZN7MatrixfILi3ELi3EEC2Ev:
+  27              	.LVL0:
+  28              	.LFB423:
+  29              		.file 2 "modules/Matrix_and_Robotics_on_STM32/matrix.h"
+   1:modules/Matrix_and_Robotics_on_STM32/matrix.h **** /**
+   2:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  ******************************************************************************
+   3:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  * @file    matrix.cpp/h
+   4:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  * @brief   Matrix/vector calculation. 矩阵/向量运算
+   5:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  * @author  Spoon Guan
+   6:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  ******************************************************************************
+   7:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  * Copyright (c) 2023 Team JiaoLong-SJTU
+   8:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  * All rights reserved.
+   9:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  ******************************************************************************
+  10:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  */
+  11:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+  12:modules/Matrix_and_Robotics_on_STM32/matrix.h **** #ifndef MATRIX_H
+  13:modules/Matrix_and_Robotics_on_STM32/matrix.h **** #define MATRIX_H
+  14:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+  15:modules/Matrix_and_Robotics_on_STM32/matrix.h **** #include "arm_math.h"
+  16:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+  17:modules/Matrix_and_Robotics_on_STM32/matrix.h **** // Matrix class
+  18:modules/Matrix_and_Robotics_on_STM32/matrix.h **** template <int _rows, int _cols>
+  19:modules/Matrix_and_Robotics_on_STM32/matrix.h **** class Matrixf {
+  20:modules/Matrix_and_Robotics_on_STM32/matrix.h ****  public:
+  21:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Constructor without input data
+  22:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf(void) : rows_(_rows), cols_(_cols) {
+  30              		.loc 2 22 3 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 2 22 3 is_stmt 0 view .LVU1
+  35 0000 10B5     		push	{r4, lr}
+  36              	.LCFI0:
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 2
+
+
+  37              		.cfi_def_cfa_offset 8
+  38              		.cfi_offset 4, -8
+  39              		.cfi_offset 14, -4
+  40 0002 0446     		mov	r4, r0
+  41              	.LBB22:
+  42              		.loc 2 22 19 view .LVU2
+  43 0004 0321     		movs	r1, #3
+  44 0006 8160     		str	r1, [r0, #8]
+  45              		.loc 2 22 33 view .LVU3
+  46 0008 C160     		str	r1, [r0, #12]
+  23:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_mat_init_f32(&arm_mat_, _rows, _cols, this->data_);
+  47              		.loc 2 23 21 view .LVU4
+  48 000a 00F11003 		add	r3, r0, #16
+  49 000e 0A46     		mov	r2, r1
+  50 0010 FFF7FEFF 		bl	arm_mat_init_f32
+  51              	.LVL1:
+  52              		.loc 2 23 21 view .LVU5
+  53              	.LBE22:
+  24:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  54              		.loc 2 24 3 view .LVU6
+  55 0014 2046     		mov	r0, r4
+  56 0016 10BD     		pop	{r4, pc}
+  57              		.loc 2 24 3 view .LVU7
+  58              		.cfi_endproc
+  59              	.LFE423:
+  61              		.weak	_ZN7MatrixfILi3ELi3EEC1Ev
+  62              		.thumb_set _ZN7MatrixfILi3ELi3EEC1Ev,_ZN7MatrixfILi3ELi3EEC2Ev
+  63              		.section	.text._ZN7MatrixfILi3ELi3EEC2EPf,"axG",%progbits,_ZN7MatrixfILi3ELi3EEC5EPf,comdat
+  64              		.align	1
+  65              		.weak	_ZN7MatrixfILi3ELi3EEC2EPf
+  66              		.syntax unified
+  67              		.thumb
+  68              		.thumb_func
+  70              	_ZN7MatrixfILi3ELi3EEC2EPf:
+  71              	.LVL2:
+  72              	.LFB407:
+  25:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Constructor with input data
+  26:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf(float data[_rows * _cols]) : Matrixf() {
+  73              		.loc 2 26 3 is_stmt 1 view -0
+  74              		.cfi_startproc
+  75              		@ args = 0, pretend = 0, frame = 0
+  76              		@ frame_needed = 0, uses_anonymous_args = 0
+  77              		.loc 2 26 3 is_stmt 0 view .LVU9
+  78 0000 38B5     		push	{r3, r4, r5, lr}
+  79              	.LCFI1:
+  80              		.cfi_def_cfa_offset 16
+  81              		.cfi_offset 3, -16
+  82              		.cfi_offset 4, -12
+  83              		.cfi_offset 5, -8
+  84              		.cfi_offset 14, -4
+  85 0002 0546     		mov	r5, r0
+  86 0004 0C46     		mov	r4, r1
+  87              	.LBB23:
+  88              		.loc 2 26 48 view .LVU10
+  89 0006 FFF7FEFF 		bl	_ZN7MatrixfILi3ELi3EEC1Ev
+  90              	.LVL3:
+  27:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     memcpy(this->data_, data, _rows * _cols * sizeof(float));
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 3
+
+
+  91              		.loc 2 27 11 view .LVU11
+  92 000a 2346     		mov	r3, r4
+  93 000c 05F11002 		add	r2, r5, #16
+  94 0010 2034     		adds	r4, r4, #32
+  95              	.LVL4:
+  96              	.L4:
+  97              		.loc 2 27 11 view .LVU12
+  98 0012 D3F800E0 		ldr	lr, [r3]	@ unaligned
+  99 0016 D3F804C0 		ldr	ip, [r3, #4]	@ unaligned
+ 100 001a 9868     		ldr	r0, [r3, #8]	@ unaligned
+ 101 001c D968     		ldr	r1, [r3, #12]	@ unaligned
+ 102 001e C2F800E0 		str	lr, [r2]	@ unaligned
+ 103 0022 C2F804C0 		str	ip, [r2, #4]	@ unaligned
+ 104 0026 9060     		str	r0, [r2, #8]	@ unaligned
+ 105 0028 D160     		str	r1, [r2, #12]	@ unaligned
+ 106 002a 1033     		adds	r3, r3, #16
+ 107 002c 1032     		adds	r2, r2, #16
+ 108 002e A342     		cmp	r3, r4
+ 109 0030 EFD1     		bne	.L4
+ 110 0032 1B68     		ldr	r3, [r3]	@ unaligned
+ 111 0034 1360     		str	r3, [r2]	@ unaligned
+ 112              	.LBE23:
+  28:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+ 113              		.loc 2 28 3 view .LVU13
+ 114 0036 2846     		mov	r0, r5
+ 115 0038 38BD     		pop	{r3, r4, r5, pc}
+ 116              		.loc 2 28 3 view .LVU14
+ 117              		.cfi_endproc
+ 118              	.LFE407:
+ 120              		.weak	_ZN7MatrixfILi3ELi3EEC1EPf
+ 121              		.thumb_set _ZN7MatrixfILi3ELi3EEC1EPf,_ZN7MatrixfILi3ELi3EEC2EPf
+ 122              		.section	.text._ZN8vector3f3hatE7MatrixfILi3ELi1EE,"ax",%progbits
+ 123              		.align	1
+ 124              		.global	_ZN8vector3f3hatE7MatrixfILi3ELi1EE
+ 125              		.syntax unified
+ 126              		.thumb
+ 127              		.thumb_func
+ 129              	_ZN8vector3f3hatE7MatrixfILi3ELi1EE:
+ 130              	.LVL5:
+ 131              	.LFB403:
+   1:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** /**
+   2:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  ******************************************************************************
+   3:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  * @file    matrix.cpp/h
+   4:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  * @brief   Matrix/vector calculation. 矩阵/向量运算
+   5:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  * @author  Spoon Guan
+   6:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  ******************************************************************************
+   7:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  * Copyright (c) 2023 Team JiaoLong-SJTU
+   8:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  * All rights reserved.
+   9:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  ******************************************************************************
+  10:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****  */
+  11:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** 
+  12:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** #include "matrix.h"
+  13:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** 
+  14:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** // hat of vector
+  15:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** Matrixf<3, 3> vector3f::hat(Matrixf<3, 1> vec) {
+ 132              		.loc 1 15 48 is_stmt 1 view -0
+ 133              		.cfi_startproc
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 4
+
+
+ 134              		@ args = 0, pretend = 0, frame = 40
+ 135              		@ frame_needed = 0, uses_anonymous_args = 0
+ 136              		.loc 1 15 48 is_stmt 0 view .LVU16
+ 137 0000 30B5     		push	{r4, r5, lr}
+ 138              	.LCFI2:
+ 139              		.cfi_def_cfa_offset 12
+ 140              		.cfi_offset 4, -12
+ 141              		.cfi_offset 5, -8
+ 142              		.cfi_offset 14, -4
+ 143 0002 8BB0     		sub	sp, sp, #44
+ 144              	.LCFI3:
+ 145              		.cfi_def_cfa_offset 56
+ 146 0004 0546     		mov	r5, r0
+ 147 0006 0C46     		mov	r4, r1
+  16:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****   float hat[9] = {0,          -vec[2][0], vec[1][0], vec[2][0], 0,
+ 148              		.loc 1 16 3 is_stmt 1 view .LVU17
+ 149              		.loc 1 16 9 is_stmt 0 view .LVU18
+ 150 0008 2422     		movs	r2, #36
+ 151 000a 0021     		movs	r1, #0
+ 152              	.LVL6:
+ 153              		.loc 1 16 9 view .LVU19
+ 154 000c 01A8     		add	r0, sp, #4
+ 155              	.LVL7:
+ 156              		.loc 1 16 9 view .LVU20
+ 157 000e FFF7FEFF 		bl	memset
+ 158              	.LVL8:
+ 159              		.loc 1 16 31 discriminator 1 view .LVU21
+ 160 0012 94ED067A 		vldr.32	s14, [r4, #24]
+ 161 0016 F1EE477A 		vneg.f32	s15, s14
+  17:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****                   -vec[0][0], -vec[1][0], vec[0][0], 0};
+ 162              		.loc 1 17 55 view .LVU22
+ 163 001a CDED027A 		vstr.32	s15, [sp, #8]
+  16:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****   float hat[9] = {0,          -vec[2][0], vec[1][0], vec[2][0], 0,
+ 164              		.loc 1 16 51 discriminator 1 view .LVU23
+ 165 001e D4ED057A 		vldr.32	s15, [r4, #20]
+ 166              		.loc 1 17 55 view .LVU24
+ 167 0022 CDED037A 		vstr.32	s15, [sp, #12]
+ 168 0026 8DED047A 		vstr.32	s14, [sp, #16]
+ 169              		.loc 1 17 19 discriminator 1 view .LVU25
+ 170 002a 94ED047A 		vldr.32	s14, [r4, #16]
+ 171 002e F1EE476A 		vneg.f32	s13, s14
+ 172              		.loc 1 17 55 discriminator 1 view .LVU26
+ 173 0032 CDED066A 		vstr.32	s13, [sp, #24]
+ 174              		.loc 1 17 31 discriminator 2 view .LVU27
+ 175 0036 F1EE677A 		vneg.f32	s15, s15
+ 176              		.loc 1 17 55 discriminator 2 view .LVU28
+ 177 003a CDED077A 		vstr.32	s15, [sp, #28]
+ 178              		.loc 1 17 55 discriminator 3 view .LVU29
+ 179 003e 8DED087A 		vstr.32	s14, [sp, #32]
+  18:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****   return Matrixf<3, 3>(hat);
+ 180              		.loc 1 18 3 is_stmt 1 view .LVU30
+ 181              		.loc 1 18 27 is_stmt 0 view .LVU31
+ 182 0042 01A9     		add	r1, sp, #4
+ 183 0044 2846     		mov	r0, r5
+ 184 0046 FFF7FEFF 		bl	_ZN7MatrixfILi3ELi3EEC1EPf
+ 185              	.LVL9:
+  19:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** }
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 5
+
+
+ 186              		.loc 1 19 1 view .LVU32
+ 187 004a 2846     		mov	r0, r5
+ 188 004c 0BB0     		add	sp, sp, #44
+ 189              	.LCFI4:
+ 190              		.cfi_def_cfa_offset 12
+ 191              		@ sp needed
+ 192 004e 30BD     		pop	{r4, r5, pc}
+ 193              		.loc 1 19 1 view .LVU33
+ 194              		.cfi_endproc
+ 195              	.LFE403:
+ 197              		.section	.text._ZN7MatrixfILi3ELi1EEC2Ev,"axG",%progbits,_ZN7MatrixfILi3ELi1EEC5Ev,comdat
+ 198              		.align	1
+ 199              		.weak	_ZN7MatrixfILi3ELi1EEC2Ev
+ 200              		.syntax unified
+ 201              		.thumb
+ 202              		.thumb_func
+ 204              	_ZN7MatrixfILi3ELi1EEC2Ev:
+ 205              	.LVL10:
+ 206              	.LFB426:
+  22:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_mat_init_f32(&arm_mat_, _rows, _cols, this->data_);
+ 207              		.loc 2 22 3 is_stmt 1 view -0
+ 208              		.cfi_startproc
+ 209              		@ args = 0, pretend = 0, frame = 0
+ 210              		@ frame_needed = 0, uses_anonymous_args = 0
+  22:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_mat_init_f32(&arm_mat_, _rows, _cols, this->data_);
+ 211              		.loc 2 22 3 is_stmt 0 view .LVU35
+ 212 0000 10B5     		push	{r4, lr}
+ 213              	.LCFI5:
+ 214              		.cfi_def_cfa_offset 8
+ 215              		.cfi_offset 4, -8
+ 216              		.cfi_offset 14, -4
+ 217 0002 0446     		mov	r4, r0
+ 218              	.LBB24:
+  22:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_mat_init_f32(&arm_mat_, _rows, _cols, this->data_);
+ 219              		.loc 2 22 19 view .LVU36
+ 220 0004 0321     		movs	r1, #3
+ 221 0006 8160     		str	r1, [r0, #8]
+  22:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_mat_init_f32(&arm_mat_, _rows, _cols, this->data_);
+ 222              		.loc 2 22 33 view .LVU37
+ 223 0008 0122     		movs	r2, #1
+ 224 000a C260     		str	r2, [r0, #12]
+  23:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+ 225              		.loc 2 23 21 view .LVU38
+ 226 000c 00F11003 		add	r3, r0, #16
+ 227 0010 FFF7FEFF 		bl	arm_mat_init_f32
+ 228              	.LVL11:
+  23:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+ 229              		.loc 2 23 21 view .LVU39
+ 230              	.LBE24:
+  24:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Constructor with input data
+ 231              		.loc 2 24 3 view .LVU40
+ 232 0014 2046     		mov	r0, r4
+ 233 0016 10BD     		pop	{r4, pc}
+  24:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Constructor with input data
+ 234              		.loc 2 24 3 view .LVU41
+ 235              		.cfi_endproc
+ 236              	.LFE426:
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 6
+
+
+ 238              		.weak	_ZN7MatrixfILi3ELi1EEC1Ev
+ 239              		.thumb_set _ZN7MatrixfILi3ELi1EEC1Ev,_ZN7MatrixfILi3ELi1EEC2Ev
+ 240              		.section	.text._ZN7MatrixfILi3ELi1EEC2ERKS0_,"axG",%progbits,_ZN7MatrixfILi3ELi1EEC5ERKS0_,comdat
+ 241              		.align	1
+ 242              		.weak	_ZN7MatrixfILi3ELi1EEC2ERKS0_
+ 243              		.syntax unified
+ 244              		.thumb
+ 245              		.thumb_func
+ 247              	_ZN7MatrixfILi3ELi1EEC2ERKS0_:
+ 248              	.LVL12:
+ 249              	.LFB416:
+  29:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Copy constructor
+  30:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf(const Matrixf<_rows, _cols>& mat) : Matrixf() {
+ 250              		.loc 2 30 3 is_stmt 1 view -0
+ 251              		.cfi_startproc
+ 252              		@ args = 0, pretend = 0, frame = 0
+ 253              		@ frame_needed = 0, uses_anonymous_args = 0
+ 254              		.loc 2 30 3 is_stmt 0 view .LVU43
+ 255 0000 38B5     		push	{r3, r4, r5, lr}
+ 256              	.LCFI6:
+ 257              		.cfi_def_cfa_offset 16
+ 258              		.cfi_offset 3, -16
+ 259              		.cfi_offset 4, -12
+ 260              		.cfi_offset 5, -8
+ 261              		.cfi_offset 14, -4
+ 262 0002 0446     		mov	r4, r0
+ 263 0004 0D46     		mov	r5, r1
+ 264              	.LBB25:
+ 265              		.loc 2 30 55 view .LVU44
+ 266 0006 FFF7FEFF 		bl	_ZN7MatrixfILi3ELi1EEC1Ev
+ 267              	.LVL13:
+  31:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     memcpy(this->data_, mat.data_, _rows * _cols * sizeof(float));
+ 268              		.loc 2 31 11 view .LVU45
+ 269 000a 2969     		ldr	r1, [r5, #16]	@ unaligned
+ 270 000c 6A69     		ldr	r2, [r5, #20]	@ unaligned
+ 271 000e AB69     		ldr	r3, [r5, #24]	@ unaligned
+ 272 0010 2161     		str	r1, [r4, #16]	@ unaligned
+ 273 0012 6261     		str	r2, [r4, #20]	@ unaligned
+ 274 0014 A361     		str	r3, [r4, #24]	@ unaligned
+ 275              	.LBE25:
+  32:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+ 276              		.loc 2 32 3 view .LVU46
+ 277 0016 2046     		mov	r0, r4
+ 278 0018 38BD     		pop	{r3, r4, r5, pc}
+ 279              		.loc 2 32 3 view .LVU47
+ 280              		.cfi_endproc
+ 281              	.LFE416:
+ 283              		.weak	_ZN7MatrixfILi3ELi1EEC1ERKS0_
+ 284              		.thumb_set _ZN7MatrixfILi3ELi1EEC1ERKS0_,_ZN7MatrixfILi3ELi1EEC2ERKS0_
+ 285              		.section	.text._ZN8vector3f5crossE7MatrixfILi3ELi1EES1_,"ax",%progbits
+ 286              		.align	1
+ 287              		.global	_ZN8vector3f5crossE7MatrixfILi3ELi1EES1_
+ 288              		.syntax unified
+ 289              		.thumb
+ 290              		.thumb_func
+ 292              	_ZN8vector3f5crossE7MatrixfILi3ELi1EES1_:
+ 293              	.LVL14:
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 7
+
+
+ 294              	.LFB404:
+  20:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** 
+  21:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** // cross product
+  22:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** Matrixf<3, 1> vector3f::cross(Matrixf<3, 1> vec1, Matrixf<3, 1> vec2) {
+ 295              		.loc 1 22 71 is_stmt 1 view -0
+ 296              		.cfi_startproc
+ 297              		@ args = 0, pretend = 0, frame = 80
+ 298              		@ frame_needed = 0, uses_anonymous_args = 0
+ 299              		.loc 1 22 71 is_stmt 0 view .LVU49
+ 300 0000 30B5     		push	{r4, r5, lr}
+ 301              	.LCFI7:
+ 302              		.cfi_def_cfa_offset 12
+ 303              		.cfi_offset 4, -12
+ 304              		.cfi_offset 5, -8
+ 305              		.cfi_offset 14, -4
+ 306 0002 95B0     		sub	sp, sp, #84
+ 307              	.LCFI8:
+ 308              		.cfi_def_cfa_offset 96
+ 309 0004 0446     		mov	r4, r0
+ 310 0006 1546     		mov	r5, r2
+  23:modules/Matrix_and_Robotics_on_STM32/matrix.cpp ****   return vector3f::hat(vec1) * vec2;
+ 311              		.loc 1 23 3 is_stmt 1 view .LVU50
+ 312              		.loc 1 23 23 is_stmt 0 view .LVU51
+ 313 0008 0DA8     		add	r0, sp, #52
+ 314              	.LVL15:
+ 315              		.loc 1 23 23 view .LVU52
+ 316 000a FFF7FEFF 		bl	_ZN7MatrixfILi3ELi1EEC1ERKS0_
+ 317              	.LVL16:
+ 318              		.loc 1 23 23 discriminator 1 view .LVU53
+ 319 000e 0DA9     		add	r1, sp, #52
+ 320 0010 6846     		mov	r0, sp
+ 321 0012 FFF7FEFF 		bl	_ZN8vector3f3hatE7MatrixfILi3ELi1EE
+ 322              	.LVL17:
+ 323              	.LBB26:
+ 324              	.LBI26:
+  33:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Destructor
+  34:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   ~Matrixf(void) {}
+  35:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+  36:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Row size
+  37:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   int rows(void) { return _rows; }
+  38:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Column size
+  39:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   int cols(void) { return _cols; }
+  40:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+  41:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Element
+  42:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   float* operator[](const int& row) { return &this->data_[row * _cols]; }
+  43:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+  44:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Operators
+  45:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols>& operator=(const Matrixf<_rows, _cols> mat) {
+  46:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     memcpy(this->data_, mat.data_, _rows * _cols * sizeof(float));
+  47:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return *this;
+  48:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  49:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols>& operator+=(const Matrixf<_rows, _cols> mat) {
+  50:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  51:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_add_f32(&this->arm_mat_, &mat.arm_mat_, &this->arm_mat_);
+  52:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return *this;
+  53:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  54:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols>& operator-=(const Matrixf<_rows, _cols> mat) {
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 8
+
+
+  55:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  56:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_sub_f32(&this->arm_mat_, &mat.arm_mat_, &this->arm_mat_);
+  57:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return *this;
+  58:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  59:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols>& operator*=(const float& val) {
+  60:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  61:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_scale_f32(&this->arm_mat_, val, &this->arm_mat_);
+  62:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return *this;
+  63:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  64:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols>& operator/=(const float& val) {
+  65:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  66:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_scale_f32(&this->arm_mat_, 1.f / val, &this->arm_mat_);
+  67:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return *this;
+  68:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  69:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols> operator+(const Matrixf<_rows, _cols>& mat) {
+  70:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  71:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     Matrixf<_rows, _cols> res;
+  72:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_add_f32(&this->arm_mat_, &mat.arm_mat_, &res.arm_mat_);
+  73:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return res;
+  74:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  75:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols> operator-(const Matrixf<_rows, _cols>& mat) {
+  76:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  77:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     Matrixf<_rows, _cols> res;
+  78:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_sub_f32(&this->arm_mat_, &mat.arm_mat_, &res.arm_mat_);
+  79:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return res;
+  80:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  81:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols> operator*(const float& val) {
+  82:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  83:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     Matrixf<_rows, _cols> res;
+  84:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_scale_f32(&this->arm_mat_, val, &res.arm_mat_);
+  85:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return res;
+  86:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  87:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   friend Matrixf<_rows, _cols> operator*(const float& val,
+  88:modules/Matrix_and_Robotics_on_STM32/matrix.h ****                                          const Matrixf<_rows, _cols>& mat) {
+  89:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  90:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     Matrixf<_rows, _cols> res;
+  91:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_scale_f32(&mat.arm_mat_, val, &res.arm_mat_);
+  92:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return res;
+  93:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+  94:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   Matrixf<_rows, _cols> operator/(const float& val) {
+  95:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+  96:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     Matrixf<_rows, _cols> res;
+  97:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_scale_f32(&this->arm_mat_, 1.f / val, &res.arm_mat_);
+  98:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     return res;
+  99:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   }
+ 100:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   // Matrix multiplication
+ 101:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   template <int cols>
+ 102:modules/Matrix_and_Robotics_on_STM32/matrix.h ****   friend Matrixf<_rows, cols> operator*(const Matrixf<_rows, _cols>& mat1,
+ 325              		.loc 2 102 31 is_stmt 1 view .LVU54
+ 326              	.LBB27:
+ 103:modules/Matrix_and_Robotics_on_STM32/matrix.h ****                                         const Matrixf<_cols, cols>& mat2) {
+ 104:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     arm_status s;
+ 105:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     Matrixf<_rows, cols> res;
+ 327              		.loc 2 105 26 is_stmt 0 view .LVU55
+ 328 0016 2046     		mov	r0, r4
+ 329 0018 FFF7FEFF 		bl	_ZN7MatrixfILi3ELi1EEC1Ev
+ 330              	.LVL18:
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 9
+
+
+ 106:modules/Matrix_and_Robotics_on_STM32/matrix.h ****     s = arm_mat_mult_f32(&mat1.arm_mat_, &mat2.arm_mat_, &res.arm_mat_);
+ 331              		.loc 2 106 25 view .LVU56
+ 332 001c 2246     		mov	r2, r4
+ 333 001e 2946     		mov	r1, r5
+ 334 0020 6846     		mov	r0, sp
+ 335 0022 FFF7FEFF 		bl	arm_mat_mult_f32
+ 336              	.LVL19:
+ 337              		.loc 2 106 25 view .LVU57
+ 338              	.LBE27:
+ 339              	.LBE26:
+ 340              	.LBB28:
+ 341              	.LBI28:
+  34:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+ 342              		.loc 2 34 3 is_stmt 1 view .LVU58
+  34:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+ 343              		.loc 2 34 3 is_stmt 0 view .LVU59
+ 344              	.LBE28:
+ 345              	.LBB29:
+ 346              	.LBI29:
+  34:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+ 347              		.loc 2 34 3 is_stmt 1 view .LVU60
+  34:modules/Matrix_and_Robotics_on_STM32/matrix.h **** 
+ 348              		.loc 2 34 3 is_stmt 0 view .LVU61
+ 349              	.LBE29:
+  24:modules/Matrix_and_Robotics_on_STM32/matrix.cpp **** }
+ 350              		.loc 1 24 1 view .LVU62
+ 351 0026 2046     		mov	r0, r4
+ 352 0028 15B0     		add	sp, sp, #84
+ 353              	.LCFI9:
+ 354              		.cfi_def_cfa_offset 12
+ 355              		@ sp needed
+ 356 002a 30BD     		pop	{r4, r5, pc}
+ 357              		.loc 1 24 1 view .LVU63
+ 358              		.cfi_endproc
+ 359              	.LFE404:
+ 361              		.text
+ 362              	.Letext0:
+ 363              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 364              		.file 4 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 365              		.file 5 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 366              		.file 6 "D:/msys2/mingw64/arm-none-eabi/include/c++/13.3.0/cmath"
+ 367              		.file 7 "D:/msys2/mingw64/arm-none-eabi/include/c++/13.3.0/bits/std_abs.h"
+ 368              		.file 8 "D:/msys2/mingw64/arm-none-eabi/include/c++/13.3.0/arm-none-eabi/thumb/v7e-m+dp/hard/bits/
+ 369              		.file 9 "D:/msys2/mingw64/arm-none-eabi/include/math.h"
+ 370              		.file 10 "D:/msys2/mingw64/arm-none-eabi/include/c++/13.3.0/math.h"
+ 371              		.file 11 "Middlewares/ST/ARM/DSP/Inc/arm_math.h"
+ 372              		.file 12 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ARM GAS  C:\WINDOWS\cc0GgFSF.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 matrix.cpp
+C:\WINDOWS\cc0GgFSF.s:20     .text._ZN7MatrixfILi3ELi3EEC2Ev:00000000 $t
+C:\WINDOWS\cc0GgFSF.s:26     .text._ZN7MatrixfILi3ELi3EEC2Ev:00000000 _ZN7MatrixfILi3ELi3EEC2Ev
+C:\WINDOWS\cc0GgFSF.s:26     .text._ZN7MatrixfILi3ELi3EEC2Ev:00000000 _ZN7MatrixfILi3ELi3EEC1Ev
+C:\WINDOWS\cc0GgFSF.s:64     .text._ZN7MatrixfILi3ELi3EEC2EPf:00000000 $t
+C:\WINDOWS\cc0GgFSF.s:70     .text._ZN7MatrixfILi3ELi3EEC2EPf:00000000 _ZN7MatrixfILi3ELi3EEC2EPf
+C:\WINDOWS\cc0GgFSF.s:70     .text._ZN7MatrixfILi3ELi3EEC2EPf:00000000 _ZN7MatrixfILi3ELi3EEC1EPf
+C:\WINDOWS\cc0GgFSF.s:123    .text._ZN8vector3f3hatE7MatrixfILi3ELi1EE:00000000 $t
+C:\WINDOWS\cc0GgFSF.s:129    .text._ZN8vector3f3hatE7MatrixfILi3ELi1EE:00000000 _ZN8vector3f3hatE7MatrixfILi3ELi1EE
+C:\WINDOWS\cc0GgFSF.s:198    .text._ZN7MatrixfILi3ELi1EEC2Ev:00000000 $t
+C:\WINDOWS\cc0GgFSF.s:204    .text._ZN7MatrixfILi3ELi1EEC2Ev:00000000 _ZN7MatrixfILi3ELi1EEC2Ev
+C:\WINDOWS\cc0GgFSF.s:204    .text._ZN7MatrixfILi3ELi1EEC2Ev:00000000 _ZN7MatrixfILi3ELi1EEC1Ev
+C:\WINDOWS\cc0GgFSF.s:241    .text._ZN7MatrixfILi3ELi1EEC2ERKS0_:00000000 $t
+C:\WINDOWS\cc0GgFSF.s:247    .text._ZN7MatrixfILi3ELi1EEC2ERKS0_:00000000 _ZN7MatrixfILi3ELi1EEC2ERKS0_
+C:\WINDOWS\cc0GgFSF.s:247    .text._ZN7MatrixfILi3ELi1EEC2ERKS0_:00000000 _ZN7MatrixfILi3ELi1EEC1ERKS0_
+C:\WINDOWS\cc0GgFSF.s:286    .text._ZN8vector3f5crossE7MatrixfILi3ELi1EES1_:00000000 $t
+C:\WINDOWS\cc0GgFSF.s:292    .text._ZN8vector3f5crossE7MatrixfILi3ELi1EES1_:00000000 _ZN8vector3f5crossE7MatrixfILi3ELi1EES1_
+                           .group:00000000 _ZN7MatrixfILi3ELi3EEC5Ev
+                           .group:00000000 _ZN7MatrixfILi3ELi3EEC5EPf
+                           .group:00000000 _ZN7MatrixfILi3ELi1EEC5Ev
+                           .group:00000000 _ZN7MatrixfILi3ELi1EEC5ERKS0_
+
+UNDEFINED SYMBOLS
+arm_mat_init_f32
+memset
+arm_mat_mult_f32

@@ -1,0 +1,598 @@
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"grav_comp.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/algorithm/grav_comp.c"
+  19              		.section	.text.GravityCompInit,"ax",%progbits
+  20              		.align	1
+  21              		.global	GravityCompInit
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	GravityCompInit:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:modules/algorithm/grav_comp.c **** /**
+   2:modules/algorithm/grav_comp.c ****  * @file   grav_comp.c
+   3:modules/algorithm/grav_comp.c ****  * @brief  机械臂静态重力补偿模块 — 实现
+   4:modules/algorithm/grav_comp.c ****  *
+   5:modules/algorithm/grav_comp.c ****  * 实现思路: 内部持有一个 SerialLink6 句柄, Calculate 时以
+   6:modules/algorithm/grav_comp.c ****  *   rne(q, qv=0, qa=0, he=0) 求出纯静态重力矩, 再按每关节 enable/gain 输出.
+   7:modules/algorithm/grav_comp.c ****  *
+   8:modules/algorithm/grav_comp.c ****  * 见 grav_comp.h 的坐标系约定与单位说明.
+   9:modules/algorithm/grav_comp.c ****  */
+  10:modules/algorithm/grav_comp.c **** #include "grav_comp.h"
+  11:modules/algorithm/grav_comp.c **** 
+  12:modules/algorithm/grav_comp.c **** #include <stdlib.h>
+  13:modules/algorithm/grav_comp.c **** #include <string.h>
+  14:modules/algorithm/grav_comp.c **** 
+  15:modules/algorithm/grav_comp.c **** struct GravityCompensator
+  16:modules/algorithm/grav_comp.c **** {
+  17:modules/algorithm/grav_comp.c ****     void *serial_link;            /* SerialLink6 句柄 (由 robotics_wrapper 分配) */
+  18:modules/algorithm/grav_comp.c ****     grav_comp_joint_cfg_s cfg[6]; /* 每关节补偿配置 */
+  19:modules/algorithm/grav_comp.c **** };
+  20:modules/algorithm/grav_comp.c **** 
+  21:modules/algorithm/grav_comp.c **** GravityCompensator *GravityCompInit(const robotics_link_params_c links[6],
+  22:modules/algorithm/grav_comp.c ****                                     const grav_comp_joint_cfg_s cfgs[6])
+  23:modules/algorithm/grav_comp.c **** {
+  29              		.loc 1 23 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 23 1 is_stmt 0 view .LVU1
+  34 0000 70B5     		push	{r4, r5, r6, lr}
+  35              	.LCFI0:
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 2
+
+
+  36              		.cfi_def_cfa_offset 16
+  37              		.cfi_offset 4, -16
+  38              		.cfi_offset 5, -12
+  39              		.cfi_offset 6, -8
+  40              		.cfi_offset 14, -4
+  24:modules/algorithm/grav_comp.c ****     GravityCompensator *gc;
+  41              		.loc 1 24 5 is_stmt 1 view .LVU2
+  25:modules/algorithm/grav_comp.c ****     int i;
+  42              		.loc 1 25 5 view .LVU3
+  26:modules/algorithm/grav_comp.c **** 
+  27:modules/algorithm/grav_comp.c ****     if (links == NULL)
+  43              		.loc 1 27 5 view .LVU4
+  44              		.loc 1 27 8 is_stmt 0 view .LVU5
+  45 0002 0646     		mov	r6, r0
+  46 0004 88B3     		cbz	r0, .L7
+  47 0006 0C46     		mov	r4, r1
+  28:modules/algorithm/grav_comp.c ****         return NULL;
+  29:modules/algorithm/grav_comp.c **** 
+  30:modules/algorithm/grav_comp.c ****     gc = (GravityCompensator *)malloc(sizeof(GravityCompensator));
+  48              		.loc 1 30 5 is_stmt 1 view .LVU6
+  49              		.loc 1 30 32 is_stmt 0 view .LVU7
+  50 0008 3420     		movs	r0, #52
+  51              	.LVL1:
+  52              		.loc 1 30 32 view .LVU8
+  53 000a FFF7FEFF 		bl	malloc
+  54              	.LVL2:
+  31:modules/algorithm/grav_comp.c ****     if (gc == NULL)
+  55              		.loc 1 31 5 is_stmt 1 view .LVU9
+  56              		.loc 1 31 8 is_stmt 0 view .LVU10
+  57 000e 0546     		mov	r5, r0
+  58 0010 B8B1     		cbz	r0, .L1
+  32:modules/algorithm/grav_comp.c ****         return NULL;
+  33:modules/algorithm/grav_comp.c **** 
+  34:modules/algorithm/grav_comp.c ****     gc->serial_link = robotics_serial_link6_create(links);
+  59              		.loc 1 34 5 is_stmt 1 view .LVU11
+  60              		.loc 1 34 23 is_stmt 0 view .LVU12
+  61 0012 3046     		mov	r0, r6
+  62              	.LVL3:
+  63              		.loc 1 34 23 view .LVU13
+  64 0014 FFF7FEFF 		bl	robotics_serial_link6_create
+  65              	.LVL4:
+  66 0018 0646     		mov	r6, r0
+  67              	.LVL5:
+  68              		.loc 1 34 21 discriminator 1 view .LVU14
+  69 001a 2860     		str	r0, [r5]
+  35:modules/algorithm/grav_comp.c ****     if (gc->serial_link == NULL)
+  70              		.loc 1 35 5 is_stmt 1 view .LVU15
+  71              		.loc 1 35 8 is_stmt 0 view .LVU16
+  72 001c 98B1     		cbz	r0, .L10
+  36:modules/algorithm/grav_comp.c ****     {
+  37:modules/algorithm/grav_comp.c ****         free(gc);
+  38:modules/algorithm/grav_comp.c ****         return NULL;
+  39:modules/algorithm/grav_comp.c ****     }
+  40:modules/algorithm/grav_comp.c **** 
+  41:modules/algorithm/grav_comp.c ****     if (cfgs != NULL)
+  73              		.loc 1 41 5 is_stmt 1 view .LVU17
+  74              		.loc 1 41 8 is_stmt 0 view .LVU18
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 3
+
+
+  75 001e 14B3     		cbz	r4, .L8
+  42:modules/algorithm/grav_comp.c ****     {
+  43:modules/algorithm/grav_comp.c ****         memcpy(gc->cfg, cfgs, sizeof(gc->cfg));
+  76              		.loc 1 43 9 is_stmt 1 view .LVU19
+  77 0020 2346     		mov	r3, r4
+  78 0022 2A1D     		adds	r2, r5, #4
+  79 0024 3034     		adds	r4, r4, #48
+  80              	.LVL6:
+  81              	.L5:
+  82              		.loc 1 43 9 is_stmt 0 view .LVU20
+  83 0026 D3F800C0 		ldr	ip, [r3]	@ unaligned
+  84 002a 5E68     		ldr	r6, [r3, #4]	@ unaligned
+  85 002c 9868     		ldr	r0, [r3, #8]	@ unaligned
+  86 002e D968     		ldr	r1, [r3, #12]	@ unaligned
+  87 0030 C2F800C0 		str	ip, [r2]	@ unaligned
+  88 0034 5660     		str	r6, [r2, #4]	@ unaligned
+  89 0036 9060     		str	r0, [r2, #8]	@ unaligned
+  90 0038 D160     		str	r1, [r2, #12]	@ unaligned
+  91 003a 1033     		adds	r3, r3, #16
+  92 003c 1032     		adds	r2, r2, #16
+  93 003e A342     		cmp	r3, r4
+  94 0040 F1D1     		bne	.L5
+  95              	.LVL7:
+  96              	.L1:
+  44:modules/algorithm/grav_comp.c ****     }
+  45:modules/algorithm/grav_comp.c ****     else
+  46:modules/algorithm/grav_comp.c ****     {
+  47:modules/algorithm/grav_comp.c ****         for (i = 0; i < 6; i++)
+  48:modules/algorithm/grav_comp.c ****         {
+  49:modules/algorithm/grav_comp.c ****             gc->cfg[i].enable = 0;
+  50:modules/algorithm/grav_comp.c ****             gc->cfg[i].gain   = 1.0f;
+  51:modules/algorithm/grav_comp.c ****         }
+  52:modules/algorithm/grav_comp.c ****     }
+  53:modules/algorithm/grav_comp.c **** 
+  54:modules/algorithm/grav_comp.c ****     return gc;
+  55:modules/algorithm/grav_comp.c **** }
+  97              		.loc 1 55 1 view .LVU21
+  98 0042 2846     		mov	r0, r5
+  99 0044 70BD     		pop	{r4, r5, r6, pc}
+ 100              	.LVL8:
+ 101              	.L10:
+  37:modules/algorithm/grav_comp.c ****         return NULL;
+ 102              		.loc 1 37 9 is_stmt 1 view .LVU22
+ 103 0046 2846     		mov	r0, r5
+ 104 0048 FFF7FEFF 		bl	free
+ 105              	.LVL9:
+  38:modules/algorithm/grav_comp.c ****     }
+ 106              		.loc 1 38 9 view .LVU23
+  38:modules/algorithm/grav_comp.c ****     }
+ 107              		.loc 1 38 16 is_stmt 0 view .LVU24
+ 108 004c 3546     		mov	r5, r6
+ 109              	.LVL10:
+  38:modules/algorithm/grav_comp.c ****     }
+ 110              		.loc 1 38 16 view .LVU25
+ 111 004e F8E7     		b	.L1
+ 112              	.LVL11:
+ 113              	.L6:
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 4
+
+
+  49:modules/algorithm/grav_comp.c ****             gc->cfg[i].gain   = 1.0f;
+ 114              		.loc 1 49 13 is_stmt 1 view .LVU26
+  49:modules/algorithm/grav_comp.c ****             gc->cfg[i].gain   = 1.0f;
+ 115              		.loc 1 49 31 is_stmt 0 view .LVU27
+ 116 0050 05EBC302 		add	r2, r5, r3, lsl #3
+ 117 0054 0021     		movs	r1, #0
+ 118 0056 1171     		strb	r1, [r2, #4]
+  50:modules/algorithm/grav_comp.c ****         }
+ 119              		.loc 1 50 13 is_stmt 1 view .LVU28
+  50:modules/algorithm/grav_comp.c ****         }
+ 120              		.loc 1 50 31 is_stmt 0 view .LVU29
+ 121 0058 4FF07E51 		mov	r1, #1065353216
+ 122 005c 9160     		str	r1, [r2, #8]	@ float
+  47:modules/algorithm/grav_comp.c ****         {
+ 123              		.loc 1 47 29 is_stmt 1 discriminator 3 view .LVU30
+ 124 005e 0133     		adds	r3, r3, #1
+ 125              	.LVL12:
+ 126              	.L4:
+  47:modules/algorithm/grav_comp.c ****         {
+ 127              		.loc 1 47 23 discriminator 1 view .LVU31
+ 128 0060 052B     		cmp	r3, #5
+ 129 0062 F5DD     		ble	.L6
+ 130 0064 EDE7     		b	.L1
+ 131              	.LVL13:
+ 132              	.L8:
+  47:modules/algorithm/grav_comp.c ****         {
+ 133              		.loc 1 47 16 is_stmt 0 view .LVU32
+ 134 0066 0023     		movs	r3, #0
+ 135 0068 FAE7     		b	.L4
+ 136              	.LVL14:
+ 137              	.L7:
+  28:modules/algorithm/grav_comp.c **** 
+ 138              		.loc 1 28 16 view .LVU33
+ 139 006a 0546     		mov	r5, r0
+ 140 006c E9E7     		b	.L1
+ 141              		.cfi_endproc
+ 142              	.LFE0:
+ 144              		.section	.text.GravityCompDeinit,"ax",%progbits
+ 145              		.align	1
+ 146              		.global	GravityCompDeinit
+ 147              		.syntax unified
+ 148              		.thumb
+ 149              		.thumb_func
+ 151              	GravityCompDeinit:
+ 152              	.LVL15:
+ 153              	.LFB1:
+  56:modules/algorithm/grav_comp.c **** 
+  57:modules/algorithm/grav_comp.c **** void GravityCompDeinit(GravityCompensator *gc)
+  58:modules/algorithm/grav_comp.c **** {
+ 154              		.loc 1 58 1 is_stmt 1 view -0
+ 155              		.cfi_startproc
+ 156              		@ args = 0, pretend = 0, frame = 0
+ 157              		@ frame_needed = 0, uses_anonymous_args = 0
+  59:modules/algorithm/grav_comp.c ****     if (gc == NULL)
+ 158              		.loc 1 59 5 view .LVU35
+ 159              		.loc 1 59 8 is_stmt 0 view .LVU36
+ 160 0000 48B1     		cbz	r0, .L15
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 5
+
+
+  58:modules/algorithm/grav_comp.c ****     if (gc == NULL)
+ 161              		.loc 1 58 1 view .LVU37
+ 162 0002 10B5     		push	{r4, lr}
+ 163              	.LCFI1:
+ 164              		.cfi_def_cfa_offset 8
+ 165              		.cfi_offset 4, -8
+ 166              		.cfi_offset 14, -4
+ 167 0004 0446     		mov	r4, r0
+  60:modules/algorithm/grav_comp.c ****         return;
+  61:modules/algorithm/grav_comp.c **** 
+  62:modules/algorithm/grav_comp.c ****     if (gc->serial_link != NULL)
+ 168              		.loc 1 62 5 is_stmt 1 view .LVU38
+ 169              		.loc 1 62 11 is_stmt 0 view .LVU39
+ 170 0006 0068     		ldr	r0, [r0]
+ 171              	.LVL16:
+ 172              		.loc 1 62 8 view .LVU40
+ 173 0008 08B1     		cbz	r0, .L13
+  63:modules/algorithm/grav_comp.c ****         robotics_serial_link6_destroy(gc->serial_link);
+ 174              		.loc 1 63 9 is_stmt 1 view .LVU41
+ 175 000a FFF7FEFF 		bl	robotics_serial_link6_destroy
+ 176              	.LVL17:
+ 177              	.L13:
+  64:modules/algorithm/grav_comp.c **** 
+  65:modules/algorithm/grav_comp.c ****     free(gc);
+ 178              		.loc 1 65 5 view .LVU42
+ 179 000e 2046     		mov	r0, r4
+ 180 0010 FFF7FEFF 		bl	free
+ 181              	.LVL18:
+  66:modules/algorithm/grav_comp.c **** }
+ 182              		.loc 1 66 1 is_stmt 0 view .LVU43
+ 183 0014 10BD     		pop	{r4, pc}
+ 184              	.LVL19:
+ 185              	.L15:
+ 186              	.LCFI2:
+ 187              		.cfi_def_cfa_offset 0
+ 188              		.cfi_restore 4
+ 189              		.cfi_restore 14
+ 190              		.loc 1 66 1 view .LVU44
+ 191 0016 7047     		bx	lr
+ 192              		.cfi_endproc
+ 193              	.LFE1:
+ 195              		.section	.text.GravityCompCalculate,"ax",%progbits
+ 196              		.align	1
+ 197              		.global	GravityCompCalculate
+ 198              		.syntax unified
+ 199              		.thumb
+ 200              		.thumb_func
+ 202              	GravityCompCalculate:
+ 203              	.LVL20:
+ 204              	.LFB2:
+  67:modules/algorithm/grav_comp.c **** 
+  68:modules/algorithm/grav_comp.c **** void GravityCompCalculate(GravityCompensator *gc, const float q[6], float tau[6])
+  69:modules/algorithm/grav_comp.c **** {
+ 205              		.loc 1 69 1 is_stmt 1 view -0
+ 206              		.cfi_startproc
+ 207              		@ args = 0, pretend = 0, frame = 24
+ 208              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 6
+
+
+  70:modules/algorithm/grav_comp.c ****     static const float zeros[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+ 209              		.loc 1 70 5 view .LVU46
+  71:modules/algorithm/grav_comp.c ****     float tau_raw[6];
+ 210              		.loc 1 71 5 view .LVU47
+  72:modules/algorithm/grav_comp.c ****     int i;
+ 211              		.loc 1 72 5 view .LVU48
+  73:modules/algorithm/grav_comp.c **** 
+  74:modules/algorithm/grav_comp.c ****     if (tau == NULL)
+ 212              		.loc 1 74 5 view .LVU49
+ 213              		.loc 1 74 8 is_stmt 0 view .LVU50
+ 214 0000 A2B3     		cbz	r2, .L27
+  69:modules/algorithm/grav_comp.c ****     static const float zeros[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+ 215              		.loc 1 69 1 view .LVU51
+ 216 0002 30B5     		push	{r4, r5, lr}
+ 217              	.LCFI3:
+ 218              		.cfi_def_cfa_offset 12
+ 219              		.cfi_offset 4, -12
+ 220              		.cfi_offset 5, -8
+ 221              		.cfi_offset 14, -4
+ 222 0004 89B0     		sub	sp, sp, #36
+ 223              	.LCFI4:
+ 224              		.cfi_def_cfa_offset 48
+ 225 0006 0446     		mov	r4, r0
+ 226 0008 1546     		mov	r5, r2
+  75:modules/algorithm/grav_comp.c ****         return;
+  76:modules/algorithm/grav_comp.c **** 
+  77:modules/algorithm/grav_comp.c ****     if (gc == NULL || q == NULL)
+ 227              		.loc 1 77 5 is_stmt 1 view .LVU52
+ 228              		.loc 1 77 8 is_stmt 0 view .LVU53
+ 229 000a 0029     		cmp	r1, #0
+ 230 000c 18BF     		it	ne
+ 231 000e 0028     		cmpne	r0, #0
+ 232 0010 09D0     		beq	.L30
+  78:modules/algorithm/grav_comp.c ****     {
+  79:modules/algorithm/grav_comp.c ****         memset(tau, 0, 6 * sizeof(float));
+  80:modules/algorithm/grav_comp.c ****         return;
+  81:modules/algorithm/grav_comp.c ****     }
+  82:modules/algorithm/grav_comp.c **** 
+  83:modules/algorithm/grav_comp.c ****     /* qv=qa=he=0 → rne 输出即纯静态重力矩 (保持力矩) */
+  84:modules/algorithm/grav_comp.c ****     robotics_serial_link6_rne(gc->serial_link, q, zeros, zeros, zeros, tau_raw);
+ 233              		.loc 1 84 5 is_stmt 1 view .LVU54
+ 234 0012 174A     		ldr	r2, .L31
+ 235              	.LVL21:
+ 236              		.loc 1 84 5 is_stmt 0 view .LVU55
+ 237 0014 02AB     		add	r3, sp, #8
+ 238 0016 0193     		str	r3, [sp, #4]
+ 239 0018 0092     		str	r2, [sp]
+ 240 001a 1346     		mov	r3, r2
+ 241 001c 0068     		ldr	r0, [r0]
+ 242              	.LVL22:
+ 243              		.loc 1 84 5 view .LVU56
+ 244 001e FFF7FEFF 		bl	robotics_serial_link6_rne
+ 245              	.LVL23:
+  85:modules/algorithm/grav_comp.c **** 
+  86:modules/algorithm/grav_comp.c ****     for (i = 0; i < 6; i++)
+ 246              		.loc 1 86 5 is_stmt 1 view .LVU57
+ 247              		.loc 1 86 12 is_stmt 0 view .LVU58
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 7
+
+
+ 248 0022 0023     		movs	r3, #0
+ 249              		.loc 1 86 5 view .LVU59
+ 250 0024 0FE0     		b	.L21
+ 251              	.LVL24:
+ 252              	.L30:
+  79:modules/algorithm/grav_comp.c ****         return;
+ 253              		.loc 1 79 9 is_stmt 1 view .LVU60
+ 254 0026 0023     		movs	r3, #0
+ 255 0028 1360     		str	r3, [r2]	@ unaligned
+ 256 002a 5360     		str	r3, [r2, #4]	@ unaligned
+ 257 002c 9360     		str	r3, [r2, #8]	@ unaligned
+ 258 002e D360     		str	r3, [r2, #12]	@ unaligned
+ 259 0030 1361     		str	r3, [r2, #16]	@ unaligned
+ 260 0032 5361     		str	r3, [r2, #20]	@ unaligned
+  80:modules/algorithm/grav_comp.c ****     }
+ 261              		.loc 1 80 9 view .LVU61
+ 262              	.LVL25:
+ 263              	.L18:
+  87:modules/algorithm/grav_comp.c ****     {
+  88:modules/algorithm/grav_comp.c ****         tau[i] = gc->cfg[i].enable ? gc->cfg[i].gain * tau_raw[i] : 0.0f;
+  89:modules/algorithm/grav_comp.c ****     }
+  90:modules/algorithm/grav_comp.c **** }
+ 264              		.loc 1 90 1 is_stmt 0 view .LVU62
+ 265 0034 09B0     		add	sp, sp, #36
+ 266              	.LCFI5:
+ 267              		.cfi_remember_state
+ 268              		.cfi_def_cfa_offset 12
+ 269              		@ sp needed
+ 270 0036 30BD     		pop	{r4, r5, pc}
+ 271              	.LVL26:
+ 272              	.L25:
+ 273              	.LCFI6:
+ 274              		.cfi_restore_state
+  88:modules/algorithm/grav_comp.c ****     }
+ 275              		.loc 1 88 67 discriminator 2 view .LVU63
+ 276 0038 DFED0E7A 		vldr.32	s15, .L31+4
+ 277              	.L22:
+  88:modules/algorithm/grav_comp.c ****     }
+ 278              		.loc 1 88 12 discriminator 4 view .LVU64
+ 279 003c 05EB8302 		add	r2, r5, r3, lsl #2
+  88:modules/algorithm/grav_comp.c ****     }
+ 280              		.loc 1 88 16 discriminator 4 view .LVU65
+ 281 0040 C2ED007A 		vstr.32	s15, [r2]
+  86:modules/algorithm/grav_comp.c ****     {
+ 282              		.loc 1 86 25 is_stmt 1 discriminator 2 view .LVU66
+ 283 0044 0133     		adds	r3, r3, #1
+ 284              	.LVL27:
+ 285              	.L21:
+  86:modules/algorithm/grav_comp.c ****     {
+ 286              		.loc 1 86 19 discriminator 1 view .LVU67
+ 287 0046 052B     		cmp	r3, #5
+ 288 0048 F4DC     		bgt	.L18
+  88:modules/algorithm/grav_comp.c ****     }
+ 289              		.loc 1 88 9 view .LVU68
+  88:modules/algorithm/grav_comp.c ****     }
+ 290              		.loc 1 88 28 is_stmt 0 view .LVU69
+ 291 004a 04EBC302 		add	r2, r4, r3, lsl #3
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 8
+
+
+ 292 004e 1279     		ldrb	r2, [r2, #4]	@ zero_extendqisi2
+  88:modules/algorithm/grav_comp.c ****     }
+ 293              		.loc 1 88 67 view .LVU70
+ 294 0050 002A     		cmp	r2, #0
+ 295 0052 F1D0     		beq	.L25
+  88:modules/algorithm/grav_comp.c ****     }
+ 296              		.loc 1 88 48 discriminator 1 view .LVU71
+ 297 0054 04EBC302 		add	r2, r4, r3, lsl #3
+ 298 0058 D2ED027A 		vldr.32	s15, [r2, #8]
+  88:modules/algorithm/grav_comp.c ****     }
+ 299              		.loc 1 88 63 discriminator 1 view .LVU72
+ 300 005c 08AA     		add	r2, sp, #32
+ 301 005e 02EB8302 		add	r2, r2, r3, lsl #2
+ 302 0062 12ED067A 		vldr.32	s14, [r2, #-24]
+  88:modules/algorithm/grav_comp.c ****     }
+ 303              		.loc 1 88 67 discriminator 1 view .LVU73
+ 304 0066 67EE877A 		vmul.f32	s15, s15, s14
+ 305 006a E7E7     		b	.L22
+ 306              	.LVL28:
+ 307              	.L27:
+ 308              	.LCFI7:
+ 309              		.cfi_def_cfa_offset 0
+ 310              		.cfi_restore 4
+ 311              		.cfi_restore 5
+ 312              		.cfi_restore 14
+  88:modules/algorithm/grav_comp.c ****     }
+ 313              		.loc 1 88 67 discriminator 1 view .LVU74
+ 314 006c 7047     		bx	lr
+ 315              	.L32:
+ 316 006e 00BF     		.align	2
+ 317              	.L31:
+ 318 0070 00000000 		.word	zeros.0
+ 319 0074 00000000 		.word	0
+ 320              		.cfi_endproc
+ 321              	.LFE2:
+ 323              		.section	.text.GravityCompSetGain,"ax",%progbits
+ 324              		.align	1
+ 325              		.global	GravityCompSetGain
+ 326              		.syntax unified
+ 327              		.thumb
+ 328              		.thumb_func
+ 330              	GravityCompSetGain:
+ 331              	.LVL29:
+ 332              	.LFB3:
+  91:modules/algorithm/grav_comp.c **** 
+  92:modules/algorithm/grav_comp.c **** void GravityCompSetGain(GravityCompensator *gc, uint8_t joint, float gain)
+  93:modules/algorithm/grav_comp.c **** {
+ 333              		.loc 1 93 1 is_stmt 1 view -0
+ 334              		.cfi_startproc
+ 335              		@ args = 0, pretend = 0, frame = 0
+ 336              		@ frame_needed = 0, uses_anonymous_args = 0
+ 337              		@ link register save eliminated.
+  94:modules/algorithm/grav_comp.c ****     if (gc == NULL || joint >= 6)
+ 338              		.loc 1 94 5 view .LVU76
+ 339              		.loc 1 94 29 is_stmt 0 view .LVU77
+ 340 0000 0529     		cmp	r1, #5
+ 341 0002 94BF     		ite	ls
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 9
+
+
+ 342 0004 0023     		movls	r3, #0
+ 343 0006 0123     		movhi	r3, #1
+ 344              		.loc 1 94 20 view .LVU78
+ 345 0008 0028     		cmp	r0, #0
+ 346 000a 08BF     		it	eq
+ 347 000c 43F00103 		orreq	r3, r3, #1
+ 348              		.loc 1 94 8 view .LVU79
+ 349 0010 1BB9     		cbnz	r3, .L33
+  95:modules/algorithm/grav_comp.c ****         return;
+  96:modules/algorithm/grav_comp.c ****     gc->cfg[joint].gain = gain;
+ 350              		.loc 1 96 5 is_stmt 1 view .LVU80
+ 351              		.loc 1 96 25 is_stmt 0 view .LVU81
+ 352 0012 00EBC102 		add	r2, r0, r1, lsl #3
+ 353 0016 82ED020A 		vstr.32	s0, [r2, #8]
+ 354              	.L33:
+  97:modules/algorithm/grav_comp.c **** }
+ 355              		.loc 1 97 1 view .LVU82
+ 356 001a 7047     		bx	lr
+ 357              		.cfi_endproc
+ 358              	.LFE3:
+ 360              		.section	.text.GravityCompSetEnable,"ax",%progbits
+ 361              		.align	1
+ 362              		.global	GravityCompSetEnable
+ 363              		.syntax unified
+ 364              		.thumb
+ 365              		.thumb_func
+ 367              	GravityCompSetEnable:
+ 368              	.LVL30:
+ 369              	.LFB4:
+  98:modules/algorithm/grav_comp.c **** 
+  99:modules/algorithm/grav_comp.c **** void GravityCompSetEnable(GravityCompensator *gc, uint8_t joint, uint8_t enable)
+ 100:modules/algorithm/grav_comp.c **** {
+ 370              		.loc 1 100 1 is_stmt 1 view -0
+ 371              		.cfi_startproc
+ 372              		@ args = 0, pretend = 0, frame = 0
+ 373              		@ frame_needed = 0, uses_anonymous_args = 0
+ 374              		@ link register save eliminated.
+ 101:modules/algorithm/grav_comp.c ****     if (gc == NULL || joint >= 6)
+ 375              		.loc 1 101 5 view .LVU84
+ 376              		.loc 1 101 12 is_stmt 0 view .LVU85
+ 377 0000 8446     		mov	ip, r0
+ 378              		.loc 1 101 29 view .LVU86
+ 379 0002 0529     		cmp	r1, #5
+ 380 0004 94BF     		ite	ls
+ 381 0006 0023     		movls	r3, #0
+ 382 0008 0123     		movhi	r3, #1
+ 383              		.loc 1 101 20 view .LVU87
+ 384 000a 0028     		cmp	r0, #0
+ 385 000c 08BF     		it	eq
+ 386 000e 43F00103 		orreq	r3, r3, #1
+ 387              		.loc 1 101 8 view .LVU88
+ 388 0012 2BB9     		cbnz	r3, .L35
+ 102:modules/algorithm/grav_comp.c ****         return;
+ 103:modules/algorithm/grav_comp.c ****     gc->cfg[joint].enable = enable ? 1u : 0u;
+ 389              		.loc 1 103 5 is_stmt 1 view .LVU89
+ 390              		.loc 1 103 27 is_stmt 0 view .LVU90
+ 391 0014 02B1     		cbz	r2, .L37
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 10
+
+
+ 392              		.loc 1 103 27 discriminator 1 view .LVU91
+ 393 0016 0122     		movs	r2, #1
+ 394              	.LVL31:
+ 395              	.L37:
+ 396              		.loc 1 103 27 discriminator 4 view .LVU92
+ 397 0018 0CEBC10C 		add	ip, ip, r1, lsl #3
+ 398 001c 8CF80420 		strb	r2, [ip, #4]
+ 399              	.L35:
+ 104:modules/algorithm/grav_comp.c **** }
+ 400              		.loc 1 104 1 view .LVU93
+ 401 0020 7047     		bx	lr
+ 402              		.cfi_endproc
+ 403              	.LFE4:
+ 405              		.section	.rodata.zeros.0,"a"
+ 406              		.align	2
+ 409              	zeros.0:
+ 410 0000 00000000 		.space	24
+ 410      00000000 
+ 410      00000000 
+ 410      00000000 
+ 410      00000000 
+ 411              		.text
+ 412              	.Letext0:
+ 413              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 414              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 415              		.file 4 "modules/Matrix_and_Robotics_on_STM32/robotics_wrapper.h"
+ 416              		.file 5 "modules/algorithm/grav_comp.h"
+ 417              		.file 6 "D:/msys2/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 418              		.file 7 "D:/msys2/mingw64/arm-none-eabi/include/string.h"
+ 419              		.file 8 "D:/msys2/mingw64/arm-none-eabi/include/stdlib.h"
+ARM GAS  C:\WINDOWS\ccnwehV8.s 			page 11
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 grav_comp.c
+C:\WINDOWS\ccnwehV8.s:20     .text.GravityCompInit:00000000 $t
+C:\WINDOWS\ccnwehV8.s:26     .text.GravityCompInit:00000000 GravityCompInit
+C:\WINDOWS\ccnwehV8.s:145    .text.GravityCompDeinit:00000000 $t
+C:\WINDOWS\ccnwehV8.s:151    .text.GravityCompDeinit:00000000 GravityCompDeinit
+C:\WINDOWS\ccnwehV8.s:196    .text.GravityCompCalculate:00000000 $t
+C:\WINDOWS\ccnwehV8.s:202    .text.GravityCompCalculate:00000000 GravityCompCalculate
+C:\WINDOWS\ccnwehV8.s:318    .text.GravityCompCalculate:00000070 $d
+C:\WINDOWS\ccnwehV8.s:409    .rodata.zeros.0:00000000 zeros.0
+C:\WINDOWS\ccnwehV8.s:324    .text.GravityCompSetGain:00000000 $t
+C:\WINDOWS\ccnwehV8.s:330    .text.GravityCompSetGain:00000000 GravityCompSetGain
+C:\WINDOWS\ccnwehV8.s:361    .text.GravityCompSetEnable:00000000 $t
+C:\WINDOWS\ccnwehV8.s:367    .text.GravityCompSetEnable:00000000 GravityCompSetEnable
+C:\WINDOWS\ccnwehV8.s:406    .rodata.zeros.0:00000000 $d
+
+UNDEFINED SYMBOLS
+malloc
+robotics_serial_link6_create
+free
+robotics_serial_link6_destroy
+robotics_serial_link6_rne

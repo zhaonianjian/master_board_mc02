@@ -1,0 +1,45 @@
+{
+    // 启动调试的快捷键是F5
+    // 仿照 D:\spr\moulde_test_motor\2026-engineer\Engineer_arm\.vscode\launch.json
+    // 本工程用 J-Link 调试, 因此只保留 Jlink / Jlink-attach 两套配置;
+    // device 从 STM32F407IG 改为 STM32H723VG(与 h723ozone.jdebug 里的设置一致)。
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Jlink",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceRoot}\\build\\Basic_Framework_MC02.elf", // 要下载到调试器的文件,花括号中的是vscode两个预定义的参数
+            "request": "launch",
+            "type": "cortex-debug",
+            //使用J-link GDB Server时必须;其他GDB Server时可选（有可能帮助自动选择SVD文件）
+            //支持的设备见 https://www.segger.com/downloads/supported-devices.php
+            "device": "STM32H723VG",
+            //svd文件，有这个文件才能查看寄存器的值，每个单片机都不同。可以在以下地址找到 https://github.com/posborne/cmsis-svd
+            "svdFile": "STM32H723.svd", // 工程根目录已提供
+            "runToEntryPoint": "main", // 调试时在main函数入口停下
+            "showDevDebugOutput": "none",
+            "servertype": "jlink", // 使用的GDB Server
+            "interface": "swd",
+            "rtos": "FreeRTOS", // 本工程跑 FreeRTOS, 加上才能在调试器里看到任务列表
+            //"preLaunchTask": "Build",//先运行Build任务编译项目,取消注释即可使用
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 4
+            }
+            // 若想要在调试前编译并且打开log,可只使用log的prelaunch task并为log任务添加depends on依赖
+        },
+        {
+            "name": "Jlink-attach",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceRoot}\\build\\Basic_Framework_MC02.elf",
+            "request": "attach",
+            "type": "cortex-debug",
+            "device": "STM32H723VG",
+            "showDevDebugOutput": "none",
+            "servertype": "jlink",
+            "interface": "swd",
+            "svdFile": "STM32H723.svd",
+            "rtos": "FreeRTOS",
+        },
+    ],
+}

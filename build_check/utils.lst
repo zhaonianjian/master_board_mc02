@@ -1,0 +1,339 @@
+ARM GAS  C:\WINDOWS\ccu8Cs1D.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"utils.cpp"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/Matrix_and_Robotics_on_STM32/utils.cpp"
+  19              		.section	.text._ZN4math5limitEfRKfS1_,"ax",%progbits
+  20              		.align	1
+  21              		.global	_ZN4math5limitEfRKfS1_
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	_ZN4math5limitEfRKfS1_:
+  27              	.LVL0:
+  28              	.LFB0:
+   1:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** /**
+   2:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  ******************************************************************************
+   3:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  * @file    utils.cpp/h
+   4:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  * @brief   General math utils. 常用数学工具函数
+   5:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  * @author  Spoon Guan
+   6:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  ******************************************************************************
+   7:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  * Copyright (c) 2023 Team JiaoLong-SJTU
+   8:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  * All rights reserved.
+   9:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  ******************************************************************************
+  10:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****  */
+  11:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** 
+  12:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** #include "utils.h"
+  13:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** 
+  14:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** float math::limit(float val, const float& min, const float& max) {
+  29              		.loc 1 14 66 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  34              		.loc 1 14 66 is_stmt 0 view .LVU1
+  35 0000 F0EE407A 		vmov.f32	s15, s0
+  15:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   if (min > max)
+  36              		.loc 1 15 3 is_stmt 1 view .LVU2
+  37              		.loc 1 15 7 is_stmt 0 view .LVU3
+  38 0004 90ED000A 		vldr.32	s0, [r0]
+  39              	.LVL1:
+  40              		.loc 1 15 13 view .LVU4
+  41 0008 91ED007A 		vldr.32	s14, [r1]
+  42              		.loc 1 15 3 view .LVU5
+  43 000c B4EEC70A 		vcmpe.f32	s0, s14
+ARM GAS  C:\WINDOWS\ccu8Cs1D.s 			page 2
+
+
+  44 0010 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  45 0014 0CDC     		bgt	.L3
+  16:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     return val;
+  17:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   else if (val < min)
+  46              		.loc 1 17 8 is_stmt 1 view .LVU6
+  47 0016 B4EEE70A 		vcmpe.f32	s0, s15
+  48 001a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  49 001e 0CDC     		bgt	.L1
+  18:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     val = min;
+  19:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   else if (val > max)
+  50              		.loc 1 19 8 view .LVU7
+  51 0020 B4EEE77A 		vcmpe.f32	s14, s15
+  52 0024 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  53 0028 05D4     		bmi	.L4
+  54 002a B0EE670A 		vmov.f32	s0, s15
+  55 002e 7047     		bx	lr
+  56              	.L3:
+  16:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     return val;
+  57              		.loc 1 16 12 is_stmt 0 view .LVU8
+  58 0030 B0EE670A 		vmov.f32	s0, s15
+  59 0034 7047     		bx	lr
+  60              	.L4:
+  20:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     val = max;
+  61              		.loc 1 20 9 view .LVU9
+  62 0036 B0EE470A 		vmov.f32	s0, s14
+  63              	.LVL2:
+  64              	.L1:
+  21:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   return val;
+  22:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** }
+  65              		.loc 1 22 1 view .LVU10
+  66 003a 7047     		bx	lr
+  67              		.cfi_endproc
+  68              	.LFE0:
+  70              		.section	.text._ZN4math8limitMinEfRKf,"ax",%progbits
+  71              		.align	1
+  72              		.global	_ZN4math8limitMinEfRKf
+  73              		.syntax unified
+  74              		.thumb
+  75              		.thumb_func
+  77              	_ZN4math8limitMinEfRKf:
+  78              	.LVL3:
+  79              	.LFB1:
+  23:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** 
+  24:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** float math::limitMin(float val, const float& min) {
+  80              		.loc 1 24 51 is_stmt 1 view -0
+  81              		.cfi_startproc
+  82              		@ args = 0, pretend = 0, frame = 0
+  83              		@ frame_needed = 0, uses_anonymous_args = 0
+  84              		@ link register save eliminated.
+  85              		.loc 1 24 51 is_stmt 0 view .LVU12
+  86 0000 F0EE407A 		vmov.f32	s15, s0
+  25:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   if (val < min)
+  87              		.loc 1 25 3 is_stmt 1 view .LVU13
+  88              		.loc 1 25 13 is_stmt 0 view .LVU14
+  89 0004 90ED000A 		vldr.32	s0, [r0]
+  90              	.LVL4:
+  91              		.loc 1 25 3 view .LVU15
+ARM GAS  C:\WINDOWS\ccu8Cs1D.s 			page 3
+
+
+  92 0008 B4EEE70A 		vcmpe.f32	s0, s15
+  93 000c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+  94 0010 01DC     		bgt	.L5
+  95 0012 B0EE670A 		vmov.f32	s0, s15
+  26:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     val = min;
+  27:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   return val;
+  96              		.loc 1 27 3 is_stmt 1 view .LVU16
+  97              	.LVL5:
+  98              	.L5:
+  28:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** }
+  99              		.loc 1 28 1 is_stmt 0 view .LVU17
+ 100 0016 7047     		bx	lr
+ 101              		.cfi_endproc
+ 102              	.LFE1:
+ 104              		.section	.text._ZN4math8limitMaxEfRKf,"ax",%progbits
+ 105              		.align	1
+ 106              		.global	_ZN4math8limitMaxEfRKf
+ 107              		.syntax unified
+ 108              		.thumb
+ 109              		.thumb_func
+ 111              	_ZN4math8limitMaxEfRKf:
+ 112              	.LVL6:
+ 113              	.LFB2:
+  29:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** 
+  30:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** float math::limitMax(float val, const float& max) {
+ 114              		.loc 1 30 51 is_stmt 1 view -0
+ 115              		.cfi_startproc
+ 116              		@ args = 0, pretend = 0, frame = 0
+ 117              		@ frame_needed = 0, uses_anonymous_args = 0
+ 118              		@ link register save eliminated.
+ 119              		.loc 1 30 51 is_stmt 0 view .LVU19
+ 120 0000 F0EE407A 		vmov.f32	s15, s0
+  31:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   if (val > max)
+ 121              		.loc 1 31 3 is_stmt 1 view .LVU20
+ 122              		.loc 1 31 13 is_stmt 0 view .LVU21
+ 123 0004 90ED000A 		vldr.32	s0, [r0]
+ 124              	.LVL7:
+ 125              		.loc 1 31 3 view .LVU22
+ 126 0008 B4EEE70A 		vcmpe.f32	s0, s15
+ 127 000c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 128 0010 01D4     		bmi	.L7
+ 129 0012 B0EE670A 		vmov.f32	s0, s15
+  32:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     val = max;
+  33:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   return val;
+ 130              		.loc 1 33 3 is_stmt 1 view .LVU23
+ 131              	.LVL8:
+ 132              	.L7:
+  34:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** }
+ 133              		.loc 1 34 1 is_stmt 0 view .LVU24
+ 134 0016 7047     		bx	lr
+ 135              		.cfi_endproc
+ 136              	.LFE2:
+ 138              		.section	.text._ZN4math9loopLimitEfRKfS1_,"ax",%progbits
+ 139              		.align	1
+ 140              		.global	_ZN4math9loopLimitEfRKfS1_
+ 141              		.syntax unified
+ 142              		.thumb
+ARM GAS  C:\WINDOWS\ccu8Cs1D.s 			page 4
+
+
+ 143              		.thumb_func
+ 145              	_ZN4math9loopLimitEfRKfS1_:
+ 146              	.LVL9:
+ 147              	.LFB3:
+  35:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** 
+  36:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** float math::loopLimit(float val, const float& min, const float& max) {
+ 148              		.loc 1 36 70 is_stmt 1 view -0
+ 149              		.cfi_startproc
+ 150              		@ args = 0, pretend = 0, frame = 0
+ 151              		@ frame_needed = 0, uses_anonymous_args = 0
+ 152              		@ link register save eliminated.
+  37:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   if (min >= max)
+ 153              		.loc 1 37 3 view .LVU26
+ 154              		.loc 1 37 7 is_stmt 0 view .LVU27
+ 155 0000 90ED007A 		vldr.32	s14, [r0]
+ 156              		.loc 1 37 14 view .LVU28
+ 157 0004 D1ED007A 		vldr.32	s15, [r1]
+ 158              		.loc 1 37 3 view .LVU29
+ 159 0008 B4EEE77A 		vcmpe.f32	s14, s15
+ 160 000c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 161 0010 1EDA     		bge	.L10
+  38:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     return val;
+  39:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   if (val > max) {
+ 162              		.loc 1 39 3 is_stmt 1 view .LVU30
+ 163 0012 F4EEC07A 		vcmpe.f32	s15, s0
+ 164 0016 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 165 001a 09D4     		bmi	.L11
+  40:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     while (val > max)
+  41:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****       val -= (max - min);
+  42:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   } else if (val < min) {
+ 166              		.loc 1 42 10 view .LVU31
+ 167 001c B4EEC07A 		vcmpe.f32	s14, s0
+ 168 0020 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 169 0024 0ADC     		bgt	.L14
+ 170 0026 7047     		bx	lr
+ 171              	.L13:
+  41:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   } else if (val < min) {
+ 172              		.loc 1 41 7 view .LVU32
+  41:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   } else if (val < min) {
+ 173              		.loc 1 41 19 is_stmt 0 view .LVU33
+ 174 0028 77EEC76A 		vsub.f32	s13, s15, s14
+  41:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   } else if (val < min) {
+ 175              		.loc 1 41 11 view .LVU34
+ 176 002c 30EE660A 		vsub.f32	s0, s0, s13
+ 177              	.LVL10:
+ 178              	.L11:
+  40:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     while (val > max)
+ 179              		.loc 1 40 16 is_stmt 1 view .LVU35
+ 180 0030 F4EEC07A 		vcmpe.f32	s15, s0
+ 181 0034 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 182 0038 F6D4     		bmi	.L13
+  40:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     while (val > max)
+ 183              		.loc 1 40 16 is_stmt 0 view .LVU36
+ 184 003a 7047     		bx	lr
+ 185              	.L14:
+  43:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     while (val < min)
+ 186              		.loc 1 43 16 is_stmt 1 view .LVU37
+ARM GAS  C:\WINDOWS\ccu8Cs1D.s 			page 5
+
+
+ 187 003c B4EEC07A 		vcmpe.f32	s14, s0
+ 188 0040 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 189 0044 04DD     		ble	.L10
+  44:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****       val += (max - min);
+ 190              		.loc 1 44 7 view .LVU38
+ 191              		.loc 1 44 19 is_stmt 0 view .LVU39
+ 192 0046 77EEC76A 		vsub.f32	s13, s15, s14
+ 193              		.loc 1 44 11 view .LVU40
+ 194 004a 30EE260A 		vadd.f32	s0, s0, s13
+ 195              	.LVL11:
+ 196              		.loc 1 44 11 view .LVU41
+ 197 004e F5E7     		b	.L14
+ 198              	.L10:
+ 199              	.LVL12:
+  45:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   }
+  46:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   return val;
+  47:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** }
+ 200              		.loc 1 47 1 view .LVU42
+ 201 0050 7047     		bx	lr
+ 202              		.cfi_endproc
+ 203              	.LFE3:
+ 205              		.section	.text._ZN4math4signERKf,"ax",%progbits
+ 206              		.align	1
+ 207              		.global	_ZN4math4signERKf
+ 208              		.syntax unified
+ 209              		.thumb
+ 210              		.thumb_func
+ 212              	_ZN4math4signERKf:
+ 213              	.LVL13:
+ 214              	.LFB4:
+  48:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** 
+  49:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** float math::sign(const float& val) {
+ 215              		.loc 1 49 36 is_stmt 1 view -0
+ 216              		.cfi_startproc
+ 217              		@ args = 0, pretend = 0, frame = 0
+ 218              		@ frame_needed = 0, uses_anonymous_args = 0
+ 219              		@ link register save eliminated.
+  50:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   if (val > 0)
+ 220              		.loc 1 50 3 view .LVU44
+ 221              		.loc 1 50 7 is_stmt 0 view .LVU45
+ 222 0000 D0ED007A 		vldr.32	s15, [r0]
+ 223              		.loc 1 50 3 view .LVU46
+ 224 0004 F5EEC07A 		vcmpe.f32	s15, #0
+ 225 0008 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 226 000c 03DC     		bgt	.L19
+  51:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     return 1;
+  52:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   else if (val < 0)
+ 227              		.loc 1 52 8 is_stmt 1 view .LVU47
+ 228 000e 05D4     		bmi	.L20
+  53:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     return -1;
+  54:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****   return 0;
+ 229              		.loc 1 54 10 is_stmt 0 view .LVU48
+ 230 0010 9FED040A 		vldr.32	s0, .L21
+ 231 0014 7047     		bx	lr
+ 232              	.L19:
+  51:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     return 1;
+ 233              		.loc 1 51 12 view .LVU49
+ARM GAS  C:\WINDOWS\ccu8Cs1D.s 			page 6
+
+
+ 234 0016 B7EE000A 		vmov.f32	s0, #1.0e+0
+ 235 001a 7047     		bx	lr
+ 236              	.L20:
+  53:modules/Matrix_and_Robotics_on_STM32/utils.cpp ****     return -1;
+ 237              		.loc 1 53 13 view .LVU50
+ 238 001c BFEE000A 		vmov.f32	s0, #-1.0e+0
+  55:modules/Matrix_and_Robotics_on_STM32/utils.cpp **** }
+ 239              		.loc 1 55 1 view .LVU51
+ 240 0020 7047     		bx	lr
+ 241              	.L22:
+ 242 0022 00BF     		.align	2
+ 243              	.L21:
+ 244 0024 00000000 		.word	0
+ 245              		.cfi_endproc
+ 246              	.LFE4:
+ 248              		.text
+ 249              	.Letext0:
+ 250              		.file 2 "modules/Matrix_and_Robotics_on_STM32/utils.h"
+ARM GAS  C:\WINDOWS\ccu8Cs1D.s 			page 7
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 utils.cpp
+C:\WINDOWS\ccu8Cs1D.s:20     .text._ZN4math5limitEfRKfS1_:00000000 $t
+C:\WINDOWS\ccu8Cs1D.s:26     .text._ZN4math5limitEfRKfS1_:00000000 _ZN4math5limitEfRKfS1_
+C:\WINDOWS\ccu8Cs1D.s:71     .text._ZN4math8limitMinEfRKf:00000000 $t
+C:\WINDOWS\ccu8Cs1D.s:77     .text._ZN4math8limitMinEfRKf:00000000 _ZN4math8limitMinEfRKf
+C:\WINDOWS\ccu8Cs1D.s:105    .text._ZN4math8limitMaxEfRKf:00000000 $t
+C:\WINDOWS\ccu8Cs1D.s:111    .text._ZN4math8limitMaxEfRKf:00000000 _ZN4math8limitMaxEfRKf
+C:\WINDOWS\ccu8Cs1D.s:139    .text._ZN4math9loopLimitEfRKfS1_:00000000 $t
+C:\WINDOWS\ccu8Cs1D.s:145    .text._ZN4math9loopLimitEfRKfS1_:00000000 _ZN4math9loopLimitEfRKfS1_
+C:\WINDOWS\ccu8Cs1D.s:206    .text._ZN4math4signERKf:00000000 $t
+C:\WINDOWS\ccu8Cs1D.s:212    .text._ZN4math4signERKf:00000000 _ZN4math4signERKf
+C:\WINDOWS\ccu8Cs1D.s:244    .text._ZN4math4signERKf:00000024 $d
+
+NO UNDEFINED SYMBOLS

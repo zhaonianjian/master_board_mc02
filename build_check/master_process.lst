@@ -1,0 +1,162 @@
+ARM GAS  C:\WINDOWS\cc0dbmjH.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"master_process.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/master_machine/master_process.c"
+  19              		.section	.text.VisionSetFlag,"ax",%progbits
+  20              		.align	1
+  21              		.global	VisionSetFlag
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	VisionSetFlag:
+  27              	.LVL0:
+  28              	.LFB399:
+   1:modules/master_machine/master_process.c **** /**
+   2:modules/master_machine/master_process.c ****  * @file master_process.c
+   3:modules/master_machine/master_process.c ****  * @author neozng
+   4:modules/master_machine/master_process.c ****  * @brief  module for recv&send vision data
+   5:modules/master_machine/master_process.c ****  * @version beta
+   6:modules/master_machine/master_process.c ****  * @date 2022-11-03
+   7:modules/master_machine/master_process.c ****  * @todo 增加对串口调试助手协议的支持,包括vofa和serial debug
+   8:modules/master_machine/master_process.c ****  * @copyright Copyright (c) 2022
+   9:modules/master_machine/master_process.c ****  *
+  10:modules/master_machine/master_process.c ****  */
+  11:modules/master_machine/master_process.c **** #include "master_process.h"
+  12:modules/master_machine/master_process.c **** #include "seasky_protocol.h"
+  13:modules/master_machine/master_process.c **** #include "daemon.h"
+  14:modules/master_machine/master_process.c **** #include "bsp_log.h"
+  15:modules/master_machine/master_process.c **** #include "robot_def.h"
+  16:modules/master_machine/master_process.c **** 
+  17:modules/master_machine/master_process.c **** static USARTInstance *vision_usart_instance;
+  18:modules/master_machine/master_process.c **** 
+  19:modules/master_machine/master_process.c **** static Vision_Recv_s recv_data;
+  20:modules/master_machine/master_process.c **** static Vision_Send_s send_data;
+  21:modules/master_machine/master_process.c **** static DaemonInstance *vision_daemon_instance;
+  22:modules/master_machine/master_process.c **** 
+  23:modules/master_machine/master_process.c **** void VisionSetFlag(Enemy_Color_e enemy_color, Work_Mode_e work_mode, Bullet_Speed_e bullet_speed)
+  24:modules/master_machine/master_process.c **** {
+  29              		.loc 1 24 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  25:modules/master_machine/master_process.c ****     send_data.enemy_color = enemy_color;
+ARM GAS  C:\WINDOWS\cc0dbmjH.s 			page 2
+
+
+  34              		.loc 1 25 5 view .LVU1
+  35              		.loc 1 25 27 is_stmt 0 view .LVU2
+  36 0000 024B     		ldr	r3, .L2
+  37 0002 1870     		strb	r0, [r3]
+  26:modules/master_machine/master_process.c ****     send_data.work_mode = work_mode;
+  38              		.loc 1 26 5 is_stmt 1 view .LVU3
+  39              		.loc 1 26 25 is_stmt 0 view .LVU4
+  40 0004 5970     		strb	r1, [r3, #1]
+  27:modules/master_machine/master_process.c ****     send_data.bullet_speed = bullet_speed;
+  41              		.loc 1 27 5 is_stmt 1 view .LVU5
+  42              		.loc 1 27 28 is_stmt 0 view .LVU6
+  43 0006 9A70     		strb	r2, [r3, #2]
+  28:modules/master_machine/master_process.c **** }
+  44              		.loc 1 28 1 view .LVU7
+  45 0008 7047     		bx	lr
+  46              	.L3:
+  47 000a 00BF     		.align	2
+  48              	.L2:
+  49 000c 00000000 		.word	send_data
+  50              		.cfi_endproc
+  51              	.LFE399:
+  53              		.section	.text.VisionSetAltitude,"ax",%progbits
+  54              		.align	1
+  55              		.global	VisionSetAltitude
+  56              		.syntax unified
+  57              		.thumb
+  58              		.thumb_func
+  60              	VisionSetAltitude:
+  61              	.LVL1:
+  62              	.LFB400:
+  29:modules/master_machine/master_process.c **** 
+  30:modules/master_machine/master_process.c **** void VisionSetAltitude(float yaw, float pitch, float roll)
+  31:modules/master_machine/master_process.c **** {
+  63              		.loc 1 31 1 is_stmt 1 view -0
+  64              		.cfi_startproc
+  65              		@ args = 0, pretend = 0, frame = 0
+  66              		@ frame_needed = 0, uses_anonymous_args = 0
+  67              		@ link register save eliminated.
+  32:modules/master_machine/master_process.c ****     send_data.yaw = yaw;
+  68              		.loc 1 32 5 view .LVU9
+  69              		.loc 1 32 19 is_stmt 0 view .LVU10
+  70 0000 064B     		ldr	r3, .L5
+  71 0002 10EE102A 		vmov	r2, s0
+  72 0006 C3F80320 		str	r2, [r3, #3]	@ unaligned
+  33:modules/master_machine/master_process.c ****     send_data.pitch = pitch;
+  73              		.loc 1 33 5 is_stmt 1 view .LVU11
+  74              		.loc 1 33 21 is_stmt 0 view .LVU12
+  75 000a 10EE902A 		vmov	r2, s1
+  76 000e C3F80720 		str	r2, [r3, #7]	@ unaligned
+  34:modules/master_machine/master_process.c ****     send_data.roll = roll;
+  77              		.loc 1 34 5 is_stmt 1 view .LVU13
+  78              		.loc 1 34 20 is_stmt 0 view .LVU14
+  79 0012 11EE102A 		vmov	r2, s2
+  80 0016 C3F80B20 		str	r2, [r3, #11]	@ unaligned
+  35:modules/master_machine/master_process.c **** }
+  81              		.loc 1 35 1 view .LVU15
+  82 001a 7047     		bx	lr
+ARM GAS  C:\WINDOWS\cc0dbmjH.s 			page 3
+
+
+  83              	.L6:
+  84              		.align	2
+  85              	.L5:
+  86 001c 00000000 		.word	send_data
+  87              		.cfi_endproc
+  88              	.LFE400:
+  90              		.section	.bss.send_data,"aw",%nobits
+  91              		.align	2
+  94              	send_data:
+  95 0000 00000000 		.space	15
+  95      00000000 
+  95      00000000 
+  95      000000
+  96              		.text
+  97              	.Letext0:
+  98              		.file 2 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+  99              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 100              		.file 4 "Drivers/CMSIS/Device/ST/STM32H7xx/Include/stm32h723xx.h"
+ 101              		.file 5 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h"
+ 102              		.file 6 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h"
+ 103              		.file 7 "Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h"
+ 104              		.file 8 "bsp/usart/bsp_usart.h"
+ 105              		.file 9 "modules/master_machine/master_process.h"
+ 106              		.file 10 "modules/daemon/daemon.h"
+ARM GAS  C:\WINDOWS\cc0dbmjH.s 			page 4
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 master_process.c
+C:\WINDOWS\cc0dbmjH.s:20     .text.VisionSetFlag:00000000 $t
+C:\WINDOWS\cc0dbmjH.s:26     .text.VisionSetFlag:00000000 VisionSetFlag
+C:\WINDOWS\cc0dbmjH.s:49     .text.VisionSetFlag:0000000c $d
+C:\WINDOWS\cc0dbmjH.s:94     .bss.send_data:00000000 send_data
+C:\WINDOWS\cc0dbmjH.s:54     .text.VisionSetAltitude:00000000 $t
+C:\WINDOWS\cc0dbmjH.s:60     .text.VisionSetAltitude:00000000 VisionSetAltitude
+C:\WINDOWS\cc0dbmjH.s:86     .text.VisionSetAltitude:0000001c $d
+C:\WINDOWS\cc0dbmjH.s:91     .bss.send_data:00000000 $d
+
+NO UNDEFINED SYMBOLS

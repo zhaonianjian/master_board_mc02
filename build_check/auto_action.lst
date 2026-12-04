@@ -1,0 +1,2131 @@
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-d16
+   4              		.eabi_attribute 28, 1
+   5              		.eabi_attribute 20, 1
+   6              		.eabi_attribute 21, 1
+   7              		.eabi_attribute 23, 3
+   8              		.eabi_attribute 24, 1
+   9              		.eabi_attribute 25, 1
+  10              		.eabi_attribute 26, 1
+  11              		.eabi_attribute 30, 1
+  12              		.eabi_attribute 34, 1
+  13              		.eabi_attribute 18, 4
+  14              		.file	"auto_action.c"
+  15              		.text
+  16              	.Ltext0:
+  17              		.cfi_sections	.debug_frame
+  18              		.file 1 "modules/fsm/auto_action.c"
+  19              		.section	.text.FsmReset,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	FsmReset:
+  26              	.LFB365:
+   1:modules/fsm/auto_action.c **** /**
+   2:modules/fsm/auto_action.c ****  * @file auto_action.c/h
+   3:modules/fsm/auto_action.c ****  * @author lihao
+   4:modules/fsm/auto_action.c ****  * @brief  自动动作,结合有限状态机和三次插值规划
+   5:modules/fsm/auto_action.c ****  * @version 1.0
+   6:modules/fsm/auto_action.c ****  * @date 2026-04-29
+   7:modules/fsm/auto_action.c ****  *
+   8:modules/fsm/auto_action.c ****  * @copyright Copyright (c) 2026 SPR
+   9:modules/fsm/auto_action.c ****  *
+  10:modules/fsm/auto_action.c ****  */
+  11:modules/fsm/auto_action.c **** #include "fsm.h"
+  12:modules/fsm/auto_action.c **** #include "auto_action.h"
+  13:modules/fsm/auto_action.c **** #include <stddef.h>
+  14:modules/fsm/auto_action.c **** /* 参考工程此处 #include "pump.h"(气泵模块),但本文件从未调用任何 pump_* 函数,
+  15:modules/fsm/auto_action.c ****  * 属于无用包含;且本工程没有 pump 模块,故移植时删除。 */
+  16:modules/fsm/auto_action.c **** #include <string.h>
+  17:modules/fsm/auto_action.c **** #include "bsp_dwt.h"
+  18:modules/fsm/auto_action.c **** 
+  19:modules/fsm/auto_action.c **** 
+  20:modules/fsm/auto_action.c **** void SoftReset(void)
+  21:modules/fsm/auto_action.c **** {
+  22:modules/fsm/auto_action.c **** 	if(0)
+  23:modules/fsm/auto_action.c **** 	{
+  24:modules/fsm/auto_action.c **** 		// __set_FAULTMASK(1);
+  25:modules/fsm/auto_action.c **** 		// NVIC_SystemReset();
+  26:modules/fsm/auto_action.c **** 	}
+  27:modules/fsm/auto_action.c **** }
+  28:modules/fsm/auto_action.c **** 
+  29:modules/fsm/auto_action.c **** /* 函数声明 */
+  30:modules/fsm/auto_action.c **** static void FsmReset(void);
+  31:modules/fsm/auto_action.c **** static void reset_init(void);
+  32:modules/fsm/auto_action.c **** static void reset_run(void);
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 2
+
+
+  33:modules/fsm/auto_action.c **** static void grab_init(void);
+  34:modules/fsm/auto_action.c **** static void grab_run(void);
+  35:modules/fsm/auto_action.c **** static void store_init(void);
+  36:modules/fsm/auto_action.c **** static void store_run(void);
+  37:modules/fsm/auto_action.c **** static void climb_init(void);
+  38:modules/fsm/auto_action.c **** static void climb_run(void);
+  39:modules/fsm/auto_action.c **** 
+  40:modules/fsm/auto_action.c **** /* ---------------- S 曲线限幅 ----------------
+  41:modules/fsm/auto_action.c ****  * 这三个是"规划上限", 不是电机的物理极限。单轴一段的 duration 完全由它�
+  42:modules/fsm/auto_action.c ****  * 决定, 多轴再由 SCurveSyncGroup() 按最慢的那根对齐(所以改这里会同时改变
+  43:modules/fsm/auto_action.c ****  * 所有段的快慢和两轴的相对节奏)。
+  44:modules/fsm/auto_action.c ****  *
+  45:modules/fsm/auto_action.c ****  *   VMAX 关节最大角速度   rad/s     越大越快, 到点了就匀速走
+  46:modules/fsm/auto_action.c ****  *   AMAX 关节最大角加速度 rad/s^2   越大越快, 但起停更"猛"
+  47:modules/fsm/auto_action.c ****  *   JMAX 关节最大加加速度 rad/s^3   越小越柔, 也越慢; 这是 S 曲线相对
+  48:modules/fsm/auto_action.c ****  *                                   五次曲线唯一多出来的那个旋钮
+  49:modules/fsm/auto_action.c ****  *
+  50:modules/fsm/auto_action.c ****  * 以本工程实测的路径为例(最大位移 0.2 rad 那一段, 即点1->点2):
+  51:modules/fsm/auto_action.c ****  *   JMAX=20 时该段约 0.684 s, 而五次曲线的 compute_segment_time 给 0.5 s,
+  52:modules/fsm/auto_action.c ****  *   也就是默认比原来慢约 37%。想追上原来的速度可以把 JMAX 提到 50 左右
+  53:modules/fsm/auto_action.c ****  *   (4*Tj=0.5s -> Tj=0.125 -> J=d/(2*Tj^3)≈51)。
+  54:modules/fsm/auto_action.c ****  * 位移更大的段(如 0.3->1.68, 共 1.38 rad)会先把 VMAX 或 AMAX 吃到, 那时
+  55:modules/fsm/auto_action.c ****  * JMAX 只影响起停的柔度, 不再主导整段用时。 */
+  56:modules/fsm/auto_action.c **** #define ARM_SCURVE_VMAX 2.0f  //V
+  57:modules/fsm/auto_action.c **** #define ARM_SCURVE_AMAX 6.0f  //A
+  58:modules/fsm/auto_action.c **** #define ARM_SCURVE_JMAX 20.0f //J
+  59:modules/fsm/auto_action.c **** 
+  60:modules/fsm/auto_action.c **** /* 单周期步长上限, 单位 s。
+  61:modules/fsm/auto_action.c ****  *
+  62:modules/fsm/auto_action.c ****  * 要防的是"两次 run_trajectory_sequence() 之间隔了很久", 于是
+  63:modules/fsm/auto_action.c ****  * DWT_GetDeltaT() 返回一大段时间。那个值进了 SCurveUpdate() 会让
+  64:modules/fsm/auto_action.c ****  * traj->time += dt 一次越过 duration, 轨迹瞬间落到本段终点, 下游 SMC 收到
+  65:modules/fsm/auto_action.c ****  * 一记纯位置阶跃(且 qd 被清 0) —— 现象是手臂猛地一窜。
+  66:modules/fsm/auto_action.c ****  *
+  67:modules/fsm/auto_action.c ****  * ! 原来这条路是"SB 拨下再拨上"(拨下期间整段不被调用)。现在 SB 拨下会�
+  68:modules/fsm/auto_action.c ****  *   AutoActionAbort() 把序列作废, 恢复时不会再有陈旧 dt, 那条路已经堵上。
+  69:modules/fsm/auto_action.c ****  *   保留这个夹取是当保险: 任何让两次调用隔了很久的原因都会给出同样�
+  70:modules/fsm/auto_action.c ****  *   坏 dt, 而代价只是每周期一次比较。 */
+  71:modules/fsm/auto_action.c **** #define TRAJ_DT_MAX 0.05f
+  72:modules/fsm/auto_action.c **** 
+  73:modules/fsm/auto_action.c **** /* 变量声明 */
+  74:modules/fsm/auto_action.c **** static AutoActionInstance auto_action; 		// 自动动作实例
+  75:modules/fsm/auto_action.c **** static FSM_t fsm;
+  76:modules/fsm/auto_action.c **** static uint16_t time = 0;
+  77:modules/fsm/auto_action.c **** 
+  78:modules/fsm/auto_action.c **** static TrajectorySequence seq;
+  79:modules/fsm/auto_action.c **** static SCurveTrajectory* traj;   // 指向 DOF 根单轴 S 曲线, 由 AutoActionInit() 传入
+  80:modules/fsm/auto_action.c **** 
+  81:modules/fsm/auto_action.c **** /* 轨迹推进用的 DWT 计数器。
+  82:modules/fsm/auto_action.c ****  * 在 TrajectorySequence_Init() 里重置、在 run_trajectory_sequence() 里读,
+  83:modules/fsm/auto_action.c ****  * 两处都在本文件内, 不依赖 AutoActionRun() 的调用顺序。 */
+  84:modules/fsm/auto_action.c **** static uint32_t traj_dwt_cnt = 0;
+  85:modules/fsm/auto_action.c **** 
+  86:modules/fsm/auto_action.c **** static const WayPoint way_point[28] = {
+  87:modules/fsm/auto_action.c **** 		// 复位点
+  88:modules/fsm/auto_action.c ****     // {{0.3f, -0.4f}},   		// 点0
+  89:modules/fsm/auto_action.c ****     // {{0.3f, -0.3f}},  // 点1
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 3
+
+
+  90:modules/fsm/auto_action.c ****     {{0.2f, -0.1f}},   			// 点2
+  91:modules/fsm/auto_action.c **** 
+  92:modules/fsm/auto_action.c **** 	//抓取点
+  93:modules/fsm/auto_action.c **** 	// {{1.68f, -0.06f}},   		// 点3
+  94:modules/fsm/auto_action.c **** 	// {{1.68f, -2.61f}},  // 点4   			
+  95:modules/fsm/auto_action.c **** 	{{1.53f, -2.61f}},
+  96:modules/fsm/auto_action.c **** };
+  97:modules/fsm/auto_action.c **** 
+  98:modules/fsm/auto_action.c **** /*	能量单元编号
+  99:modules/fsm/auto_action.c **** 				1
+ 100:modules/fsm/auto_action.c **** 		6				2
+ 101:modules/fsm/auto_action.c **** 		5				3
+ 102:modules/fsm/auto_action.c **** 				4
+ 103:modules/fsm/auto_action.c **** */
+ 104:modules/fsm/auto_action.c **** FsmTable_t AutoActionTable[] = {
+ 105:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			MANUAL_EVENT_NONE, 		MANUAL_STATE, 		NULL},
+ 106:modules/fsm/auto_action.c **** 
+ 107:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			REPOSITION_EVENT, 		RESET_STATE, 			reset_init},
+ 108:modules/fsm/auto_action.c **** 	{RESET_STATE, 			REPOSITION_EVENT, 		MANUAL_STATE, 		reset_run},
+ 109:modules/fsm/auto_action.c **** 
+ 110:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			START_GRAB_1, 		GRAB_STATE, 		grab_init},
+ 111:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			START_GRAB_2, 		GRAB_STATE, 		grab_init},
+ 112:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			START_GRAB_3, 		GRAB_STATE, 		grab_init},
+ 113:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			START_GRAB_4, 		GRAB_STATE, 		grab_init},
+ 114:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			START_GRAB_5, 		GRAB_STATE, 		grab_init},
+ 115:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			START_GRAB_6, 		GRAB_STATE, 		grab_init},
+ 116:modules/fsm/auto_action.c **** 
+ 117:modules/fsm/auto_action.c **** 	{GRAB_STATE, 			START_GRAB_1, 		MANUAL_STATE, 		grab_run},
+ 118:modules/fsm/auto_action.c **** 	{GRAB_STATE, 			START_GRAB_2, 		MANUAL_STATE, 		grab_run},
+ 119:modules/fsm/auto_action.c **** 	{GRAB_STATE, 			START_GRAB_3, 		MANUAL_STATE, 		grab_run},
+ 120:modules/fsm/auto_action.c **** 	{GRAB_STATE, 			START_GRAB_4, 		MANUAL_STATE, 		grab_run},
+ 121:modules/fsm/auto_action.c **** 	{GRAB_STATE, 			START_GRAB_5, 		MANUAL_STATE, 		grab_run},
+ 122:modules/fsm/auto_action.c **** 	{GRAB_STATE, 			START_GRAB_6, 		MANUAL_STATE, 		grab_run},
+ 123:modules/fsm/auto_action.c **** 
+ 124:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			START_STORE_L, 		STORE_STATE, 		store_init},
+ 125:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			START_STORE_R, 		STORE_STATE, 		store_init},
+ 126:modules/fsm/auto_action.c **** 
+ 127:modules/fsm/auto_action.c **** 	{STORE_STATE, 			START_STORE_L, 		MANUAL_STATE, 		store_run},
+ 128:modules/fsm/auto_action.c **** 	{STORE_STATE, 			START_STORE_R, 		MANUAL_STATE, 		store_run},
+ 129:modules/fsm/auto_action.c **** 
+ 130:modules/fsm/auto_action.c **** 	{MANUAL_STATE, 			CLIMB_EVENT, 		CLIMB_STATE, 			climb_init},
+ 131:modules/fsm/auto_action.c **** 	{CLIMB_STATE, 			CLIMB_EVENT, 		MANUAL_STATE, 		climb_run},
+ 132:modules/fsm/auto_action.c **** 
+ 133:modules/fsm/auto_action.c **** 	{GRAB_STATE, 		REFORMAT, 		MANUAL_STATE, 			FsmReset},
+ 134:modules/fsm/auto_action.c **** 	{STORE_STATE, 	REFORMAT, 		MANUAL_STATE, 			FsmReset},
+ 135:modules/fsm/auto_action.c **** 	{RESET_STATE, 	REFORMAT, 		MANUAL_STATE, 			FsmReset},
+ 136:modules/fsm/auto_action.c **** };
+ 137:modules/fsm/auto_action.c **** 
+ 138:modules/fsm/auto_action.c **** /**
+ 139:modules/fsm/auto_action.c ****  * @brief 	自动动作初始化
+ 140:modules/fsm/auto_action.c ****  * @param	traj_	DOF 根单轴 S 曲线组成的数组, 由调用方静态分配
+ 141:modules/fsm/auto_action.c ****  * @retval	自动动作实例指针
+ 142:modules/fsm/auto_action.c ****  */
+ 143:modules/fsm/auto_action.c **** AutoActionInstance *AutoActionInit(SCurveTrajectory* traj_)
+ 144:modules/fsm/auto_action.c **** {
+ 145:modules/fsm/auto_action.c **** 	uint8_t i;
+ 146:modules/fsm/auto_action.c **** 
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 4
+
+
+ 147:modules/fsm/auto_action.c **** 	FsmRegist(&fsm, AutoActionTable);
+ 148:modules/fsm/auto_action.c **** 	/* ! 参考工程此处硬编码 fsm.size = 47,但 AutoActionTable 实际只有 24 项。
+ 149:modules/fsm/auto_action.c **** 	 *   FsmEventHandle 会按 size 遍历状态表,47 > 24 会越界读约 368 字节的相邻内存,
+ 150:modules/fsm/auto_action.c **** 	 *   把垃圾数据当成状态表项参与匹配,可能触发错误的状态跳转。
+ 151:modules/fsm/auto_action.c **** 	 *   这里改成按数组实际长度计算。 */
+ 152:modules/fsm/auto_action.c **** 	fsm.size = sizeof(AutoActionTable) / sizeof(AutoActionTable[0]);
+ 153:modules/fsm/auto_action.c **** 	FsmStateTransfer(&fsm, MANUAL_STATE);
+ 154:modules/fsm/auto_action.c **** 	auto_action.event = MANUAL_EVENT_NONE;
+ 155:modules/fsm/auto_action.c **** 
+ 156:modules/fsm/auto_action.c **** 	traj = traj_;
+ 157:modules/fsm/auto_action.c **** 
+ 158:modules/fsm/auto_action.c **** 	/* 限幅只在这里设一次: SCurveSetTarget() 不碰 vmax/amax/jmax,
+ 159:modules/fsm/auto_action.c **** 	 * 所以整条自动动作序列共用这一组参数, 不必每段重设。
+ 160:modules/fsm/auto_action.c **** 	 *
+ 161:modules/fsm/auto_action.c **** 	 * ! q_init 先填 0 —— 此刻还不知道机械臂在哪。真实起点由
+ 162:modules/fsm/auto_action.c **** 	 *   AutoActionHandler() 在非规划期间每周期同步实测角度写进 traj[i].q,
+ 163:modules/fsm/auto_action.c **** 	 *   起第一段时 SCurveSetTarget() 就是以那个值为起点的。 */
+ 164:modules/fsm/auto_action.c **** 	for (i = 0; i < DOF; i++)
+ 165:modules/fsm/auto_action.c **** 	{
+ 166:modules/fsm/auto_action.c **** 		SCurveInit(&traj[i], 0.0f,
+ 167:modules/fsm/auto_action.c **** 		           ARM_SCURVE_VMAX, ARM_SCURVE_AMAX, ARM_SCURVE_JMAX);
+ 168:modules/fsm/auto_action.c **** 	}
+ 169:modules/fsm/auto_action.c **** 
+ 170:modules/fsm/auto_action.c **** 	return &auto_action;
+ 171:modules/fsm/auto_action.c **** }
+ 172:modules/fsm/auto_action.c **** 
+ 173:modules/fsm/auto_action.c **** static void TrajectorySequence_Init(TrajectorySequence *seq,
+ 174:modules/fsm/auto_action.c ****                             const WayPoint *points,
+ 175:modules/fsm/auto_action.c ****                             uint8_t num)
+ 176:modules/fsm/auto_action.c **** {
+ 177:modules/fsm/auto_action.c ****   seq->total_points = num;
+ 178:modules/fsm/auto_action.c ****   seq->current_segment = 0;
+ 179:modules/fsm/auto_action.c ****   seq->finished = 0;
+ 180:modules/fsm/auto_action.c **** 
+ 181:modules/fsm/auto_action.c ****   for (uint8_t i = 0; i < num; i++)
+ 182:modules/fsm/auto_action.c ****   {
+ 183:modules/fsm/auto_action.c ****       seq->points[i] = points[i];
+ 184:modules/fsm/auto_action.c ****   }
+ 185:modules/fsm/auto_action.c **** 
+ 186:modules/fsm/auto_action.c ****   /* 每个 *_init() 都会走到这里, 也就是每条序列的起点, 从这里开始计时。
+ 187:modules/fsm/auto_action.c ****    * ! 不在这里重置的话: 在手动状态下调试几十秒再切进自动动作, DWT 计数
+ 188:modules/fsm/auto_action.c ****    *   还停在切出去的那一刻, 第一次 run_trajectory_sequence() 会把这整段
+ 189:modules/fsm/auto_action.c ****    *   时间一次性加到轨迹时间上, 直接越过 duration 跳到终点。 */
+ 190:modules/fsm/auto_action.c ****   DWT_GetDeltaT(&traj_dwt_cnt);
+ 191:modules/fsm/auto_action.c **** }
+ 192:modules/fsm/auto_action.c **** 
+ 193:modules/fsm/auto_action.c **** /**
+ 194:modules/fsm/auto_action.c ****  * @brief 	起一段新轨迹: 两轴都以当前参考位置为起点指向 idx 号路径点,
+ 195:modules/fsm/auto_action.c ****  *        	再交给 SCurveSyncGroup() 把两轴拉到同一个到达时刻。
+ 196:modules/fsm/auto_action.c ****  */
+ 197:modules/fsm/auto_action.c **** static void start_segment(TrajectorySequence *seq,
+ 198:modules/fsm/auto_action.c ****                           SCurveTrajectory *traj,
+ 199:modules/fsm/auto_action.c ****                           uint8_t idx)
+ 200:modules/fsm/auto_action.c **** {
+ 201:modules/fsm/auto_action.c **** 	const WayPoint *end = &seq->points[idx];
+ 202:modules/fsm/auto_action.c **** 	uint8_t i;
+ 203:modules/fsm/auto_action.c **** 
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 5
+
+
+ 204:modules/fsm/auto_action.c **** 	/* ! 这里不能调 SCurveInit(): 它会把 q 重置成传入的 q_init, 而 traj[i].q
+ 205:modules/fsm/auto_action.c **** 	 *   此刻正是上一段的终点、也是这一段该用的起点, 重置等于把它抹掉。
+ 206:modules/fsm/auto_action.c **** 	 *   SetTarget() 自己会用 traj[i].q 作起点, 限幅则沿用 Init 时设的那组。 */
+ 207:modules/fsm/auto_action.c **** 	for (i = 0; i < DOF; i++)
+ 208:modules/fsm/auto_action.c **** 	{
+ 209:modules/fsm/auto_action.c **** 		SCurveSetTarget(&traj[i], end->q[i]);
+ 210:modules/fsm/auto_action.c **** 	}
+ 211:modules/fsm/auto_action.c **** 
+ 212:modules/fsm/auto_action.c **** 	/* 必须在所有 SetTarget() 之后: SyncGroup 读的是各轴刚算出来的 duration。
+ 213:modules/fsm/auto_action.c **** 	 * 只有一根轴在动时它是空操作(k 恒为 1)。 */
+ 214:modules/fsm/auto_action.c **** 	SCurveSyncGroup(traj, DOF);
+ 215:modules/fsm/auto_action.c **** }
+ 216:modules/fsm/auto_action.c **** 
+ 217:modules/fsm/auto_action.c **** /**
+ 218:modules/fsm/auto_action.c ****  * @brief 	本段是否走完: 所有轴都不再处于 RUNNING 即为走完。
+ 219:modules/fsm/auto_action.c ****  *
+ 220:modules/fsm/auto_action.c ****  * 用 SCurveIsActive() 而不是 SCurveIsFinished(): 某根轴本来就在目标位置时
+ 221:modules/fsm/auto_action.c ****  * SetTarget() 会直接把它置成 FINISHED, 而另一根还在跑, 这时整段并未结束。
+ 222:modules/fsm/auto_action.c ****  * 反过来, 若两轴都已在目标位置, 这里立刻返回 1, 该段被跳过 —— 和原�
+ 223:modules/fsm/auto_action.c ****  * 五次曲线那边 traj->t >= traj->T 在 T=0 时立即推进的行为一致。
+ 224:modules/fsm/auto_action.c ****  */
+ 225:modules/fsm/auto_action.c **** static uint8_t segment_finished(const SCurveTrajectory *traj)
+ 226:modules/fsm/auto_action.c **** {
+ 227:modules/fsm/auto_action.c **** 	uint8_t i;
+ 228:modules/fsm/auto_action.c **** 
+ 229:modules/fsm/auto_action.c **** 	for (i = 0; i < DOF; i++)
+ 230:modules/fsm/auto_action.c **** 	{
+ 231:modules/fsm/auto_action.c **** 		if (SCurveIsActive(&traj[i]))
+ 232:modules/fsm/auto_action.c **** 			return 0;
+ 233:modules/fsm/auto_action.c **** 	}
+ 234:modules/fsm/auto_action.c **** 
+ 235:modules/fsm/auto_action.c **** 	return 1;
+ 236:modules/fsm/auto_action.c **** }
+ 237:modules/fsm/auto_action.c **** 
+ 238:modules/fsm/auto_action.c **** static void run_trajectory_sequence(TrajectorySequence *seq,
+ 239:modules/fsm/auto_action.c ****                              SCurveTrajectory *traj)
+ 240:modules/fsm/auto_action.c **** {
+ 241:modules/fsm/auto_action.c ****   float dt;
+ 242:modules/fsm/auto_action.c ****   uint8_t i;
+ 243:modules/fsm/auto_action.c **** 
+ 244:modules/fsm/auto_action.c ****   // 如果已经完成全部轨迹
+ 245:modules/fsm/auto_action.c ****   if (seq->finished)
+ 246:modules/fsm/auto_action.c ****       return;
+ 247:modules/fsm/auto_action.c **** 
+ 248:modules/fsm/auto_action.c ****   /* 本周期步长。计数器由 TrajectorySequence_Init() 在序列起点重置过,
+ 249:modules/fsm/auto_action.c ****    * 所以这里取到的就是"距上一周期"的时间, 不会把空闲期也算进来。
+ 250:modules/fsm/auto_action.c ****    * 上限的用途见 TRAJ_DT_MAX 的说明: 挡住"中途拨下 SB 再拨回来"那条路。 */
+ 251:modules/fsm/auto_action.c ****   dt = DWT_GetDeltaT(&traj_dwt_cnt);
+ 252:modules/fsm/auto_action.c ****   if (dt > TRAJ_DT_MAX)
+ 253:modules/fsm/auto_action.c ****       dt = TRAJ_DT_MAX;
+ 254:modules/fsm/auto_action.c **** 
+ 255:modules/fsm/auto_action.c ****   /* 先推进一个周期, 让 traj[i].q/qd 反映本周期位置。非 RUNNING 的轴
+ 256:modules/fsm/auto_action.c ****    * SCurveUpdate() 内部会直接返回, 所以冷启动时调它也是安全的。 */
+ 257:modules/fsm/auto_action.c ****   for (i = 0; i < DOF; i++)
+ 258:modules/fsm/auto_action.c ****   {
+ 259:modules/fsm/auto_action.c ****       SCurveUpdate(&traj[i], dt);
+ 260:modules/fsm/auto_action.c ****   }
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 6
+
+
+ 261:modules/fsm/auto_action.c **** 
+ 262:modules/fsm/auto_action.c **** 	// 规划第一个点
+ 263:modules/fsm/auto_action.c **** 	if (seq->current_segment == 0)
+ 264:modules/fsm/auto_action.c **** 	{
+ 265:modules/fsm/auto_action.c **** 		/* 起点就是 traj[i].q —— 非规划期间 AutoActionHandler() 一直把它
+ 266:modules/fsm/auto_action.c **** 		 * 同步成机械臂实测角度, 所以这里取到的就是当前位置 */
+ 267:modules/fsm/auto_action.c **** 		start_segment(seq, traj, 0);
+ 268:modules/fsm/auto_action.c **** 		seq->current_segment++;
+ 269:modules/fsm/auto_action.c **** 	}
+ 270:modules/fsm/auto_action.c **** 
+ 271:modules/fsm/auto_action.c ****   // 判断当前段是否完成
+ 272:modules/fsm/auto_action.c ****   if (segment_finished(traj))
+ 273:modules/fsm/auto_action.c ****   {
+ 274:modules/fsm/auto_action.c ****     // 判断是否结束
+ 275:modules/fsm/auto_action.c ****     if (seq->current_segment >= seq->total_points)
+ 276:modules/fsm/auto_action.c ****     {
+ 277:modules/fsm/auto_action.c ****       seq->finished = 1;
+ 278:modules/fsm/auto_action.c ****       return;
+ 279:modules/fsm/auto_action.c ****     }
+ 280:modules/fsm/auto_action.c **** 
+ 281:modules/fsm/auto_action.c ****     // 初始化规划下一段轨迹
+ 282:modules/fsm/auto_action.c ****     start_segment(seq, traj, seq->current_segment);
+ 283:modules/fsm/auto_action.c **** 		seq->current_segment++;
+ 284:modules/fsm/auto_action.c ****   }
+ 285:modules/fsm/auto_action.c **** }
+ 286:modules/fsm/auto_action.c **** 
+ 287:modules/fsm/auto_action.c **** 
+ 288:modules/fsm/auto_action.c **** /**
+ 289:modules/fsm/auto_action.c ****  * @brief 	自动动作处理函数
+ 290:modules/fsm/auto_action.c ****  *
+ 291:modules/fsm/auto_action.c ****  */
+ 292:modules/fsm/auto_action.c **** void AutoActionRun(void)
+ 293:modules/fsm/auto_action.c **** {
+ 294:modules/fsm/auto_action.c **** 	FsmEventHandle(&fsm, auto_action.event);
+ 295:modules/fsm/auto_action.c **** 
+ 296:modules/fsm/auto_action.c **** 	SoftReset();
+ 297:modules/fsm/auto_action.c **** }
+ 298:modules/fsm/auto_action.c **** 
+ 299:modules/fsm/auto_action.c **** /**
+ 300:modules/fsm/auto_action.c ****  * @brief 	中止当前自动动作, 让系统干净地回到"手动 + 无事件"状态
+ 301:modules/fsm/auto_action.c ****  *
+ 302:modules/fsm/auto_action.c ****  * 语义是"放弃这条轨迹", 不是"暂停": 中止后不会从中断点接着走, 停在手�
+ 303:modules/fsm/auto_action.c ****  * 拨轮可以重新触发任意事件。
+ 304:modules/fsm/auto_action.c ****  *
+ 305:modules/fsm/auto_action.c ****  * 调用时机由调用方决定(本工程是 SB 下降沿)。这里只负责把状态一次性理
+ 306:modules/fsm/auto_action.c ****  * 不做去重 —— 重复调用是无害的空操作:
+ 307:modules/fsm/auto_action.c ****  *   SCurveStop 对 IDLE 的轴只会重写 target = q;
+ 308:modules/fsm/auto_action.c ****  *   FsmStateTransfer 到 MANUAL_STATE 是幂等的;
+ 309:modules/fsm/auto_action.c ****  *   event 已经是 NONE 时再赋 NONE 无副作用。
+ 310:modules/fsm/auto_action.c ****  */
+ 311:modules/fsm/auto_action.c **** void AutoActionAbort(void)
+ 312:modules/fsm/auto_action.c **** {
+ 313:modules/fsm/auto_action.c **** 	uint8_t i;
+ 314:modules/fsm/auto_action.c **** 
+ 315:modules/fsm/auto_action.c **** 	/* 1. 轨迹就地停住。
+ 316:modules/fsm/auto_action.c **** 	 * SCurveStop() 把 state 置成 SCURVE_IDLE 并把 target 改写成当前 q,
+ 317:modules/fsm/auto_action.c **** 	 * 于是调用方的"有没有轴在跑"判断立刻变 0, 下发会切回"跟实测角度"那条
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 7
+
+
+ 318:modules/fsm/auto_action.c **** 	 * 分支(见 robot_cmd.c 的 AutoActionHandler)。SCurveTrajectory 的结构体
+ 319:modules/fsm/auto_action.c **** 	 * 也一并自洽了, 不会留一个指向已放弃目标的 target。 */
+ 320:modules/fsm/auto_action.c **** 	for (i = 0; i < DOF; i++)
+ 321:modules/fsm/auto_action.c **** 	{
+ 322:modules/fsm/auto_action.c **** 		SCurveStop(&traj[i]);
+ 323:modules/fsm/auto_action.c **** 	}
+ 324:modules/fsm/auto_action.c **** 
+ 325:modules/fsm/auto_action.c **** 	/* 2. 序列作废。
+ 326:modules/fsm/auto_action.c **** 	 * ! 不能省。SCurveStop() 之后所有轴都是 IDLE, segment_finished() 会返回 1,
+ 327:modules/fsm/auto_action.c **** 	 *   这条序列只要再被推进一次就会被判成"本段走完"而翻到下一段 ——
+ 328:modules/fsm/auto_action.c **** 	 *   表现是"越停越往前走"。 */
+ 329:modules/fsm/auto_action.c **** 	seq.finished = 1;
+ 330:modules/fsm/auto_action.c **** 
+ 331:modules/fsm/auto_action.c **** 	/* 3. 状态机回手动。
+ 332:modules/fsm/auto_action.c **** 	 * 直接 FsmStateTransfer, 而不是发一个 REFORMAT 事件让表去转:
+ 333:modules/fsm/auto_action.c **** 	 * REFORMAT 在 AutoActionTable 里只覆盖 GRAB / STORE / RESET 三个状态,
+ 334:modules/fsm/auto_action.c **** 	 * CLIMB_STATE 没有对应条目 —— 从那边发会匹配不上, FsmEventHandle 静默
+ 335:modules/fsm/auto_action.c **** 	 * 什么都不做, 状态机就卡在 CLIMB_STATE 里出不来。
+ 336:modules/fsm/auto_action.c **** 	 * FsmStateTransfer() 内部会把 transfer_flag 清零, 不留悬挂的转移标志。 */
+ 337:modules/fsm/auto_action.c **** 	FsmStateTransfer(&fsm, MANUAL_STATE);
+ 338:modules/fsm/auto_action.c **** 
+ 339:modules/fsm/auto_action.c **** 	/* 4. 子流程复位, 与 FsmReset() 保持一致。
+ 340:modules/fsm/auto_action.c **** 	 * 下次再进 GRAB/STORE 时是从 Pre_* 开始, 而不是停在上次中断的那个子阶段�
+ 341:modules/fsm/auto_action.c **** 	auto_action.grab_flow = Pre_grab;
+ 342:modules/fsm/auto_action.c **** 	auto_action.store_flow = Pre_store;
+ 343:modules/fsm/auto_action.c **** 
+ 344:modules/fsm/auto_action.c **** 	/* 5. 清事件。
+ 345:modules/fsm/auto_action.c **** 	 * ! 这才是"能触发别的事件"的关键。AutoActionEventTransfer() 的第一道门
+ 346:modules/fsm/auto_action.c **** 	 *   就是 if (event == MANUAL_EVENT_NONE), 不清的话新事件永远设不进来,
+ 347:modules/fsm/auto_action.c **** 	 *   拨轮怎么打都不会有反应。 */
+ 348:modules/fsm/auto_action.c **** 	auto_action.event = MANUAL_EVENT_NONE;
+ 349:modules/fsm/auto_action.c **** }
+ 350:modules/fsm/auto_action.c **** 
+ 351:modules/fsm/auto_action.c **** 
+ 352:modules/fsm/auto_action.c **** static void FsmReset(void)
+ 353:modules/fsm/auto_action.c **** {
+  27              		.loc 1 353 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31              		@ link register save eliminated.
+ 354:modules/fsm/auto_action.c **** 	auto_action.grab_flow = Pre_grab;
+  32              		.loc 1 354 2 view .LVU1
+  33              		.loc 1 354 24 is_stmt 0 view .LVU2
+  34 0000 044B     		ldr	r3, .L2
+  35 0002 0022     		movs	r2, #0
+  36 0004 5A77     		strb	r2, [r3, #29]
+ 355:modules/fsm/auto_action.c **** 	auto_action.store_flow = Pre_store;
+  37              		.loc 1 355 2 is_stmt 1 view .LVU3
+  38              		.loc 1 355 25 is_stmt 0 view .LVU4
+  39 0006 9A77     		strb	r2, [r3, #30]
+ 356:modules/fsm/auto_action.c **** 	auto_action.event = MANUAL_EVENT_NONE;
+  40              		.loc 1 356 2 is_stmt 1 view .LVU5
+  41              		.loc 1 356 20 is_stmt 0 view .LVU6
+  42 0008 1A60     		str	r2, [r3]
+ 357:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1;
+  43              		.loc 1 357 2 is_stmt 1 view .LVU7
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 8
+
+
+  44              		.loc 1 357 20 is_stmt 0 view .LVU8
+  45 000a 034B     		ldr	r3, .L2+4
+  46 000c 0122     		movs	r2, #1
+  47 000e DA60     		str	r2, [r3, #12]
+ 358:modules/fsm/auto_action.c **** }
+  48              		.loc 1 358 1 view .LVU9
+  49 0010 7047     		bx	lr
+  50              	.L3:
+  51 0012 00BF     		.align	2
+  52              	.L2:
+  53 0014 00000000 		.word	auto_action
+  54 0018 00000000 		.word	fsm
+  55              		.cfi_endproc
+  56              	.LFE365:
+  58              		.section	.text.TrajectorySequence_Init,"ax",%progbits
+  59              		.align	1
+  60              		.syntax unified
+  61              		.thumb
+  62              		.thumb_func
+  64              	TrajectorySequence_Init:
+  65              	.LVL0:
+  66              	.LFB359:
+ 176:modules/fsm/auto_action.c ****   seq->total_points = num;
+  67              		.loc 1 176 1 is_stmt 1 view -0
+  68              		.cfi_startproc
+  69              		@ args = 0, pretend = 0, frame = 0
+  70              		@ frame_needed = 0, uses_anonymous_args = 0
+ 176:modules/fsm/auto_action.c ****   seq->total_points = num;
+  71              		.loc 1 176 1 is_stmt 0 view .LVU11
+  72 0000 38B5     		push	{r3, r4, r5, lr}
+  73              	.LCFI0:
+  74              		.cfi_def_cfa_offset 16
+  75              		.cfi_offset 3, -16
+  76              		.cfi_offset 4, -12
+  77              		.cfi_offset 5, -8
+  78              		.cfi_offset 14, -4
+  79 0002 0446     		mov	r4, r0
+  80 0004 0D46     		mov	r5, r1
+ 177:modules/fsm/auto_action.c ****   seq->current_segment = 0;
+  81              		.loc 1 177 3 is_stmt 1 view .LVU12
+ 177:modules/fsm/auto_action.c ****   seq->current_segment = 0;
+  82              		.loc 1 177 21 is_stmt 0 view .LVU13
+  83 0006 80F89021 		strb	r2, [r0, #400]
+ 178:modules/fsm/auto_action.c ****   seq->finished = 0;
+  84              		.loc 1 178 3 is_stmt 1 view .LVU14
+ 178:modules/fsm/auto_action.c ****   seq->finished = 0;
+  85              		.loc 1 178 24 is_stmt 0 view .LVU15
+  86 000a 0023     		movs	r3, #0
+  87 000c 80F89131 		strb	r3, [r0, #401]
+ 179:modules/fsm/auto_action.c **** 
+  88              		.loc 1 179 3 is_stmt 1 view .LVU16
+ 179:modules/fsm/auto_action.c **** 
+  89              		.loc 1 179 17 is_stmt 0 view .LVU17
+  90 0010 80F89231 		strb	r3, [r0, #402]
+ 181:modules/fsm/auto_action.c ****   {
+  91              		.loc 1 181 3 is_stmt 1 view .LVU18
+  92              	.LBB2:
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 9
+
+
+ 181:modules/fsm/auto_action.c ****   {
+  93              		.loc 1 181 8 view .LVU19
+  94              	.LVL1:
+ 181:modules/fsm/auto_action.c ****   {
+  95              		.loc 1 181 3 is_stmt 0 view .LVU20
+  96 0014 09E0     		b	.L5
+  97              	.LVL2:
+  98              	.L6:
+ 183:modules/fsm/auto_action.c ****   }
+  99              		.loc 1 183 7 is_stmt 1 view .LVU21
+ 183:modules/fsm/auto_action.c ****   }
+ 100              		.loc 1 183 30 is_stmt 0 view .LVU22
+ 101 0016 05EBC30E 		add	lr, r5, r3, lsl #3
+ 183:modules/fsm/auto_action.c ****   }
+ 102              		.loc 1 183 22 view .LVU23
+ 103 001a 04EBC30C 		add	ip, r4, r3, lsl #3
+ 104 001e 9EE80300 		ldm	lr, {r0, r1}
+ 105 0022 8CE80300 		stm	ip, {r0, r1}
+ 181:modules/fsm/auto_action.c ****   {
+ 106              		.loc 1 181 33 is_stmt 1 discriminator 3 view .LVU24
+ 107 0026 0133     		adds	r3, r3, #1
+ 108              	.LVL3:
+ 181:modules/fsm/auto_action.c ****   {
+ 109              		.loc 1 181 33 is_stmt 0 discriminator 3 view .LVU25
+ 110 0028 DBB2     		uxtb	r3, r3
+ 111              	.LVL4:
+ 112              	.L5:
+ 181:modules/fsm/auto_action.c ****   {
+ 113              		.loc 1 181 25 is_stmt 1 discriminator 1 view .LVU26
+ 114 002a 9342     		cmp	r3, r2
+ 115 002c F3D3     		bcc	.L6
+ 116              	.LBE2:
+ 190:modules/fsm/auto_action.c **** }
+ 117              		.loc 1 190 3 view .LVU27
+ 118 002e 0248     		ldr	r0, .L8
+ 119 0030 FFF7FEFF 		bl	DWT_GetDeltaT
+ 120              	.LVL5:
+ 191:modules/fsm/auto_action.c **** 
+ 121              		.loc 1 191 1 is_stmt 0 view .LVU28
+ 122 0034 38BD     		pop	{r3, r4, r5, pc}
+ 123              	.LVL6:
+ 124              	.L9:
+ 191:modules/fsm/auto_action.c **** 
+ 125              		.loc 1 191 1 view .LVU29
+ 126 0036 00BF     		.align	2
+ 127              	.L8:
+ 128 0038 00000000 		.word	traj_dwt_cnt
+ 129              		.cfi_endproc
+ 130              	.LFE359:
+ 132              		.section	.text.climb_init,"ax",%progbits
+ 133              		.align	1
+ 134              		.syntax unified
+ 135              		.thumb
+ 136              		.thumb_func
+ 138              	climb_init:
+ 139              	.LFB372:
+ 359:modules/fsm/auto_action.c **** 
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 10
+
+
+ 360:modules/fsm/auto_action.c **** 
+ 361:modules/fsm/auto_action.c **** /**************************************************************************************************
+ 362:modules/fsm/auto_action.c ****  * @brief 姿态复位
+ 363:modules/fsm/auto_action.c ****  **************************************************************************************************
+ 364:modules/fsm/auto_action.c **** static void reset_init(void)
+ 365:modules/fsm/auto_action.c **** {
+ 366:modules/fsm/auto_action.c **** 	TrajectorySequence_Init(&seq, &way_point[0], 1);
+ 367:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1; // 初始化结束,状态转移
+ 368:modules/fsm/auto_action.c **** }
+ 369:modules/fsm/auto_action.c **** 
+ 370:modules/fsm/auto_action.c **** static void reset_run(void)
+ 371:modules/fsm/auto_action.c **** {
+ 372:modules/fsm/auto_action.c **** 	run_trajectory_sequence(&seq, traj);
+ 373:modules/fsm/auto_action.c **** 
+ 374:modules/fsm/auto_action.c **** 	if (seq.finished)
+ 375:modules/fsm/auto_action.c **** 	{
+ 376:modules/fsm/auto_action.c **** 		fsm.transfer_flag = 1;
+ 377:modules/fsm/auto_action.c **** 		auto_action.event = MANUAL_EVENT_NONE;
+ 378:modules/fsm/auto_action.c **** 	}
+ 379:modules/fsm/auto_action.c **** }
+ 380:modules/fsm/auto_action.c **** 
+ 381:modules/fsm/auto_action.c **** static void grab_init(void)
+ 382:modules/fsm/auto_action.c **** {
+ 383:modules/fsm/auto_action.c **** 	// uint8_t idx = 3 * auto_action.event;
+ 384:modules/fsm/auto_action.c **** 	TrajectorySequence_Init(&seq, &way_point[1], 1);
+ 385:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1; // 初始化结束,状态转移
+ 386:modules/fsm/auto_action.c **** }
+ 387:modules/fsm/auto_action.c **** 
+ 388:modules/fsm/auto_action.c **** static void grab_run(void)
+ 389:modules/fsm/auto_action.c **** {// 状态机中的状态机 :)
+ 390:modules/fsm/auto_action.c **** 	// switch (auto_action.grab_flow)
+ 391:modules/fsm/auto_action.c **** 	// {
+ 392:modules/fsm/auto_action.c **** 	// 	case Pre_grab:
+ 393:modules/fsm/auto_action.c **** 	// 		run_trajectory_sequence(&seq, traj);
+ 394:modules/fsm/auto_action.c **** 	// 		// memcpy(auto_action.target_angle, traj->pos, sizeof(traj->pos)); // 应该可以注释掉
+ 395:modules/fsm/auto_action.c **** 
+ 396:modules/fsm/auto_action.c **** 	// 		if (seq.finished)
+ 397:modules/fsm/auto_action.c **** 	// 		{
+ 398:modules/fsm/auto_action.c **** 	// 			auto_action.grab_flow = Grabbing;
+ 399:modules/fsm/auto_action.c **** 	// 		}
+ 400:modules/fsm/auto_action.c **** 	// 		break;
+ 401:modules/fsm/auto_action.c **** 
+ 402:modules/fsm/auto_action.c **** 	// 	case Grabbing:
+ 403:modules/fsm/auto_action.c **** 	// 		uint8_t idx = 3 * auto_action.event + 2;
+ 404:modules/fsm/auto_action.c **** 	// 		TrajectorySequence_Init(&seq, &way_point[idx], 1);
+ 405:modules/fsm/auto_action.c **** 	// 		if (auto_action.IsGrabbing == 1) // 等待夹爪闭合
+ 406:modules/fsm/auto_action.c **** 	// 			auto_action.grab_flow = Post_grab;
+ 407:modules/fsm/auto_action.c **** 	// 		break;
+ 408:modules/fsm/auto_action.c **** 
+ 409:modules/fsm/auto_action.c **** 	// 	case Post_grab:
+ 410:modules/fsm/auto_action.c **** 	// 		run_trajectory_sequence(&seq, traj);
+ 411:modules/fsm/auto_action.c **** 
+ 412:modules/fsm/auto_action.c **** 	// 		if (seq.finished)
+ 413:modules/fsm/auto_action.c **** 	// 		{
+ 414:modules/fsm/auto_action.c **** 	// 			auto_action.grab_flow = Pre_grab;
+ 415:modules/fsm/auto_action.c **** 	// 			fsm.transfer_flag = 1;
+ 416:modules/fsm/auto_action.c **** 	// 			auto_action.event = REPOSITION_EVENT; // 待修改为存放动作
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 11
+
+
+ 417:modules/fsm/auto_action.c **** 	// 		}
+ 418:modules/fsm/auto_action.c **** 	// 		break;
+ 419:modules/fsm/auto_action.c **** 
+ 420:modules/fsm/auto_action.c **** 	// 	default:
+ 421:modules/fsm/auto_action.c **** 	// 		break;
+ 422:modules/fsm/auto_action.c **** 	// }
+ 423:modules/fsm/auto_action.c **** 	run_trajectory_sequence(&seq, traj);
+ 424:modules/fsm/auto_action.c **** 
+ 425:modules/fsm/auto_action.c **** 	if (seq.finished)
+ 426:modules/fsm/auto_action.c **** 	{
+ 427:modules/fsm/auto_action.c **** 		fsm.transfer_flag = 1;
+ 428:modules/fsm/auto_action.c **** 		auto_action.event = MANUAL_EVENT_NONE;
+ 429:modules/fsm/auto_action.c **** 	}
+ 430:modules/fsm/auto_action.c **** }
+ 431:modules/fsm/auto_action.c **** 
+ 432:modules/fsm/auto_action.c **** static void store_init(void)
+ 433:modules/fsm/auto_action.c **** {
+ 434:modules/fsm/auto_action.c **** 	uint8_t idx = 3 * auto_action.event;
+ 435:modules/fsm/auto_action.c **** 	TrajectorySequence_Init(&seq, &way_point[idx], 1);	// 2
+ 436:modules/fsm/auto_action.c **** 	auto_action.IsGrabbing = 1;
+ 437:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1; // 初始化结束,状态转移
+ 438:modules/fsm/auto_action.c **** }
+ 439:modules/fsm/auto_action.c **** 
+ 440:modules/fsm/auto_action.c **** static void store_run(void)
+ 441:modules/fsm/auto_action.c **** {// 状态机中的状态机 :)
+ 442:modules/fsm/auto_action.c **** 	switch (auto_action.store_flow)
+ 443:modules/fsm/auto_action.c **** 	{
+ 444:modules/fsm/auto_action.c **** 		case Pre_store:
+ 445:modules/fsm/auto_action.c **** 			run_trajectory_sequence(&seq, traj);
+ 446:modules/fsm/auto_action.c **** 
+ 447:modules/fsm/auto_action.c **** 			if (seq.finished)
+ 448:modules/fsm/auto_action.c **** 			{
+ 449:modules/fsm/auto_action.c **** 				auto_action.store_flow = Releasing;
+ 450:modules/fsm/auto_action.c **** 			}
+ 451:modules/fsm/auto_action.c **** 			break;
+ 452:modules/fsm/auto_action.c **** 
+ 453:modules/fsm/auto_action.c **** 		case Releasing:
+ 454:modules/fsm/auto_action.c **** 			uint8_t idx = 3 * auto_action.event + 2;
+ 455:modules/fsm/auto_action.c **** 			// TrajectorySequence_Init(&seq, &way_point[idx], 1);
+ 456:modules/fsm/auto_action.c **** 			// if (auto_action.IsGrabbing == 0) // 等待夹爪松开
+ 457:modules/fsm/auto_action.c **** 			// 	auto_action.grab_flow = Post_store;
+ 458:modules/fsm/auto_action.c **** 
+ 459:modules/fsm/auto_action.c **** 			if (auto_action.IsGrabbing == 0) // 等待夹爪松开
+ 460:modules/fsm/auto_action.c **** 			{
+ 461:modules/fsm/auto_action.c **** 				auto_action.store_flow = Pre_store;
+ 462:modules/fsm/auto_action.c **** 				fsm.transfer_flag = 1;
+ 463:modules/fsm/auto_action.c **** 				auto_action.event = REPOSITION_EVENT;
+ 464:modules/fsm/auto_action.c **** 			}
+ 465:modules/fsm/auto_action.c **** 			break;
+ 466:modules/fsm/auto_action.c **** 
+ 467:modules/fsm/auto_action.c **** 		case Post_store:
+ 468:modules/fsm/auto_action.c **** 			// run_trajectory_sequence(&seq, traj);
+ 469:modules/fsm/auto_action.c **** 
+ 470:modules/fsm/auto_action.c **** 			if (seq.finished)
+ 471:modules/fsm/auto_action.c **** 			{
+ 472:modules/fsm/auto_action.c **** 				auto_action.store_flow = Pre_store;
+ 473:modules/fsm/auto_action.c **** 				fsm.transfer_flag = 1;
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 12
+
+
+ 474:modules/fsm/auto_action.c **** 				auto_action.event = REPOSITION_EVENT;
+ 475:modules/fsm/auto_action.c **** 			}
+ 476:modules/fsm/auto_action.c **** 			break;
+ 477:modules/fsm/auto_action.c **** 
+ 478:modules/fsm/auto_action.c **** 		default:
+ 479:modules/fsm/auto_action.c **** 			break;
+ 480:modules/fsm/auto_action.c **** 	}
+ 481:modules/fsm/auto_action.c **** }
+ 482:modules/fsm/auto_action.c **** 
+ 483:modules/fsm/auto_action.c **** // 爬台阶姿态
+ 484:modules/fsm/auto_action.c **** static void climb_init(void)
+ 485:modules/fsm/auto_action.c **** {
+ 140              		.loc 1 485 1 is_stmt 1 view -0
+ 141              		.cfi_startproc
+ 142              		@ args = 0, pretend = 0, frame = 0
+ 143              		@ frame_needed = 0, uses_anonymous_args = 0
+ 144 0000 08B5     		push	{r3, lr}
+ 145              	.LCFI1:
+ 146              		.cfi_def_cfa_offset 8
+ 147              		.cfi_offset 3, -8
+ 148              		.cfi_offset 14, -4
+ 486:modules/fsm/auto_action.c **** 	TrajectorySequence_Init(&seq, &way_point[27], 1);
+ 149              		.loc 1 486 2 view .LVU31
+ 150 0002 0122     		movs	r2, #1
+ 151 0004 0349     		ldr	r1, .L12
+ 152 0006 0448     		ldr	r0, .L12+4
+ 153 0008 FFF7FEFF 		bl	TrajectorySequence_Init
+ 154              	.LVL7:
+ 487:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1; // 初始化结束,状态转移
+ 155              		.loc 1 487 2 view .LVU32
+ 156              		.loc 1 487 20 is_stmt 0 view .LVU33
+ 157 000c 034B     		ldr	r3, .L12+8
+ 158 000e 0122     		movs	r2, #1
+ 159 0010 DA60     		str	r2, [r3, #12]
+ 488:modules/fsm/auto_action.c **** }
+ 160              		.loc 1 488 1 view .LVU34
+ 161 0012 08BD     		pop	{r3, pc}
+ 162              	.L13:
+ 163              		.align	2
+ 164              	.L12:
+ 165 0014 D8000000 		.word	way_point+216
+ 166 0018 00000000 		.word	seq
+ 167 001c 00000000 		.word	fsm
+ 168              		.cfi_endproc
+ 169              	.LFE372:
+ 171              		.section	.text.store_init,"ax",%progbits
+ 172              		.align	1
+ 173              		.syntax unified
+ 174              		.thumb
+ 175              		.thumb_func
+ 177              	store_init:
+ 178              	.LFB370:
+ 433:modules/fsm/auto_action.c **** 	uint8_t idx = 3 * auto_action.event;
+ 179              		.loc 1 433 1 is_stmt 1 view -0
+ 180              		.cfi_startproc
+ 181              		@ args = 0, pretend = 0, frame = 0
+ 182              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 13
+
+
+ 183 0000 10B5     		push	{r4, lr}
+ 184              	.LCFI2:
+ 185              		.cfi_def_cfa_offset 8
+ 186              		.cfi_offset 4, -8
+ 187              		.cfi_offset 14, -4
+ 434:modules/fsm/auto_action.c **** 	TrajectorySequence_Init(&seq, &way_point[idx], 1);	// 2
+ 188              		.loc 1 434 2 view .LVU36
+ 434:modules/fsm/auto_action.c **** 	TrajectorySequence_Init(&seq, &way_point[idx], 1);	// 2
+ 189              		.loc 1 434 31 is_stmt 0 view .LVU37
+ 190 0002 084C     		ldr	r4, .L16
+ 191 0004 2168     		ldr	r1, [r4]
+ 434:modules/fsm/auto_action.c **** 	TrajectorySequence_Init(&seq, &way_point[idx], 1);	// 2
+ 192              		.loc 1 434 10 view .LVU38
+ 193 0006 01EB4101 		add	r1, r1, r1, lsl #1
+ 194 000a C9B2     		uxtb	r1, r1
+ 195              	.LVL8:
+ 435:modules/fsm/auto_action.c **** 	auto_action.IsGrabbing = 1;
+ 196              		.loc 1 435 2 is_stmt 1 view .LVU39
+ 197 000c 0122     		movs	r2, #1
+ 198 000e 064B     		ldr	r3, .L16+4
+ 199 0010 03EBC101 		add	r1, r3, r1, lsl #3
+ 200              	.LVL9:
+ 435:modules/fsm/auto_action.c **** 	auto_action.IsGrabbing = 1;
+ 201              		.loc 1 435 2 is_stmt 0 view .LVU40
+ 202 0014 0548     		ldr	r0, .L16+8
+ 203 0016 FFF7FEFF 		bl	TrajectorySequence_Init
+ 204              	.LVL10:
+ 436:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1; // 初始化结束,状态转移
+ 205              		.loc 1 436 2 is_stmt 1 view .LVU41
+ 436:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1; // 初始化结束,状态转移
+ 206              		.loc 1 436 25 is_stmt 0 view .LVU42
+ 207 001a 0123     		movs	r3, #1
+ 208 001c 2377     		strb	r3, [r4, #28]
+ 437:modules/fsm/auto_action.c **** }
+ 209              		.loc 1 437 2 is_stmt 1 view .LVU43
+ 437:modules/fsm/auto_action.c **** }
+ 210              		.loc 1 437 20 is_stmt 0 view .LVU44
+ 211 001e 044A     		ldr	r2, .L16+12
+ 212 0020 D360     		str	r3, [r2, #12]
+ 438:modules/fsm/auto_action.c **** 
+ 213              		.loc 1 438 1 view .LVU45
+ 214 0022 10BD     		pop	{r4, pc}
+ 215              	.L17:
+ 216              		.align	2
+ 217              	.L16:
+ 218 0024 00000000 		.word	auto_action
+ 219 0028 00000000 		.word	way_point
+ 220 002c 00000000 		.word	seq
+ 221 0030 00000000 		.word	fsm
+ 222              		.cfi_endproc
+ 223              	.LFE370:
+ 225              		.section	.text.grab_init,"ax",%progbits
+ 226              		.align	1
+ 227              		.syntax unified
+ 228              		.thumb
+ 229              		.thumb_func
+ 231              	grab_init:
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 14
+
+
+ 232              	.LFB368:
+ 382:modules/fsm/auto_action.c **** 	// uint8_t idx = 3 * auto_action.event;
+ 233              		.loc 1 382 1 is_stmt 1 view -0
+ 234              		.cfi_startproc
+ 235              		@ args = 0, pretend = 0, frame = 0
+ 236              		@ frame_needed = 0, uses_anonymous_args = 0
+ 237 0000 08B5     		push	{r3, lr}
+ 238              	.LCFI3:
+ 239              		.cfi_def_cfa_offset 8
+ 240              		.cfi_offset 3, -8
+ 241              		.cfi_offset 14, -4
+ 384:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1; // 初始化结束,状态转移
+ 242              		.loc 1 384 2 view .LVU47
+ 243 0002 0122     		movs	r2, #1
+ 244 0004 0349     		ldr	r1, .L20
+ 245 0006 0448     		ldr	r0, .L20+4
+ 246 0008 FFF7FEFF 		bl	TrajectorySequence_Init
+ 247              	.LVL11:
+ 385:modules/fsm/auto_action.c **** }
+ 248              		.loc 1 385 2 view .LVU48
+ 385:modules/fsm/auto_action.c **** }
+ 249              		.loc 1 385 20 is_stmt 0 view .LVU49
+ 250 000c 034B     		ldr	r3, .L20+8
+ 251 000e 0122     		movs	r2, #1
+ 252 0010 DA60     		str	r2, [r3, #12]
+ 386:modules/fsm/auto_action.c **** 
+ 253              		.loc 1 386 1 view .LVU50
+ 254 0012 08BD     		pop	{r3, pc}
+ 255              	.L21:
+ 256              		.align	2
+ 257              	.L20:
+ 258 0014 08000000 		.word	way_point+8
+ 259 0018 00000000 		.word	seq
+ 260 001c 00000000 		.word	fsm
+ 261              		.cfi_endproc
+ 262              	.LFE368:
+ 264              		.section	.text.reset_init,"ax",%progbits
+ 265              		.align	1
+ 266              		.syntax unified
+ 267              		.thumb
+ 268              		.thumb_func
+ 270              	reset_init:
+ 271              	.LFB366:
+ 365:modules/fsm/auto_action.c **** 	TrajectorySequence_Init(&seq, &way_point[0], 1);
+ 272              		.loc 1 365 1 is_stmt 1 view -0
+ 273              		.cfi_startproc
+ 274              		@ args = 0, pretend = 0, frame = 0
+ 275              		@ frame_needed = 0, uses_anonymous_args = 0
+ 276 0000 08B5     		push	{r3, lr}
+ 277              	.LCFI4:
+ 278              		.cfi_def_cfa_offset 8
+ 279              		.cfi_offset 3, -8
+ 280              		.cfi_offset 14, -4
+ 366:modules/fsm/auto_action.c **** 	fsm.transfer_flag = 1; // 初始化结束,状态转移
+ 281              		.loc 1 366 2 view .LVU52
+ 282 0002 0122     		movs	r2, #1
+ 283 0004 0349     		ldr	r1, .L24
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 15
+
+
+ 284 0006 0448     		ldr	r0, .L24+4
+ 285 0008 FFF7FEFF 		bl	TrajectorySequence_Init
+ 286              	.LVL12:
+ 367:modules/fsm/auto_action.c **** }
+ 287              		.loc 1 367 2 view .LVU53
+ 367:modules/fsm/auto_action.c **** }
+ 288              		.loc 1 367 20 is_stmt 0 view .LVU54
+ 289 000c 034B     		ldr	r3, .L24+8
+ 290 000e 0122     		movs	r2, #1
+ 291 0010 DA60     		str	r2, [r3, #12]
+ 368:modules/fsm/auto_action.c **** 
+ 292              		.loc 1 368 1 view .LVU55
+ 293 0012 08BD     		pop	{r3, pc}
+ 294              	.L25:
+ 295              		.align	2
+ 296              	.L24:
+ 297 0014 00000000 		.word	way_point
+ 298 0018 00000000 		.word	seq
+ 299 001c 00000000 		.word	fsm
+ 300              		.cfi_endproc
+ 301              	.LFE366:
+ 303              		.section	.text.segment_finished,"ax",%progbits
+ 304              		.align	1
+ 305              		.syntax unified
+ 306              		.thumb
+ 307              		.thumb_func
+ 309              	segment_finished:
+ 310              	.LVL13:
+ 311              	.LFB361:
+ 226:modules/fsm/auto_action.c **** 	uint8_t i;
+ 312              		.loc 1 226 1 is_stmt 1 view -0
+ 313              		.cfi_startproc
+ 314              		@ args = 0, pretend = 0, frame = 0
+ 315              		@ frame_needed = 0, uses_anonymous_args = 0
+ 226:modules/fsm/auto_action.c **** 	uint8_t i;
+ 316              		.loc 1 226 1 is_stmt 0 view .LVU57
+ 317 0000 38B5     		push	{r3, r4, r5, lr}
+ 318              	.LCFI5:
+ 319              		.cfi_def_cfa_offset 16
+ 320              		.cfi_offset 3, -16
+ 321              		.cfi_offset 4, -12
+ 322              		.cfi_offset 5, -8
+ 323              		.cfi_offset 14, -4
+ 324 0002 0546     		mov	r5, r0
+ 227:modules/fsm/auto_action.c **** 
+ 325              		.loc 1 227 2 is_stmt 1 view .LVU58
+ 229:modules/fsm/auto_action.c **** 	{
+ 326              		.loc 1 229 2 view .LVU59
+ 327              	.LVL14:
+ 229:modules/fsm/auto_action.c **** 	{
+ 328              		.loc 1 229 9 is_stmt 0 view .LVU60
+ 329 0004 0024     		movs	r4, #0
+ 330              	.LVL15:
+ 331              	.L27:
+ 229:modules/fsm/auto_action.c **** 	{
+ 332              		.loc 1 229 16 is_stmt 1 discriminator 1 view .LVU61
+ 333 0006 012C     		cmp	r4, #1
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 16
+
+
+ 334 0008 09D8     		bhi	.L32
+ 231:modules/fsm/auto_action.c **** 			return 0;
+ 335              		.loc 1 231 3 view .LVU62
+ 231:modules/fsm/auto_action.c **** 			return 0;
+ 336              		.loc 1 231 27 is_stmt 0 view .LVU63
+ 337 000a 04EBC400 		add	r0, r4, r4, lsl #3
+ 231:modules/fsm/auto_action.c **** 			return 0;
+ 338              		.loc 1 231 7 view .LVU64
+ 339 000e 05EBC000 		add	r0, r5, r0, lsl #3
+ 340 0012 FFF7FEFF 		bl	SCurveIsActive
+ 341              	.LVL16:
+ 231:modules/fsm/auto_action.c **** 			return 0;
+ 342              		.loc 1 231 6 discriminator 1 view .LVU65
+ 343 0016 20B9     		cbnz	r0, .L30
+ 229:modules/fsm/auto_action.c **** 	{
+ 344              		.loc 1 229 24 is_stmt 1 discriminator 2 view .LVU66
+ 345 0018 0134     		adds	r4, r4, #1
+ 346              	.LVL17:
+ 229:modules/fsm/auto_action.c **** 	{
+ 347              		.loc 1 229 24 is_stmt 0 discriminator 2 view .LVU67
+ 348 001a E4B2     		uxtb	r4, r4
+ 349              	.LVL18:
+ 229:modules/fsm/auto_action.c **** 	{
+ 350              		.loc 1 229 24 discriminator 2 view .LVU68
+ 351 001c F3E7     		b	.L27
+ 352              	.L32:
+ 235:modules/fsm/auto_action.c **** }
+ 353              		.loc 1 235 9 view .LVU69
+ 354 001e 0120     		movs	r0, #1
+ 355              	.L28:
+ 236:modules/fsm/auto_action.c **** 
+ 356              		.loc 1 236 1 view .LVU70
+ 357 0020 38BD     		pop	{r3, r4, r5, pc}
+ 358              	.LVL19:
+ 359              	.L30:
+ 232:modules/fsm/auto_action.c **** 	}
+ 360              		.loc 1 232 11 view .LVU71
+ 361 0022 0020     		movs	r0, #0
+ 362 0024 FCE7     		b	.L28
+ 363              		.cfi_endproc
+ 364              	.LFE361:
+ 366              		.section	.text.start_segment,"ax",%progbits
+ 367              		.align	1
+ 368              		.syntax unified
+ 369              		.thumb
+ 370              		.thumb_func
+ 372              	start_segment:
+ 373              	.LVL20:
+ 374              	.LFB360:
+ 200:modules/fsm/auto_action.c **** 	const WayPoint *end = &seq->points[idx];
+ 375              		.loc 1 200 1 is_stmt 1 view -0
+ 376              		.cfi_startproc
+ 377              		@ args = 0, pretend = 0, frame = 0
+ 378              		@ frame_needed = 0, uses_anonymous_args = 0
+ 200:modules/fsm/auto_action.c **** 	const WayPoint *end = &seq->points[idx];
+ 379              		.loc 1 200 1 is_stmt 0 view .LVU73
+ 380 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 17
+
+
+ 381              	.LCFI6:
+ 382              		.cfi_def_cfa_offset 24
+ 383              		.cfi_offset 3, -24
+ 384              		.cfi_offset 4, -20
+ 385              		.cfi_offset 5, -16
+ 386              		.cfi_offset 6, -12
+ 387              		.cfi_offset 7, -8
+ 388              		.cfi_offset 14, -4
+ 389 0002 0746     		mov	r7, r0
+ 390 0004 0D46     		mov	r5, r1
+ 391 0006 1646     		mov	r6, r2
+ 201:modules/fsm/auto_action.c **** 	uint8_t i;
+ 392              		.loc 1 201 2 is_stmt 1 view .LVU74
+ 393              	.LVL21:
+ 202:modules/fsm/auto_action.c **** 
+ 394              		.loc 1 202 2 view .LVU75
+ 207:modules/fsm/auto_action.c **** 	{
+ 395              		.loc 1 207 2 view .LVU76
+ 207:modules/fsm/auto_action.c **** 	{
+ 396              		.loc 1 207 9 is_stmt 0 view .LVU77
+ 397 0008 0024     		movs	r4, #0
+ 207:modules/fsm/auto_action.c **** 	{
+ 398              		.loc 1 207 2 view .LVU78
+ 399 000a 0DE0     		b	.L34
+ 400              	.LVL22:
+ 401              	.L35:
+ 209:modules/fsm/auto_action.c **** 	}
+ 402              		.loc 1 209 3 is_stmt 1 view .LVU79
+ 209:modules/fsm/auto_action.c **** 	}
+ 403              		.loc 1 209 24 is_stmt 0 view .LVU80
+ 404 000c 04EBC400 		add	r0, r4, r4, lsl #3
+ 209:modules/fsm/auto_action.c **** 	}
+ 405              		.loc 1 209 35 view .LVU81
+ 406 0010 04EB4603 		add	r3, r4, r6, lsl #1
+ 407 0014 07EB8303 		add	r3, r7, r3, lsl #2
+ 209:modules/fsm/auto_action.c **** 	}
+ 408              		.loc 1 209 3 view .LVU82
+ 409 0018 93ED000A 		vldr.32	s0, [r3]
+ 410 001c 05EBC000 		add	r0, r5, r0, lsl #3
+ 411 0020 FFF7FEFF 		bl	SCurveSetTarget
+ 412              	.LVL23:
+ 207:modules/fsm/auto_action.c **** 	{
+ 413              		.loc 1 207 24 is_stmt 1 discriminator 3 view .LVU83
+ 414 0024 0134     		adds	r4, r4, #1
+ 415              	.LVL24:
+ 207:modules/fsm/auto_action.c **** 	{
+ 416              		.loc 1 207 24 is_stmt 0 discriminator 3 view .LVU84
+ 417 0026 E4B2     		uxtb	r4, r4
+ 418              	.LVL25:
+ 419              	.L34:
+ 207:modules/fsm/auto_action.c **** 	{
+ 420              		.loc 1 207 16 is_stmt 1 discriminator 1 view .LVU85
+ 421 0028 012C     		cmp	r4, #1
+ 422 002a EFD9     		bls	.L35
+ 214:modules/fsm/auto_action.c **** }
+ 423              		.loc 1 214 2 view .LVU86
+ 424 002c 0221     		movs	r1, #2
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 18
+
+
+ 425 002e 2846     		mov	r0, r5
+ 426 0030 FFF7FEFF 		bl	SCurveSyncGroup
+ 427              	.LVL26:
+ 215:modules/fsm/auto_action.c **** 
+ 428              		.loc 1 215 1 is_stmt 0 view .LVU87
+ 429 0034 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 215:modules/fsm/auto_action.c **** 
+ 430              		.loc 1 215 1 view .LVU88
+ 431              		.cfi_endproc
+ 432              	.LFE360:
+ 434              		.section	.text.run_trajectory_sequence,"ax",%progbits
+ 435              		.align	1
+ 436              		.syntax unified
+ 437              		.thumb
+ 438              		.thumb_func
+ 440              	run_trajectory_sequence:
+ 441              	.LVL27:
+ 442              	.LFB362:
+ 240:modules/fsm/auto_action.c ****   float dt;
+ 443              		.loc 1 240 1 is_stmt 1 view -0
+ 444              		.cfi_startproc
+ 445              		@ args = 0, pretend = 0, frame = 0
+ 446              		@ frame_needed = 0, uses_anonymous_args = 0
+ 240:modules/fsm/auto_action.c ****   float dt;
+ 447              		.loc 1 240 1 is_stmt 0 view .LVU90
+ 448 0000 70B5     		push	{r4, r5, r6, lr}
+ 449              	.LCFI7:
+ 450              		.cfi_def_cfa_offset 16
+ 451              		.cfi_offset 4, -16
+ 452              		.cfi_offset 5, -12
+ 453              		.cfi_offset 6, -8
+ 454              		.cfi_offset 14, -4
+ 455 0002 2DED028B 		vpush.64	{d8}
+ 456              	.LCFI8:
+ 457              		.cfi_def_cfa_offset 24
+ 458              		.cfi_offset 80, -24
+ 459              		.cfi_offset 81, -20
+ 241:modules/fsm/auto_action.c ****   uint8_t i;
+ 460              		.loc 1 241 3 is_stmt 1 view .LVU91
+ 242:modules/fsm/auto_action.c **** 
+ 461              		.loc 1 242 3 view .LVU92
+ 245:modules/fsm/auto_action.c ****       return;
+ 462              		.loc 1 245 3 view .LVU93
+ 245:modules/fsm/auto_action.c ****       return;
+ 463              		.loc 1 245 10 is_stmt 0 view .LVU94
+ 464 0006 90F89241 		ldrb	r4, [r0, #402]	@ zero_extendqisi2
+ 245:modules/fsm/auto_action.c ****       return;
+ 465              		.loc 1 245 6 view .LVU95
+ 466 000a 14B1     		cbz	r4, .L46
+ 467              	.LVL28:
+ 468              	.L37:
+ 285:modules/fsm/auto_action.c **** 
+ 469              		.loc 1 285 1 view .LVU96
+ 470 000c BDEC028B 		vldm	sp!, {d8}
+ 471              	.LCFI9:
+ 472              		.cfi_remember_state
+ 473              		.cfi_restore 80
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 19
+
+
+ 474              		.cfi_restore 81
+ 475              		.cfi_def_cfa_offset 16
+ 476 0010 70BD     		pop	{r4, r5, r6, pc}
+ 477              	.LVL29:
+ 478              	.L46:
+ 479              	.LCFI10:
+ 480              		.cfi_restore_state
+ 285:modules/fsm/auto_action.c **** 
+ 481              		.loc 1 285 1 view .LVU97
+ 482 0012 0546     		mov	r5, r0
+ 483 0014 0E46     		mov	r6, r1
+ 251:modules/fsm/auto_action.c ****   if (dt > TRAJ_DT_MAX)
+ 484              		.loc 1 251 3 is_stmt 1 view .LVU98
+ 251:modules/fsm/auto_action.c ****   if (dt > TRAJ_DT_MAX)
+ 485              		.loc 1 251 8 is_stmt 0 view .LVU99
+ 486 0016 2148     		ldr	r0, .L48
+ 487              	.LVL30:
+ 251:modules/fsm/auto_action.c ****   if (dt > TRAJ_DT_MAX)
+ 488              		.loc 1 251 8 view .LVU100
+ 489 0018 FFF7FEFF 		bl	DWT_GetDeltaT
+ 490              	.LVL31:
+ 251:modules/fsm/auto_action.c ****   if (dt > TRAJ_DT_MAX)
+ 491              		.loc 1 251 8 view .LVU101
+ 492 001c B0EE408A 		vmov.f32	s16, s0
+ 493              	.LVL32:
+ 252:modules/fsm/auto_action.c ****       dt = TRAJ_DT_MAX;
+ 494              		.loc 1 252 3 is_stmt 1 view .LVU102
+ 252:modules/fsm/auto_action.c ****       dt = TRAJ_DT_MAX;
+ 495              		.loc 1 252 6 is_stmt 0 view .LVU103
+ 496 0020 DFED1F7A 		vldr.32	s15, .L48+4
+ 497 0024 B4EEE70A 		vcmpe.f32	s0, s15
+ 498 0028 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 499 002c 0CDD     		ble	.L40
+ 253:modules/fsm/auto_action.c **** 
+ 500              		.loc 1 253 10 view .LVU104
+ 501 002e B0EE678A 		vmov.f32	s16, s15
+ 502              	.LVL33:
+ 257:modules/fsm/auto_action.c ****   {
+ 503              		.loc 1 257 3 is_stmt 1 view .LVU105
+ 257:modules/fsm/auto_action.c ****   {
+ 504              		.loc 1 257 3 is_stmt 0 view .LVU106
+ 505 0032 09E0     		b	.L40
+ 506              	.LVL34:
+ 507              	.L41:
+ 259:modules/fsm/auto_action.c ****   }
+ 508              		.loc 1 259 7 is_stmt 1 view .LVU107
+ 259:modules/fsm/auto_action.c ****   }
+ 509              		.loc 1 259 25 is_stmt 0 view .LVU108
+ 510 0034 04EBC400 		add	r0, r4, r4, lsl #3
+ 259:modules/fsm/auto_action.c ****   }
+ 511              		.loc 1 259 7 view .LVU109
+ 512 0038 B0EE480A 		vmov.f32	s0, s16
+ 513 003c 06EBC000 		add	r0, r6, r0, lsl #3
+ 514 0040 FFF7FEFF 		bl	SCurveUpdate
+ 515              	.LVL35:
+ 257:modules/fsm/auto_action.c ****   {
+ 516              		.loc 1 257 25 is_stmt 1 discriminator 3 view .LVU110
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 20
+
+
+ 517 0044 0134     		adds	r4, r4, #1
+ 518              	.LVL36:
+ 257:modules/fsm/auto_action.c ****   {
+ 519              		.loc 1 257 25 is_stmt 0 discriminator 3 view .LVU111
+ 520 0046 E4B2     		uxtb	r4, r4
+ 521              	.LVL37:
+ 522              	.L40:
+ 257:modules/fsm/auto_action.c ****   {
+ 523              		.loc 1 257 17 is_stmt 1 discriminator 1 view .LVU112
+ 524 0048 012C     		cmp	r4, #1
+ 525 004a F3D9     		bls	.L41
+ 263:modules/fsm/auto_action.c **** 	{
+ 526              		.loc 1 263 2 view .LVU113
+ 263:modules/fsm/auto_action.c **** 	{
+ 527              		.loc 1 263 9 is_stmt 0 view .LVU114
+ 528 004c 95F89131 		ldrb	r3, [r5, #401]	@ zero_extendqisi2
+ 263:modules/fsm/auto_action.c **** 	{
+ 529              		.loc 1 263 5 view .LVU115
+ 530 0050 73B1     		cbz	r3, .L47
+ 531              	.L42:
+ 272:modules/fsm/auto_action.c ****   {
+ 532              		.loc 1 272 3 is_stmt 1 view .LVU116
+ 272:modules/fsm/auto_action.c ****   {
+ 533              		.loc 1 272 7 is_stmt 0 view .LVU117
+ 534 0052 3046     		mov	r0, r6
+ 535 0054 FFF7FEFF 		bl	segment_finished
+ 536              	.LVL38:
+ 272:modules/fsm/auto_action.c ****   {
+ 537              		.loc 1 272 6 discriminator 1 view .LVU118
+ 538 0058 0028     		cmp	r0, #0
+ 539 005a D7D0     		beq	.L37
+ 275:modules/fsm/auto_action.c ****     {
+ 540              		.loc 1 275 5 is_stmt 1 view .LVU119
+ 275:modules/fsm/auto_action.c ****     {
+ 541              		.loc 1 275 12 is_stmt 0 view .LVU120
+ 542 005c 95F89121 		ldrb	r2, [r5, #401]	@ zero_extendqisi2
+ 275:modules/fsm/auto_action.c ****     {
+ 543              		.loc 1 275 36 view .LVU121
+ 544 0060 95F89031 		ldrb	r3, [r5, #400]	@ zero_extendqisi2
+ 275:modules/fsm/auto_action.c ****     {
+ 545              		.loc 1 275 8 view .LVU122
+ 546 0064 9A42     		cmp	r2, r3
+ 547 0066 0ED3     		bcc	.L43
+ 277:modules/fsm/auto_action.c ****       return;
+ 548              		.loc 1 277 7 is_stmt 1 view .LVU123
+ 277:modules/fsm/auto_action.c ****       return;
+ 549              		.loc 1 277 21 is_stmt 0 view .LVU124
+ 550 0068 0123     		movs	r3, #1
+ 551 006a 85F89231 		strb	r3, [r5, #402]
+ 278:modules/fsm/auto_action.c ****     }
+ 552              		.loc 1 278 7 is_stmt 1 view .LVU125
+ 553 006e CDE7     		b	.L37
+ 554              	.L47:
+ 267:modules/fsm/auto_action.c **** 		seq->current_segment++;
+ 555              		.loc 1 267 3 view .LVU126
+ 556 0070 0022     		movs	r2, #0
+ 557 0072 3146     		mov	r1, r6
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 21
+
+
+ 558 0074 2846     		mov	r0, r5
+ 559 0076 FFF7FEFF 		bl	start_segment
+ 560              	.LVL39:
+ 268:modules/fsm/auto_action.c **** 	}
+ 561              		.loc 1 268 3 view .LVU127
+ 268:modules/fsm/auto_action.c **** 	}
+ 562              		.loc 1 268 6 is_stmt 0 view .LVU128
+ 563 007a 95F89131 		ldrb	r3, [r5, #401]	@ zero_extendqisi2
+ 268:modules/fsm/auto_action.c **** 	}
+ 564              		.loc 1 268 23 view .LVU129
+ 565 007e 0133     		adds	r3, r3, #1
+ 566 0080 85F89131 		strb	r3, [r5, #401]
+ 567 0084 E5E7     		b	.L42
+ 568              	.L43:
+ 282:modules/fsm/auto_action.c **** 		seq->current_segment++;
+ 569              		.loc 1 282 5 is_stmt 1 view .LVU130
+ 570 0086 3146     		mov	r1, r6
+ 571 0088 2846     		mov	r0, r5
+ 572 008a FFF7FEFF 		bl	start_segment
+ 573              	.LVL40:
+ 283:modules/fsm/auto_action.c ****   }
+ 574              		.loc 1 283 3 view .LVU131
+ 283:modules/fsm/auto_action.c ****   }
+ 575              		.loc 1 283 6 is_stmt 0 view .LVU132
+ 576 008e 95F89131 		ldrb	r3, [r5, #401]	@ zero_extendqisi2
+ 283:modules/fsm/auto_action.c ****   }
+ 577              		.loc 1 283 23 view .LVU133
+ 578 0092 0133     		adds	r3, r3, #1
+ 579 0094 85F89131 		strb	r3, [r5, #401]
+ 580 0098 B8E7     		b	.L37
+ 581              	.L49:
+ 582 009a 00BF     		.align	2
+ 583              	.L48:
+ 584 009c 00000000 		.word	traj_dwt_cnt
+ 585 00a0 CDCC4C3D 		.word	1028443341
+ 586              		.cfi_endproc
+ 587              	.LFE362:
+ 589              		.section	.text.climb_run,"ax",%progbits
+ 590              		.align	1
+ 591              		.syntax unified
+ 592              		.thumb
+ 593              		.thumb_func
+ 595              	climb_run:
+ 596              	.LFB373:
+ 489:modules/fsm/auto_action.c **** 
+ 490:modules/fsm/auto_action.c **** static void climb_run(void)
+ 491:modules/fsm/auto_action.c **** {
+ 597              		.loc 1 491 1 is_stmt 1 view -0
+ 598              		.cfi_startproc
+ 599              		@ args = 0, pretend = 0, frame = 0
+ 600              		@ frame_needed = 0, uses_anonymous_args = 0
+ 601 0000 10B5     		push	{r4, lr}
+ 602              	.LCFI11:
+ 603              		.cfi_def_cfa_offset 8
+ 604              		.cfi_offset 4, -8
+ 605              		.cfi_offset 14, -4
+ 492:modules/fsm/auto_action.c **** 	run_trajectory_sequence(&seq, traj);
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 22
+
+
+ 606              		.loc 1 492 2 view .LVU135
+ 607 0002 084C     		ldr	r4, .L53
+ 608 0004 084B     		ldr	r3, .L53+4
+ 609 0006 1968     		ldr	r1, [r3]
+ 610 0008 2046     		mov	r0, r4
+ 611 000a FFF7FEFF 		bl	run_trajectory_sequence
+ 612              	.LVL41:
+ 493:modules/fsm/auto_action.c **** 
+ 494:modules/fsm/auto_action.c **** 	if (seq.finished)
+ 613              		.loc 1 494 2 view .LVU136
+ 614              		.loc 1 494 9 is_stmt 0 view .LVU137
+ 615 000e 94F89231 		ldrb	r3, [r4, #402]	@ zero_extendqisi2
+ 616              		.loc 1 494 5 view .LVU138
+ 617 0012 2BB1     		cbz	r3, .L50
+ 495:modules/fsm/auto_action.c **** 	{
+ 496:modules/fsm/auto_action.c **** 		fsm.transfer_flag = 1;
+ 618              		.loc 1 496 3 is_stmt 1 view .LVU139
+ 619              		.loc 1 496 21 is_stmt 0 view .LVU140
+ 620 0014 054B     		ldr	r3, .L53+8
+ 621 0016 0122     		movs	r2, #1
+ 622 0018 DA60     		str	r2, [r3, #12]
+ 497:modules/fsm/auto_action.c **** 		auto_action.event = MANUAL_EVENT_NONE;
+ 623              		.loc 1 497 3 is_stmt 1 view .LVU141
+ 624              		.loc 1 497 21 is_stmt 0 view .LVU142
+ 625 001a 054B     		ldr	r3, .L53+12
+ 626 001c 0022     		movs	r2, #0
+ 627 001e 1A60     		str	r2, [r3]
+ 628              	.L50:
+ 498:modules/fsm/auto_action.c **** 	}
+ 499:modules/fsm/auto_action.c **** }
+ 629              		.loc 1 499 1 view .LVU143
+ 630 0020 10BD     		pop	{r4, pc}
+ 631              	.L54:
+ 632 0022 00BF     		.align	2
+ 633              	.L53:
+ 634 0024 00000000 		.word	seq
+ 635 0028 00000000 		.word	traj
+ 636 002c 00000000 		.word	fsm
+ 637 0030 00000000 		.word	auto_action
+ 638              		.cfi_endproc
+ 639              	.LFE373:
+ 641              		.section	.text.store_run,"ax",%progbits
+ 642              		.align	1
+ 643              		.syntax unified
+ 644              		.thumb
+ 645              		.thumb_func
+ 647              	store_run:
+ 648              	.LFB371:
+ 441:modules/fsm/auto_action.c **** 	switch (auto_action.store_flow)
+ 649              		.loc 1 441 1 is_stmt 1 view -0
+ 650              		.cfi_startproc
+ 651              		@ args = 0, pretend = 0, frame = 0
+ 652              		@ frame_needed = 0, uses_anonymous_args = 0
+ 442:modules/fsm/auto_action.c **** 	{
+ 653              		.loc 1 442 2 view .LVU145
+ 442:modules/fsm/auto_action.c **** 	{
+ 654              		.loc 1 442 21 is_stmt 0 view .LVU146
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 23
+
+
+ 655 0000 174B     		ldr	r3, .L63
+ 656 0002 9B7F     		ldrb	r3, [r3, #30]	@ zero_extendqisi2
+ 442:modules/fsm/auto_action.c **** 	{
+ 657              		.loc 1 442 2 view .LVU147
+ 658 0004 012B     		cmp	r3, #1
+ 659 0006 10D0     		beq	.L56
+ 660 0008 022B     		cmp	r3, #2
+ 661 000a 1AD0     		beq	.L57
+ 662 000c 33BB     		cbnz	r3, .L60
+ 441:modules/fsm/auto_action.c **** 	switch (auto_action.store_flow)
+ 663              		.loc 1 441 1 view .LVU148
+ 664 000e 10B5     		push	{r4, lr}
+ 665              	.LCFI12:
+ 666              		.cfi_def_cfa_offset 8
+ 667              		.cfi_offset 4, -8
+ 668              		.cfi_offset 14, -4
+ 669              	.LBB3:
+ 445:modules/fsm/auto_action.c **** 
+ 670              		.loc 1 445 4 is_stmt 1 view .LVU149
+ 671 0010 144C     		ldr	r4, .L63+4
+ 672 0012 154B     		ldr	r3, .L63+8
+ 673 0014 1968     		ldr	r1, [r3]
+ 674 0016 2046     		mov	r0, r4
+ 675 0018 FFF7FEFF 		bl	run_trajectory_sequence
+ 676              	.LVL42:
+ 447:modules/fsm/auto_action.c **** 			{
+ 677              		.loc 1 447 4 view .LVU150
+ 447:modules/fsm/auto_action.c **** 			{
+ 678              		.loc 1 447 11 is_stmt 0 view .LVU151
+ 679 001c 94F89231 		ldrb	r3, [r4, #402]	@ zero_extendqisi2
+ 447:modules/fsm/auto_action.c **** 			{
+ 680              		.loc 1 447 7 view .LVU152
+ 681 0020 13B1     		cbz	r3, .L55
+ 449:modules/fsm/auto_action.c **** 			}
+ 682              		.loc 1 449 5 is_stmt 1 view .LVU153
+ 449:modules/fsm/auto_action.c **** 			}
+ 683              		.loc 1 449 28 is_stmt 0 view .LVU154
+ 684 0022 0F4B     		ldr	r3, .L63
+ 685 0024 0122     		movs	r2, #1
+ 686 0026 9A77     		strb	r2, [r3, #30]
+ 687              	.L55:
+ 688              	.LBE3:
+ 481:modules/fsm/auto_action.c **** 
+ 689              		.loc 1 481 1 view .LVU155
+ 690 0028 10BD     		pop	{r4, pc}
+ 691              	.L56:
+ 692              	.LCFI13:
+ 693              		.cfi_def_cfa_offset 0
+ 694              		.cfi_restore 4
+ 695              		.cfi_restore 14
+ 696              	.LBB4:
+ 454:modules/fsm/auto_action.c **** 			// TrajectorySequence_Init(&seq, &way_point[idx], 1);
+ 697              		.loc 1 454 4 is_stmt 1 view .LVU156
+ 698              	.LVL43:
+ 459:modules/fsm/auto_action.c **** 			{
+ 699              		.loc 1 459 4 view .LVU157
+ 459:modules/fsm/auto_action.c **** 			{
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 24
+
+
+ 700              		.loc 1 459 19 is_stmt 0 view .LVU158
+ 701 002a 0D4B     		ldr	r3, .L63
+ 702              	.LVL44:
+ 459:modules/fsm/auto_action.c **** 			{
+ 703              		.loc 1 459 19 view .LVU159
+ 704 002c 1B7F     		ldrb	r3, [r3, #28]	@ zero_extendqisi2
+ 705              	.LVL45:
+ 459:modules/fsm/auto_action.c **** 			{
+ 706              		.loc 1 459 7 view .LVU160
+ 707 002e ABB9     		cbnz	r3, .L60
+ 461:modules/fsm/auto_action.c **** 				fsm.transfer_flag = 1;
+ 708              		.loc 1 461 5 is_stmt 1 view .LVU161
+ 461:modules/fsm/auto_action.c **** 				fsm.transfer_flag = 1;
+ 709              		.loc 1 461 28 is_stmt 0 view .LVU162
+ 710 0030 0B4B     		ldr	r3, .L63
+ 711              	.LVL46:
+ 461:modules/fsm/auto_action.c **** 				fsm.transfer_flag = 1;
+ 712              		.loc 1 461 28 view .LVU163
+ 713 0032 0022     		movs	r2, #0
+ 714 0034 9A77     		strb	r2, [r3, #30]
+ 462:modules/fsm/auto_action.c **** 				auto_action.event = REPOSITION_EVENT;
+ 715              		.loc 1 462 5 is_stmt 1 view .LVU164
+ 462:modules/fsm/auto_action.c **** 				auto_action.event = REPOSITION_EVENT;
+ 716              		.loc 1 462 23 is_stmt 0 view .LVU165
+ 717 0036 0D4A     		ldr	r2, .L63+12
+ 718 0038 0121     		movs	r1, #1
+ 719 003a D160     		str	r1, [r2, #12]
+ 463:modules/fsm/auto_action.c **** 			}
+ 720              		.loc 1 463 5 is_stmt 1 view .LVU166
+ 463:modules/fsm/auto_action.c **** 			}
+ 721              		.loc 1 463 23 is_stmt 0 view .LVU167
+ 722 003c 0922     		movs	r2, #9
+ 723 003e 1A60     		str	r2, [r3]
+ 724              	.LVL47:
+ 463:modules/fsm/auto_action.c **** 			}
+ 725              		.loc 1 463 23 view .LVU168
+ 726 0040 7047     		bx	lr
+ 727              	.LVL48:
+ 728              	.L57:
+ 470:modules/fsm/auto_action.c **** 			{
+ 729              		.loc 1 470 4 is_stmt 1 view .LVU169
+ 470:modules/fsm/auto_action.c **** 			{
+ 730              		.loc 1 470 11 is_stmt 0 view .LVU170
+ 731 0042 084B     		ldr	r3, .L63+4
+ 732 0044 93F89231 		ldrb	r3, [r3, #402]	@ zero_extendqisi2
+ 470:modules/fsm/auto_action.c **** 			{
+ 733              		.loc 1 470 7 view .LVU171
+ 734 0048 43B1     		cbz	r3, .L60
+ 472:modules/fsm/auto_action.c **** 				fsm.transfer_flag = 1;
+ 735              		.loc 1 472 5 is_stmt 1 view .LVU172
+ 472:modules/fsm/auto_action.c **** 				fsm.transfer_flag = 1;
+ 736              		.loc 1 472 28 is_stmt 0 view .LVU173
+ 737 004a 054B     		ldr	r3, .L63
+ 738 004c 0022     		movs	r2, #0
+ 739 004e 9A77     		strb	r2, [r3, #30]
+ 473:modules/fsm/auto_action.c **** 				auto_action.event = REPOSITION_EVENT;
+ 740              		.loc 1 473 5 is_stmt 1 view .LVU174
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 25
+
+
+ 473:modules/fsm/auto_action.c **** 				auto_action.event = REPOSITION_EVENT;
+ 741              		.loc 1 473 23 is_stmt 0 view .LVU175
+ 742 0050 064A     		ldr	r2, .L63+12
+ 743 0052 0121     		movs	r1, #1
+ 744 0054 D160     		str	r1, [r2, #12]
+ 474:modules/fsm/auto_action.c **** 			}
+ 745              		.loc 1 474 5 is_stmt 1 view .LVU176
+ 474:modules/fsm/auto_action.c **** 			}
+ 746              		.loc 1 474 23 is_stmt 0 view .LVU177
+ 747 0056 0922     		movs	r2, #9
+ 748 0058 1A60     		str	r2, [r3]
+ 749              	.LBE4:
+ 481:modules/fsm/auto_action.c **** 
+ 750              		.loc 1 481 1 view .LVU178
+ 751 005a 7047     		bx	lr
+ 752              	.L60:
+ 753 005c 7047     		bx	lr
+ 754              	.L64:
+ 755 005e 00BF     		.align	2
+ 756              	.L63:
+ 757 0060 00000000 		.word	auto_action
+ 758 0064 00000000 		.word	seq
+ 759 0068 00000000 		.word	traj
+ 760 006c 00000000 		.word	fsm
+ 761              		.cfi_endproc
+ 762              	.LFE371:
+ 764              		.section	.text.grab_run,"ax",%progbits
+ 765              		.align	1
+ 766              		.syntax unified
+ 767              		.thumb
+ 768              		.thumb_func
+ 770              	grab_run:
+ 771              	.LFB369:
+ 389:modules/fsm/auto_action.c **** 	// switch (auto_action.grab_flow)
+ 772              		.loc 1 389 1 is_stmt 1 view -0
+ 773              		.cfi_startproc
+ 774              		@ args = 0, pretend = 0, frame = 0
+ 775              		@ frame_needed = 0, uses_anonymous_args = 0
+ 776 0000 10B5     		push	{r4, lr}
+ 777              	.LCFI14:
+ 778              		.cfi_def_cfa_offset 8
+ 779              		.cfi_offset 4, -8
+ 780              		.cfi_offset 14, -4
+ 423:modules/fsm/auto_action.c **** 
+ 781              		.loc 1 423 2 view .LVU180
+ 782 0002 084C     		ldr	r4, .L68
+ 783 0004 084B     		ldr	r3, .L68+4
+ 784 0006 1968     		ldr	r1, [r3]
+ 785 0008 2046     		mov	r0, r4
+ 786 000a FFF7FEFF 		bl	run_trajectory_sequence
+ 787              	.LVL49:
+ 425:modules/fsm/auto_action.c **** 	{
+ 788              		.loc 1 425 2 view .LVU181
+ 425:modules/fsm/auto_action.c **** 	{
+ 789              		.loc 1 425 9 is_stmt 0 view .LVU182
+ 790 000e 94F89231 		ldrb	r3, [r4, #402]	@ zero_extendqisi2
+ 425:modules/fsm/auto_action.c **** 	{
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 26
+
+
+ 791              		.loc 1 425 5 view .LVU183
+ 792 0012 2BB1     		cbz	r3, .L65
+ 427:modules/fsm/auto_action.c **** 		auto_action.event = MANUAL_EVENT_NONE;
+ 793              		.loc 1 427 3 is_stmt 1 view .LVU184
+ 427:modules/fsm/auto_action.c **** 		auto_action.event = MANUAL_EVENT_NONE;
+ 794              		.loc 1 427 21 is_stmt 0 view .LVU185
+ 795 0014 054B     		ldr	r3, .L68+8
+ 796 0016 0122     		movs	r2, #1
+ 797 0018 DA60     		str	r2, [r3, #12]
+ 428:modules/fsm/auto_action.c **** 	}
+ 798              		.loc 1 428 3 is_stmt 1 view .LVU186
+ 428:modules/fsm/auto_action.c **** 	}
+ 799              		.loc 1 428 21 is_stmt 0 view .LVU187
+ 800 001a 054B     		ldr	r3, .L68+12
+ 801 001c 0022     		movs	r2, #0
+ 802 001e 1A60     		str	r2, [r3]
+ 803              	.L65:
+ 430:modules/fsm/auto_action.c **** 
+ 804              		.loc 1 430 1 view .LVU188
+ 805 0020 10BD     		pop	{r4, pc}
+ 806              	.L69:
+ 807 0022 00BF     		.align	2
+ 808              	.L68:
+ 809 0024 00000000 		.word	seq
+ 810 0028 00000000 		.word	traj
+ 811 002c 00000000 		.word	fsm
+ 812 0030 00000000 		.word	auto_action
+ 813              		.cfi_endproc
+ 814              	.LFE369:
+ 816              		.section	.text.reset_run,"ax",%progbits
+ 817              		.align	1
+ 818              		.syntax unified
+ 819              		.thumb
+ 820              		.thumb_func
+ 822              	reset_run:
+ 823              	.LFB367:
+ 371:modules/fsm/auto_action.c **** 	run_trajectory_sequence(&seq, traj);
+ 824              		.loc 1 371 1 is_stmt 1 view -0
+ 825              		.cfi_startproc
+ 826              		@ args = 0, pretend = 0, frame = 0
+ 827              		@ frame_needed = 0, uses_anonymous_args = 0
+ 828 0000 10B5     		push	{r4, lr}
+ 829              	.LCFI15:
+ 830              		.cfi_def_cfa_offset 8
+ 831              		.cfi_offset 4, -8
+ 832              		.cfi_offset 14, -4
+ 372:modules/fsm/auto_action.c **** 
+ 833              		.loc 1 372 2 view .LVU190
+ 834 0002 084C     		ldr	r4, .L73
+ 835 0004 084B     		ldr	r3, .L73+4
+ 836 0006 1968     		ldr	r1, [r3]
+ 837 0008 2046     		mov	r0, r4
+ 838 000a FFF7FEFF 		bl	run_trajectory_sequence
+ 839              	.LVL50:
+ 374:modules/fsm/auto_action.c **** 	{
+ 840              		.loc 1 374 2 view .LVU191
+ 374:modules/fsm/auto_action.c **** 	{
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 27
+
+
+ 841              		.loc 1 374 9 is_stmt 0 view .LVU192
+ 842 000e 94F89231 		ldrb	r3, [r4, #402]	@ zero_extendqisi2
+ 374:modules/fsm/auto_action.c **** 	{
+ 843              		.loc 1 374 5 view .LVU193
+ 844 0012 2BB1     		cbz	r3, .L70
+ 376:modules/fsm/auto_action.c **** 		auto_action.event = MANUAL_EVENT_NONE;
+ 845              		.loc 1 376 3 is_stmt 1 view .LVU194
+ 376:modules/fsm/auto_action.c **** 		auto_action.event = MANUAL_EVENT_NONE;
+ 846              		.loc 1 376 21 is_stmt 0 view .LVU195
+ 847 0014 054B     		ldr	r3, .L73+8
+ 848 0016 0122     		movs	r2, #1
+ 849 0018 DA60     		str	r2, [r3, #12]
+ 377:modules/fsm/auto_action.c **** 	}
+ 850              		.loc 1 377 3 is_stmt 1 view .LVU196
+ 377:modules/fsm/auto_action.c **** 	}
+ 851              		.loc 1 377 21 is_stmt 0 view .LVU197
+ 852 001a 054B     		ldr	r3, .L73+12
+ 853 001c 0022     		movs	r2, #0
+ 854 001e 1A60     		str	r2, [r3]
+ 855              	.L70:
+ 379:modules/fsm/auto_action.c **** 
+ 856              		.loc 1 379 1 view .LVU198
+ 857 0020 10BD     		pop	{r4, pc}
+ 858              	.L74:
+ 859 0022 00BF     		.align	2
+ 860              	.L73:
+ 861 0024 00000000 		.word	seq
+ 862 0028 00000000 		.word	traj
+ 863 002c 00000000 		.word	fsm
+ 864 0030 00000000 		.word	auto_action
+ 865              		.cfi_endproc
+ 866              	.LFE367:
+ 868              		.section	.text.SoftReset,"ax",%progbits
+ 869              		.align	1
+ 870              		.global	SoftReset
+ 871              		.syntax unified
+ 872              		.thumb
+ 873              		.thumb_func
+ 875              	SoftReset:
+ 876              	.LFB357:
+  21:modules/fsm/auto_action.c **** 	if(0)
+ 877              		.loc 1 21 1 is_stmt 1 view -0
+ 878              		.cfi_startproc
+ 879              		@ args = 0, pretend = 0, frame = 0
+ 880              		@ frame_needed = 0, uses_anonymous_args = 0
+ 881              		@ link register save eliminated.
+  22:modules/fsm/auto_action.c **** 	{
+ 882              		.loc 1 22 2 view .LVU200
+  26:modules/fsm/auto_action.c **** }
+ 883              		.loc 1 26 2 view .LVU201
+  27:modules/fsm/auto_action.c **** 
+ 884              		.loc 1 27 1 is_stmt 0 view .LVU202
+ 885 0000 7047     		bx	lr
+ 886              		.cfi_endproc
+ 887              	.LFE357:
+ 889              		.section	.text.AutoActionInit,"ax",%progbits
+ 890              		.align	1
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 28
+
+
+ 891              		.global	AutoActionInit
+ 892              		.syntax unified
+ 893              		.thumb
+ 894              		.thumb_func
+ 896              	AutoActionInit:
+ 897              	.LVL51:
+ 898              	.LFB358:
+ 144:modules/fsm/auto_action.c **** 	uint8_t i;
+ 899              		.loc 1 144 1 is_stmt 1 view -0
+ 900              		.cfi_startproc
+ 901              		@ args = 0, pretend = 0, frame = 0
+ 902              		@ frame_needed = 0, uses_anonymous_args = 0
+ 144:modules/fsm/auto_action.c **** 	uint8_t i;
+ 903              		.loc 1 144 1 is_stmt 0 view .LVU204
+ 904 0000 38B5     		push	{r3, r4, r5, lr}
+ 905              	.LCFI16:
+ 906              		.cfi_def_cfa_offset 16
+ 907              		.cfi_offset 3, -16
+ 908              		.cfi_offset 4, -12
+ 909              		.cfi_offset 5, -8
+ 910              		.cfi_offset 14, -4
+ 911 0002 0546     		mov	r5, r0
+ 145:modules/fsm/auto_action.c **** 
+ 912              		.loc 1 145 2 is_stmt 1 view .LVU205
+ 147:modules/fsm/auto_action.c **** 	/* ! 参考工程此处硬编码 fsm.size = 47,但 AutoActionTable 实际只有 24 项。
+ 913              		.loc 1 147 2 view .LVU206
+ 914 0004 134C     		ldr	r4, .L80
+ 915 0006 1449     		ldr	r1, .L80+4
+ 916 0008 2046     		mov	r0, r4
+ 917              	.LVL52:
+ 147:modules/fsm/auto_action.c **** 	/* ! 参考工程此处硬编码 fsm.size = 47,但 AutoActionTable 实际只有 24 项。
+ 918              		.loc 1 147 2 is_stmt 0 view .LVU207
+ 919 000a FFF7FEFF 		bl	FsmRegist
+ 920              	.LVL53:
+ 152:modules/fsm/auto_action.c **** 	FsmStateTransfer(&fsm, MANUAL_STATE);
+ 921              		.loc 1 152 2 is_stmt 1 view .LVU208
+ 152:modules/fsm/auto_action.c **** 	FsmStateTransfer(&fsm, MANUAL_STATE);
+ 922              		.loc 1 152 11 is_stmt 0 view .LVU209
+ 923 000e 1823     		movs	r3, #24
+ 924 0010 A360     		str	r3, [r4, #8]
+ 153:modules/fsm/auto_action.c **** 	auto_action.event = MANUAL_EVENT_NONE;
+ 925              		.loc 1 153 2 is_stmt 1 view .LVU210
+ 926 0012 0021     		movs	r1, #0
+ 927 0014 2046     		mov	r0, r4
+ 928 0016 FFF7FEFF 		bl	FsmStateTransfer
+ 929              	.LVL54:
+ 154:modules/fsm/auto_action.c **** 
+ 930              		.loc 1 154 2 view .LVU211
+ 154:modules/fsm/auto_action.c **** 
+ 931              		.loc 1 154 20 is_stmt 0 view .LVU212
+ 932 001a 0024     		movs	r4, #0
+ 933 001c 0F4B     		ldr	r3, .L80+8
+ 934 001e 1C60     		str	r4, [r3]
+ 156:modules/fsm/auto_action.c **** 
+ 935              		.loc 1 156 2 is_stmt 1 view .LVU213
+ 156:modules/fsm/auto_action.c **** 
+ 936              		.loc 1 156 7 is_stmt 0 view .LVU214
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 29
+
+
+ 937 0020 0F4B     		ldr	r3, .L80+12
+ 938 0022 1D60     		str	r5, [r3]
+ 164:modules/fsm/auto_action.c **** 	{
+ 939              		.loc 1 164 2 is_stmt 1 view .LVU215
+ 940              	.LVL55:
+ 164:modules/fsm/auto_action.c **** 	{
+ 941              		.loc 1 164 2 is_stmt 0 view .LVU216
+ 942 0024 11E0     		b	.L77
+ 943              	.LVL56:
+ 944              	.L78:
+ 166:modules/fsm/auto_action.c **** 		           ARM_SCURVE_VMAX, ARM_SCURVE_AMAX, ARM_SCURVE_JMAX);
+ 945              		.loc 1 166 3 is_stmt 1 view .LVU217
+ 166:modules/fsm/auto_action.c **** 		           ARM_SCURVE_VMAX, ARM_SCURVE_AMAX, ARM_SCURVE_JMAX);
+ 946              		.loc 1 166 19 is_stmt 0 view .LVU218
+ 947 0026 04EBC400 		add	r0, r4, r4, lsl #3
+ 166:modules/fsm/auto_action.c **** 		           ARM_SCURVE_VMAX, ARM_SCURVE_AMAX, ARM_SCURVE_JMAX);
+ 948              		.loc 1 166 3 view .LVU219
+ 949 002a 0D4B     		ldr	r3, .L80+12
+ 950 002c 1B68     		ldr	r3, [r3]
+ 951 002e F3EE041A 		vmov.f32	s3, #2.0e+1
+ 952 0032 B1EE081A 		vmov.f32	s2, #6.0e+0
+ 953 0036 F0EE000A 		vmov.f32	s1, #2.0e+0
+ 954 003a 9FED0A0A 		vldr.32	s0, .L80+16
+ 955 003e 03EBC000 		add	r0, r3, r0, lsl #3
+ 956 0042 FFF7FEFF 		bl	SCurveInit
+ 957              	.LVL57:
+ 164:modules/fsm/auto_action.c **** 	{
+ 958              		.loc 1 164 24 is_stmt 1 discriminator 3 view .LVU220
+ 959 0046 0134     		adds	r4, r4, #1
+ 960              	.LVL58:
+ 164:modules/fsm/auto_action.c **** 	{
+ 961              		.loc 1 164 24 is_stmt 0 discriminator 3 view .LVU221
+ 962 0048 E4B2     		uxtb	r4, r4
+ 963              	.LVL59:
+ 964              	.L77:
+ 164:modules/fsm/auto_action.c **** 	{
+ 965              		.loc 1 164 16 is_stmt 1 discriminator 1 view .LVU222
+ 966 004a 012C     		cmp	r4, #1
+ 967 004c EBD9     		bls	.L78
+ 170:modules/fsm/auto_action.c **** }
+ 968              		.loc 1 170 2 view .LVU223
+ 171:modules/fsm/auto_action.c **** 
+ 969              		.loc 1 171 1 is_stmt 0 view .LVU224
+ 970 004e 0348     		ldr	r0, .L80+8
+ 971 0050 38BD     		pop	{r3, r4, r5, pc}
+ 972              	.LVL60:
+ 973              	.L81:
+ 171:modules/fsm/auto_action.c **** 
+ 974              		.loc 1 171 1 view .LVU225
+ 975 0052 00BF     		.align	2
+ 976              	.L80:
+ 977 0054 00000000 		.word	fsm
+ 978 0058 00000000 		.word	AutoActionTable
+ 979 005c 00000000 		.word	auto_action
+ 980 0060 00000000 		.word	traj
+ 981 0064 00000000 		.word	0
+ 982              		.cfi_endproc
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 30
+
+
+ 983              	.LFE358:
+ 985              		.section	.text.AutoActionRun,"ax",%progbits
+ 986              		.align	1
+ 987              		.global	AutoActionRun
+ 988              		.syntax unified
+ 989              		.thumb
+ 990              		.thumb_func
+ 992              	AutoActionRun:
+ 993              	.LFB363:
+ 293:modules/fsm/auto_action.c **** 	FsmEventHandle(&fsm, auto_action.event);
+ 994              		.loc 1 293 1 is_stmt 1 view -0
+ 995              		.cfi_startproc
+ 996              		@ args = 0, pretend = 0, frame = 0
+ 997              		@ frame_needed = 0, uses_anonymous_args = 0
+ 998 0000 08B5     		push	{r3, lr}
+ 999              	.LCFI17:
+ 1000              		.cfi_def_cfa_offset 8
+ 1001              		.cfi_offset 3, -8
+ 1002              		.cfi_offset 14, -4
+ 294:modules/fsm/auto_action.c **** 
+ 1003              		.loc 1 294 2 view .LVU227
+ 1004 0002 034B     		ldr	r3, .L84
+ 1005 0004 1968     		ldr	r1, [r3]
+ 1006 0006 0348     		ldr	r0, .L84+4
+ 1007 0008 FFF7FEFF 		bl	FsmEventHandle
+ 1008              	.LVL61:
+ 296:modules/fsm/auto_action.c **** }
+ 1009              		.loc 1 296 2 view .LVU228
+ 297:modules/fsm/auto_action.c **** 
+ 1010              		.loc 1 297 1 is_stmt 0 view .LVU229
+ 1011 000c 08BD     		pop	{r3, pc}
+ 1012              	.L85:
+ 1013 000e 00BF     		.align	2
+ 1014              	.L84:
+ 1015 0010 00000000 		.word	auto_action
+ 1016 0014 00000000 		.word	fsm
+ 1017              		.cfi_endproc
+ 1018              	.LFE363:
+ 1020              		.section	.text.AutoActionAbort,"ax",%progbits
+ 1021              		.align	1
+ 1022              		.global	AutoActionAbort
+ 1023              		.syntax unified
+ 1024              		.thumb
+ 1025              		.thumb_func
+ 1027              	AutoActionAbort:
+ 1028              	.LFB364:
+ 312:modules/fsm/auto_action.c **** 	uint8_t i;
+ 1029              		.loc 1 312 1 is_stmt 1 view -0
+ 1030              		.cfi_startproc
+ 1031              		@ args = 0, pretend = 0, frame = 0
+ 1032              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1033 0000 10B5     		push	{r4, lr}
+ 1034              	.LCFI18:
+ 1035              		.cfi_def_cfa_offset 8
+ 1036              		.cfi_offset 4, -8
+ 1037              		.cfi_offset 14, -4
+ 313:modules/fsm/auto_action.c **** 
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 31
+
+
+ 1038              		.loc 1 313 2 view .LVU231
+ 320:modules/fsm/auto_action.c **** 	{
+ 1039              		.loc 1 320 2 view .LVU232
+ 1040              	.LVL62:
+ 320:modules/fsm/auto_action.c **** 	{
+ 1041              		.loc 1 320 9 is_stmt 0 view .LVU233
+ 1042 0002 0024     		movs	r4, #0
+ 320:modules/fsm/auto_action.c **** 	{
+ 1043              		.loc 1 320 2 view .LVU234
+ 1044 0004 09E0     		b	.L87
+ 1045              	.LVL63:
+ 1046              	.L88:
+ 322:modules/fsm/auto_action.c **** 	}
+ 1047              		.loc 1 322 3 is_stmt 1 view .LVU235
+ 322:modules/fsm/auto_action.c **** 	}
+ 1048              		.loc 1 322 19 is_stmt 0 view .LVU236
+ 1049 0006 04EBC402 		add	r2, r4, r4, lsl #3
+ 1050 000a D300     		lsls	r3, r2, #3
+ 322:modules/fsm/auto_action.c **** 	}
+ 1051              		.loc 1 322 3 view .LVU237
+ 1052 000c 0B4A     		ldr	r2, .L90
+ 1053 000e 1068     		ldr	r0, [r2]
+ 1054 0010 1844     		add	r0, r0, r3
+ 1055 0012 FFF7FEFF 		bl	SCurveStop
+ 1056              	.LVL64:
+ 320:modules/fsm/auto_action.c **** 	{
+ 1057              		.loc 1 320 24 is_stmt 1 discriminator 3 view .LVU238
+ 1058 0016 0134     		adds	r4, r4, #1
+ 1059              	.LVL65:
+ 320:modules/fsm/auto_action.c **** 	{
+ 1060              		.loc 1 320 24 is_stmt 0 discriminator 3 view .LVU239
+ 1061 0018 E4B2     		uxtb	r4, r4
+ 1062              	.LVL66:
+ 1063              	.L87:
+ 320:modules/fsm/auto_action.c **** 	{
+ 1064              		.loc 1 320 16 is_stmt 1 discriminator 1 view .LVU240
+ 1065 001a 012C     		cmp	r4, #1
+ 1066 001c F3D9     		bls	.L88
+ 329:modules/fsm/auto_action.c **** 
+ 1067              		.loc 1 329 2 view .LVU241
+ 329:modules/fsm/auto_action.c **** 
+ 1068              		.loc 1 329 15 is_stmt 0 view .LVU242
+ 1069 001e 084B     		ldr	r3, .L90+4
+ 1070 0020 0122     		movs	r2, #1
+ 1071 0022 83F89221 		strb	r2, [r3, #402]
+ 337:modules/fsm/auto_action.c **** 
+ 1072              		.loc 1 337 2 is_stmt 1 view .LVU243
+ 1073 0026 0021     		movs	r1, #0
+ 1074 0028 0648     		ldr	r0, .L90+8
+ 1075 002a FFF7FEFF 		bl	FsmStateTransfer
+ 1076              	.LVL67:
+ 341:modules/fsm/auto_action.c **** 	auto_action.store_flow = Pre_store;
+ 1077              		.loc 1 341 2 view .LVU244
+ 341:modules/fsm/auto_action.c **** 	auto_action.store_flow = Pre_store;
+ 1078              		.loc 1 341 24 is_stmt 0 view .LVU245
+ 1079 002e 064B     		ldr	r3, .L90+12
+ 1080 0030 0022     		movs	r2, #0
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 32
+
+
+ 1081 0032 5A77     		strb	r2, [r3, #29]
+ 342:modules/fsm/auto_action.c **** 
+ 1082              		.loc 1 342 2 is_stmt 1 view .LVU246
+ 342:modules/fsm/auto_action.c **** 
+ 1083              		.loc 1 342 25 is_stmt 0 view .LVU247
+ 1084 0034 9A77     		strb	r2, [r3, #30]
+ 348:modules/fsm/auto_action.c **** }
+ 1085              		.loc 1 348 2 is_stmt 1 view .LVU248
+ 348:modules/fsm/auto_action.c **** }
+ 1086              		.loc 1 348 20 is_stmt 0 view .LVU249
+ 1087 0036 1A60     		str	r2, [r3]
+ 349:modules/fsm/auto_action.c **** 
+ 1088              		.loc 1 349 1 view .LVU250
+ 1089 0038 10BD     		pop	{r4, pc}
+ 1090              	.LVL68:
+ 1091              	.L91:
+ 349:modules/fsm/auto_action.c **** 
+ 1092              		.loc 1 349 1 view .LVU251
+ 1093 003a 00BF     		.align	2
+ 1094              	.L90:
+ 1095 003c 00000000 		.word	traj
+ 1096 0040 00000000 		.word	seq
+ 1097 0044 00000000 		.word	fsm
+ 1098 0048 00000000 		.word	auto_action
+ 1099              		.cfi_endproc
+ 1100              	.LFE364:
+ 1102              		.global	AutoActionTable
+ 1103              		.section	.data.AutoActionTable,"aw"
+ 1104              		.align	2
+ 1107              	AutoActionTable:
+ 1108 0000 00000000 		.word	0
+ 1109 0004 00000000 		.word	0
+ 1110 0008 00000000 		.word	0
+ 1111 000c 00000000 		.word	0
+ 1112 0010 00000000 		.word	0
+ 1113 0014 09000000 		.word	9
+ 1114 0018 03000000 		.word	3
+ 1115 001c 00000000 		.word	reset_init
+ 1116 0020 03000000 		.word	3
+ 1117 0024 09000000 		.word	9
+ 1118 0028 00000000 		.word	0
+ 1119 002c 00000000 		.word	reset_run
+ 1120 0030 00000000 		.word	0
+ 1121 0034 01000000 		.word	1
+ 1122 0038 01000000 		.word	1
+ 1123 003c 00000000 		.word	grab_init
+ 1124 0040 00000000 		.word	0
+ 1125 0044 02000000 		.word	2
+ 1126 0048 01000000 		.word	1
+ 1127 004c 00000000 		.word	grab_init
+ 1128 0050 00000000 		.word	0
+ 1129 0054 03000000 		.word	3
+ 1130 0058 01000000 		.word	1
+ 1131 005c 00000000 		.word	grab_init
+ 1132 0060 00000000 		.word	0
+ 1133 0064 04000000 		.word	4
+ 1134 0068 01000000 		.word	1
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 33
+
+
+ 1135 006c 00000000 		.word	grab_init
+ 1136 0070 00000000 		.word	0
+ 1137 0074 05000000 		.word	5
+ 1138 0078 01000000 		.word	1
+ 1139 007c 00000000 		.word	grab_init
+ 1140 0080 00000000 		.word	0
+ 1141 0084 06000000 		.word	6
+ 1142 0088 01000000 		.word	1
+ 1143 008c 00000000 		.word	grab_init
+ 1144 0090 01000000 		.word	1
+ 1145 0094 01000000 		.word	1
+ 1146 0098 00000000 		.word	0
+ 1147 009c 00000000 		.word	grab_run
+ 1148 00a0 01000000 		.word	1
+ 1149 00a4 02000000 		.word	2
+ 1150 00a8 00000000 		.word	0
+ 1151 00ac 00000000 		.word	grab_run
+ 1152 00b0 01000000 		.word	1
+ 1153 00b4 03000000 		.word	3
+ 1154 00b8 00000000 		.word	0
+ 1155 00bc 00000000 		.word	grab_run
+ 1156 00c0 01000000 		.word	1
+ 1157 00c4 04000000 		.word	4
+ 1158 00c8 00000000 		.word	0
+ 1159 00cc 00000000 		.word	grab_run
+ 1160 00d0 01000000 		.word	1
+ 1161 00d4 05000000 		.word	5
+ 1162 00d8 00000000 		.word	0
+ 1163 00dc 00000000 		.word	grab_run
+ 1164 00e0 01000000 		.word	1
+ 1165 00e4 06000000 		.word	6
+ 1166 00e8 00000000 		.word	0
+ 1167 00ec 00000000 		.word	grab_run
+ 1168 00f0 00000000 		.word	0
+ 1169 00f4 07000000 		.word	7
+ 1170 00f8 02000000 		.word	2
+ 1171 00fc 00000000 		.word	store_init
+ 1172 0100 00000000 		.word	0
+ 1173 0104 08000000 		.word	8
+ 1174 0108 02000000 		.word	2
+ 1175 010c 00000000 		.word	store_init
+ 1176 0110 02000000 		.word	2
+ 1177 0114 07000000 		.word	7
+ 1178 0118 00000000 		.word	0
+ 1179 011c 00000000 		.word	store_run
+ 1180 0120 02000000 		.word	2
+ 1181 0124 08000000 		.word	8
+ 1182 0128 00000000 		.word	0
+ 1183 012c 00000000 		.word	store_run
+ 1184 0130 00000000 		.word	0
+ 1185 0134 0A000000 		.word	10
+ 1186 0138 04000000 		.word	4
+ 1187 013c 00000000 		.word	climb_init
+ 1188 0140 04000000 		.word	4
+ 1189 0144 0A000000 		.word	10
+ 1190 0148 00000000 		.word	0
+ 1191 014c 00000000 		.word	climb_run
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 34
+
+
+ 1192 0150 01000000 		.word	1
+ 1193 0154 0B000000 		.word	11
+ 1194 0158 00000000 		.word	0
+ 1195 015c 00000000 		.word	FsmReset
+ 1196 0160 02000000 		.word	2
+ 1197 0164 0B000000 		.word	11
+ 1198 0168 00000000 		.word	0
+ 1199 016c 00000000 		.word	FsmReset
+ 1200 0170 03000000 		.word	3
+ 1201 0174 0B000000 		.word	11
+ 1202 0178 00000000 		.word	0
+ 1203 017c 00000000 		.word	FsmReset
+ 1204              		.section	.rodata.way_point,"a"
+ 1205              		.align	2
+ 1208              	way_point:
+ 1209 0000 CDCC4C3E 		.word	1045220557
+ 1210 0004 CDCCCCBD 		.word	-1110651699
+ 1211 0008 0AD7C33F 		.word	1069799178
+ 1212 000c 3D0A27C0 		.word	-1071183299
+ 1213 0010 00000000 		.space	208
+ 1213      00000000 
+ 1213      00000000 
+ 1213      00000000 
+ 1213      00000000 
+ 1214              		.section	.bss.traj_dwt_cnt,"aw",%nobits
+ 1215              		.align	2
+ 1218              	traj_dwt_cnt:
+ 1219 0000 00000000 		.space	4
+ 1220              		.section	.bss.traj,"aw",%nobits
+ 1221              		.align	2
+ 1224              	traj:
+ 1225 0000 00000000 		.space	4
+ 1226              		.section	.bss.seq,"aw",%nobits
+ 1227              		.align	2
+ 1230              	seq:
+ 1231 0000 00000000 		.space	404
+ 1231      00000000 
+ 1231      00000000 
+ 1231      00000000 
+ 1231      00000000 
+ 1232              		.section	.bss.fsm,"aw",%nobits
+ 1233              		.align	2
+ 1236              	fsm:
+ 1237 0000 00000000 		.space	16
+ 1237      00000000 
+ 1237      00000000 
+ 1237      00000000 
+ 1238              		.section	.bss.auto_action,"aw",%nobits
+ 1239              		.align	2
+ 1242              	auto_action:
+ 1243 0000 00000000 		.space	32
+ 1243      00000000 
+ 1243      00000000 
+ 1243      00000000 
+ 1243      00000000 
+ 1244              		.text
+ 1245              	.Letext0:
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 35
+
+
+ 1246              		.file 2 "modules/fsm/fsm.h"
+ 1247              		.file 3 "D:/msys2/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 1248              		.file 4 "D:/msys2/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 1249              		.file 5 "modules/algorithm/trajectory_scurve.h"
+ 1250              		.file 6 "modules/fsm/auto_action.h"
+ 1251              		.file 7 "bsp/dwt/bsp_dwt.h"
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 36
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 auto_action.c
+C:\WINDOWS\ccRwq1Pf.s:20     .text.FsmReset:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:25     .text.FsmReset:00000000 FsmReset
+C:\WINDOWS\ccRwq1Pf.s:53     .text.FsmReset:00000014 $d
+C:\WINDOWS\ccRwq1Pf.s:1242   .bss.auto_action:00000000 auto_action
+C:\WINDOWS\ccRwq1Pf.s:1236   .bss.fsm:00000000 fsm
+C:\WINDOWS\ccRwq1Pf.s:59     .text.TrajectorySequence_Init:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:64     .text.TrajectorySequence_Init:00000000 TrajectorySequence_Init
+C:\WINDOWS\ccRwq1Pf.s:128    .text.TrajectorySequence_Init:00000038 $d
+C:\WINDOWS\ccRwq1Pf.s:1218   .bss.traj_dwt_cnt:00000000 traj_dwt_cnt
+C:\WINDOWS\ccRwq1Pf.s:133    .text.climb_init:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:138    .text.climb_init:00000000 climb_init
+C:\WINDOWS\ccRwq1Pf.s:165    .text.climb_init:00000014 $d
+C:\WINDOWS\ccRwq1Pf.s:1208   .rodata.way_point:00000000 way_point
+C:\WINDOWS\ccRwq1Pf.s:1230   .bss.seq:00000000 seq
+C:\WINDOWS\ccRwq1Pf.s:172    .text.store_init:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:177    .text.store_init:00000000 store_init
+C:\WINDOWS\ccRwq1Pf.s:218    .text.store_init:00000024 $d
+C:\WINDOWS\ccRwq1Pf.s:226    .text.grab_init:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:231    .text.grab_init:00000000 grab_init
+C:\WINDOWS\ccRwq1Pf.s:258    .text.grab_init:00000014 $d
+C:\WINDOWS\ccRwq1Pf.s:265    .text.reset_init:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:270    .text.reset_init:00000000 reset_init
+C:\WINDOWS\ccRwq1Pf.s:297    .text.reset_init:00000014 $d
+C:\WINDOWS\ccRwq1Pf.s:304    .text.segment_finished:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:309    .text.segment_finished:00000000 segment_finished
+C:\WINDOWS\ccRwq1Pf.s:367    .text.start_segment:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:372    .text.start_segment:00000000 start_segment
+C:\WINDOWS\ccRwq1Pf.s:435    .text.run_trajectory_sequence:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:440    .text.run_trajectory_sequence:00000000 run_trajectory_sequence
+C:\WINDOWS\ccRwq1Pf.s:584    .text.run_trajectory_sequence:0000009c $d
+C:\WINDOWS\ccRwq1Pf.s:590    .text.climb_run:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:595    .text.climb_run:00000000 climb_run
+C:\WINDOWS\ccRwq1Pf.s:634    .text.climb_run:00000024 $d
+C:\WINDOWS\ccRwq1Pf.s:1224   .bss.traj:00000000 traj
+C:\WINDOWS\ccRwq1Pf.s:642    .text.store_run:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:647    .text.store_run:00000000 store_run
+C:\WINDOWS\ccRwq1Pf.s:757    .text.store_run:00000060 $d
+C:\WINDOWS\ccRwq1Pf.s:765    .text.grab_run:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:770    .text.grab_run:00000000 grab_run
+C:\WINDOWS\ccRwq1Pf.s:809    .text.grab_run:00000024 $d
+C:\WINDOWS\ccRwq1Pf.s:817    .text.reset_run:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:822    .text.reset_run:00000000 reset_run
+C:\WINDOWS\ccRwq1Pf.s:861    .text.reset_run:00000024 $d
+C:\WINDOWS\ccRwq1Pf.s:869    .text.SoftReset:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:875    .text.SoftReset:00000000 SoftReset
+C:\WINDOWS\ccRwq1Pf.s:890    .text.AutoActionInit:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:896    .text.AutoActionInit:00000000 AutoActionInit
+C:\WINDOWS\ccRwq1Pf.s:977    .text.AutoActionInit:00000054 $d
+C:\WINDOWS\ccRwq1Pf.s:1107   .data.AutoActionTable:00000000 AutoActionTable
+C:\WINDOWS\ccRwq1Pf.s:986    .text.AutoActionRun:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:992    .text.AutoActionRun:00000000 AutoActionRun
+C:\WINDOWS\ccRwq1Pf.s:1015   .text.AutoActionRun:00000010 $d
+C:\WINDOWS\ccRwq1Pf.s:1021   .text.AutoActionAbort:00000000 $t
+C:\WINDOWS\ccRwq1Pf.s:1027   .text.AutoActionAbort:00000000 AutoActionAbort
+C:\WINDOWS\ccRwq1Pf.s:1095   .text.AutoActionAbort:0000003c $d
+ARM GAS  C:\WINDOWS\ccRwq1Pf.s 			page 37
+
+
+C:\WINDOWS\ccRwq1Pf.s:1104   .data.AutoActionTable:00000000 $d
+C:\WINDOWS\ccRwq1Pf.s:1205   .rodata.way_point:00000000 $d
+C:\WINDOWS\ccRwq1Pf.s:1215   .bss.traj_dwt_cnt:00000000 $d
+C:\WINDOWS\ccRwq1Pf.s:1221   .bss.traj:00000000 $d
+C:\WINDOWS\ccRwq1Pf.s:1227   .bss.seq:00000000 $d
+C:\WINDOWS\ccRwq1Pf.s:1233   .bss.fsm:00000000 $d
+C:\WINDOWS\ccRwq1Pf.s:1239   .bss.auto_action:00000000 $d
+
+UNDEFINED SYMBOLS
+DWT_GetDeltaT
+SCurveIsActive
+SCurveSetTarget
+SCurveSyncGroup
+SCurveUpdate
+FsmRegist
+FsmStateTransfer
+SCurveInit
+FsmEventHandle
+SCurveStop
