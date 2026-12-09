@@ -31,21 +31,32 @@ typedef struct
 
 	xFrameHeader FrameHeader; // 接收到的帧头信息
 	uint16_t CmdID;
-	ext_game_state_t GameState;							   // 0x0001
-	ext_game_result_t GameResult;						   // 0x0002
-	ext_game_robot_HP_t GameRobotHP;					   // 0x0003
-	ext_event_data_t EventData;							   // 0x0101
-	ext_supply_projectile_action_t SupplyProjectileAction; // 0x0102
-	ext_game_robot_state_t GameRobotState;				   // 0x0201
-	ext_power_heat_data_t PowerHeatData;				   // 0x0202
-	ext_game_robot_pos_t GameRobotPos;					   // 0x0203
-	ext_buff_musk_t BuffMusk;							   // 0x0204
-	aerial_robot_energy_t AerialRobotEnergy;			   // 0x0205
-	ext_robot_hurt_t RobotHurt;							   // 0x0206
-	ext_shoot_data_t ShootData;							   // 0x0207
+	game_status_t GameState;						  // 0x0001
+	game_result_t GameResult;						  // 0x0002
+	game_robot_HP_t GameRobotHP;					  // 0x0003
+	event_data_t EventData;							  // 0x0101
+	referee_warning_t RefereeWarning;				  // 0x0104
+	dart_info_t DartInfo;							  // 0x0105
+	robot_status_t GameRobotState;					  // 0x0201
+	power_heat_data_t PowerHeatData;				  // 0x0202
+	robot_pos_t GameRobotPos;						  // 0x0203
+	buff_t BuffMusk;								  // 0x0204
+	hurt_data_t RobotHurt;							  // 0x0206
+	shoot_data_t ShootData;							  // 0x0207
+	projectile_allowance_t ProjectileAllowance;		  // 0x0208
+	rfid_status_t RFIDStatus;						  // 0x0209
+	dart_client_cmd_t DartClientCmd;				  // 0x020A
+	ground_robot_position_t GroundRobotPosition;	  // 0x020B
+	radar_mark_data_t RadarMarkData;				  // 0x020C
+	sentry_info_t SentryInfo;						  // 0x020D
+	radar_info_t RadarInfo;							  // 0x020E
+	map_command_t MapCommand;						  // 0x0303
+	map_robot_data_t MapRobotData;					  // 0x0305
+	map_data_t MapData;								  // 0x0307
+	custom_info_t CustomInfo;						  // 0x0308
 
 	// 自定义交互数据的接收
-	Communicate_ReceiveData_t ReceiveData;
+	Communicate_ReceiveData_t ReceiveData;			  // 0x0301
 
 	uint8_t init_flag;
 
@@ -61,6 +72,10 @@ typedef struct
 	uint8_t key_count[3][16];
 
 	uint8_t CtrlDataIsUpdate;
+
+	// 2027: 图传链路只剩 0x0310(机器人→终端)/0x0311(终端→机器人)
+	uint8_t CustomTerminalData[60]; // 0x0311 数据段
+	uint16_t CustomTerminalDataLen; // 实际收到的 0x0311 数据长度
 
 } ImgTrans_info_t;
 

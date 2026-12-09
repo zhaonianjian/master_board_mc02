@@ -68,6 +68,14 @@ static void HandleKeyMouseData()
 	memcpy(&ImgTrans_info.KeyMouseData[LAST], &ImgTrans_info.KeyMouseData[TEMP], 3 * sizeof(key_mouse_t));
 }
 
+/* 协议字段长度与实收长度取较小值, 防止结构体小于协议长度时越界 */
+#define REFEREE_COPY(dst, len)                                                          \
+	do                                                                                  \
+	{                                                                                   \
+		uint16_t _copy_len = (data_len) < (uint16_t)(len) ? (data_len) : (uint16_t)(len); \
+		memcpy(&(dst), buff + DATA_Offset, _copy_len);                                  \
+	} while (0)
+
 /**
  * @brief  读取裁判数据,中断中读取保证速度
  * @param  buff: 读取到的裁判系统原始数据
@@ -77,11 +85,14 @@ static void HandleKeyMouseData()
 static void JudgeReadData(uint8_t *buff)
 {
 	uint16_t judge_length; // 统计一帧数据长度
+	uint16_t data_len;	   // data 段长度
 	if (buff == NULL)	   // 空数据包，则不作任何处理
 		return;
 
 	// 写入帧头数据(5-byte),用于判断是否开始存储裁判数据
 	memcpy(&referee_info.FrameHeader, buff, LEN_HEADER);
+	// 2027: data_length 为 2 字节小端
+	data_len = (uint16_t)(buff[DATA_LENGTH] | (buff[DATA_LENGTH + 1] << 8));
 
 	// 判断帧头数据(0)是否为0xA5
 	if (buff[SOF] == REFEREE_SOF)
@@ -89,8 +100,8 @@ static void JudgeReadData(uint8_t *buff)
 		// 帧头CRC8校验
 		if (Verify_CRC8_Check_Sum(buff, LEN_HEADER) == TRUE)
 		{
-			// 统计一帧数据长度(byte),用于CR16校验
-			judge_length = buff[DATA_LENGTH] + LEN_HEADER + LEN_CMDID + LEN_TAIL;
+			// 统计一帧数据长度(byte),用于CRC16校验
+			judge_length = data_len + LEN_HEADER + LEN_CMDID + LEN_TAIL;
 			// 帧尾CRC16校验
 			if (Verify_CRC16_Check_Sum(buff, judge_length) == TRUE)
 			{
@@ -101,51 +112,93 @@ static void JudgeReadData(uint8_t *buff)
 				switch (referee_info.CmdID)
 				{
 				case ID_game_state: // 0x0001
-					memcpy(&referee_info.GameState, (buff + DATA_Offset), LEN_game_state);
+					REFEREE_COPY(referee_info.GameState, LEN_game_state);
 					break;
 				case ID_game_result: // 0x0002
-					memcpy(&referee_info.GameResult, (buff + DATA_Offset), LEN_game_result);
+					REFEREE_COPY(referee_info.GameResult, LEN_game_result);
 					break;
-				case ID_game_robot_survivors: // 0x0003
-					memcpy(&referee_info.GameRobotHP, (buff + DATA_Offset), LEN_game_robot_HP);
+				case ID_game_robot_HP: // 0x0003
+					REFEREE_COPY(referee_info.GameRobotHP, LEN_game_robot_HP);
 					break;
 				case ID_event_data: // 0x0101
-					memcpy(&referee_info.EventData, (buff + DATA_Offset), LEN_event_data);
+					REFEREE_COPY(referee_info.EventData, LEN_event_data);
 					break;
-				case ID_supply_projectile_action: // 0x0102
-					memcpy(&referee_info.SupplyProjectileAction, (buff + DATA_Offset), LEN_supply_projectile_action);
+				case ID_referee_warning: // 0x0104
+					REFEREE_COPY(referee_info.RefereeWarning, LEN_referee_warning);
+					break;
+				case ID_dart_info: // 0x0105
+					REFEREE_COPY(referee_info.DartInfo, LEN_dart_info);
 					break;
 				case ID_game_robot_state: // 0x0201
-					memcpy(&referee_info.GameRobotState, (buff + DATA_Offset), LEN_game_robot_state);
+					REFEREE_COPY(referee_info.GameRobotState, LEN_game_robot_state);
 					break;
 				case ID_power_heat_data: // 0x0202
-					memcpy(&referee_info.PowerHeatData, (buff + DATA_Offset), LEN_power_heat_data);
+					REFEREE_COPY(referee_info.PowerHeatData, LEN_power_heat_data);
 					break;
 				case ID_game_robot_pos: // 0x0203
-					memcpy(&referee_info.GameRobotPos, (buff + DATA_Offset), LEN_game_robot_pos);
+					REFEREE_COPY(referee_info.GameRobotPos, LEN_game_robot_pos);
 					break;
 				case ID_buff_musk: // 0x0204
-					memcpy(&referee_info.BuffMusk, (buff + DATA_Offset), LEN_buff_musk);
-					break;
-				case ID_aerial_robot_energy: // 0x0205
-					memcpy(&referee_info.AerialRobotEnergy, (buff + DATA_Offset), LEN_aerial_robot_energy);
+					REFEREE_COPY(referee_info.BuffMusk, LEN_buff_musk);
 					break;
 				case ID_robot_hurt: // 0x0206
-					memcpy(&referee_info.RobotHurt, (buff + DATA_Offset), LEN_robot_hurt);
+					REFEREE_COPY(referee_info.RobotHurt, LEN_robot_hurt);
 					break;
 				case ID_shoot_data: // 0x0207
-					memcpy(&referee_info.ShootData, (buff + DATA_Offset), LEN_shoot_data);
+					REFEREE_COPY(referee_info.ShootData, LEN_shoot_data);
 					break;
-				case ID_student_interactive: // 0x0301   syhtodo接收代码未测试
-					memcpy(&referee_info.ReceiveData, (buff + DATA_Offset), LEN_receive_data);
+				case ID_projectile_allowance: // 0x0208
+					REFEREE_COPY(referee_info.ProjectileAllowance, LEN_projectile_allowance);
+					break;
+				case ID_rfid_status: // 0x0209
+					REFEREE_COPY(referee_info.RFIDStatus, LEN_rfid_status);
+					break;
+				case ID_dart_client_cmd: // 0x020A
+					REFEREE_COPY(referee_info.DartClientCmd, LEN_dart_client_cmd);
+					break;
+				case ID_ground_robot_position: // 0x020B
+					REFEREE_COPY(referee_info.GroundRobotPosition, LEN_ground_robot_position);
+					break;
+				case ID_radar_mark_data: // 0x020C
+					REFEREE_COPY(referee_info.RadarMarkData, LEN_radar_mark_data);
+					break;
+				case ID_sentry_info: // 0x020D
+					REFEREE_COPY(referee_info.SentryInfo, LEN_sentry_info);
+					break;
+				case ID_radar_info: // 0x020E
+					REFEREE_COPY(referee_info.RadarInfo, LEN_radar_info);
+					break;
+				case ID_student_interactive: // 0x0301
+					REFEREE_COPY(referee_info.ReceiveData, sizeof(Communicate_ReceiveData_t));
+					break;
+				case ID_map_command: // 0x0303
+					REFEREE_COPY(referee_info.MapCommand, LEN_map_command);
+					break;
+				case ID_map_robot_data: // 0x0305
+					REFEREE_COPY(referee_info.MapRobotData, LEN_map_robot_data);
+					break;
+				case ID_map_data: // 0x0307
+					REFEREE_COPY(referee_info.MapData, LEN_map_data);
+					break;
+				case ID_custom_info: // 0x0308
+					REFEREE_COPY(referee_info.CustomInfo, LEN_custom_info);
+					break;
+				case ID_robot_custom_data: // 0x0311 图传链路: 自定义终端→机器人
+					{
+						uint16_t n = data_len < (uint16_t)sizeof(ImgTrans_info.CustomTerminalData)
+										 ? data_len
+										 : (uint16_t)sizeof(ImgTrans_info.CustomTerminalData);
+						memcpy(ImgTrans_info.CustomTerminalData, buff + DATA_Offset, n);
+						ImgTrans_info.CustomTerminalDataLen = n;
+					}
 					break;
 				}
 			}
 		}
 		// 首地址加帧长度,指向CRC16下一字节,用来判断是否为0xA5,从而判断一个数据包是否有多帧数据
-		if (*(buff + sizeof(xFrameHeader) + LEN_CMDID + referee_info.FrameHeader.DataLength + LEN_TAIL) == 0xA5)
+		if (*(buff + LEN_HEADER + LEN_CMDID + data_len + LEN_TAIL) == REFEREE_SOF)
 		{ // 如果一个数据包出现了多帧数据,则再次调用解析函数,直到所有数据包解析完毕
-			JudgeReadData(buff + sizeof(xFrameHeader) + LEN_CMDID + referee_info.FrameHeader.DataLength + LEN_TAIL);
+			JudgeReadData(buff + LEN_HEADER + LEN_CMDID + data_len + LEN_TAIL);
 		}
 	}
 	else if ((buff[0] == KeyMouse_SOF) && (buff[1] == 0x53))
